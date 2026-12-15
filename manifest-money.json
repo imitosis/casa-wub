@@ -52,18 +52,6 @@
           "type": "image/png"
         }
       ]
-    },
-    {
-      "name": "Haushalt heute",
-      "short_name": "Haushalt",
-      "url": "./chores.html",
-      "icons": [
-        {
-          "src": "icons/chores-192.png",
-          "sizes": "192x192",
-          "type": "image/png"
-        }
-      ]
     }
   ]
 }

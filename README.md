@@ -1,5 +1,14 @@
 # 🏡 Casa WUB
 
+> ## 📍 Stand & nächste Schritte (15.12.2026)
+> **Die App ist bewusst reduziert auf zwei Bereiche: Einkauf und Ausgaben.**
+> Haushalts-Aufgaben und Schwedi/Logo sind vorerst raus (die Aufgaben bleiben im Speicher erhalten, `schwedi.js` liegt noch im Repo).
+>
+> **Nächster Schritt:** Die App anschauen – was ist aktuell drin? → https://imitosis.github.io/casa-wub
+> **Danach:** Weitere Anforderungen definieren (was fehlt, was ist zu viel?).
+>
+> Offen: Dropbox auf beiden Handys verbinden und zu zweit testen.
+
 *get it done, together.* Eure Haushalts-App für zwei: gemeinsame Ausgaben (wie Splitwise) und eine Einkaufsliste, die sich eure Standard-Einkäufe merkt.
 
 **Aufbau:** Eine App mit vier Eingängen, die jeweils ein eigenes Icon am Homescreen bekommen:
