@@ -1,20 +1,12 @@
 # 🏡 Casa WUB
 
-> ## 📍 Stand & nächste Schritte (15.12.2026)
-> **Die App ist bewusst reduziert auf zwei Bereiche: Einkauf und Ausgaben.**
-> Haushalts-Aufgaben und Schwedi/Logo sind vorerst raus (die Aufgaben bleiben im Speicher erhalten, `schwedi.js` liegt noch im Repo).
+> ## 📍 Breadcrumb – hier weitermachen (Stand 16.12.2026)
+> **1. Design final entscheiden.** Noch 2–3 Apps anschauen, die gefallen (Screenshots), dann Schrift, Farben, Post-it-Zettel und Icon festlegen. Nur Design, sonst nichts.
+> **2. „Bereit für Werner“ definieren.** Was muss fertig sein, damit wir zu zweit testen? (Vorschlag: Design ✓ · Splitwise-Import · Dropbox auf beiden Handys)
+> **3. Diese Schritte abarbeiten** – nacheinander, nichts Neues dazwischen.
 >
-> **Nächster Schritt:** Die App anschauen – was ist aktuell drin? → https://imitosis.github.io/casa-wub
-> **Danach:** Weitere Anforderungen definieren (was fehlt, was ist zu viel?).
->
-> **Ziel: Version 1 für Werner** – Checkliste:
-> 1. ✅ Einkauf + Ausgaben reduziert
-> 2. ✅ Ausgaben sicher (Dropbox + tägliche Kopie in /sicherungen + Sicherung zum Mitnehmen)
-> 3. 🔄 Design: Post-it-Zettel, Farben zur Orientierung, Plus Jakarta Sans, WUB-Haus-Icon – Feedback offen
-> 4. ⬜ Splitwise-Import (CSV aus Splitwise → alle Einträge übernehmen)
-> 5. ⬜ Dropbox auf beiden Handys verbinden, eine Woche zu zweit testen
->
-> **Ideen für danach:** absolute Standards in der Einkaufsliste hervorheben (z. B. Stern per langem Drücken)
+> Erledigt: Einkauf (Zettel + Liste) und Ausgaben (Betrag, Name, WUB/Kind) laufen, Daten sicher in Dropbox mit täglicher Kopie.
+> Ideen für danach: Standards in der Einkaufsliste hervorheben, Haushalt-Aufgaben, Schwedi.
 
 *get it done, together.* Eure Haushalts-App für zwei: gemeinsame Ausgaben (wie Splitwise) und eine Einkaufsliste, die sich eure Standard-Einkäufe merkt.
 
