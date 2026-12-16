@@ -9,7 +9,7 @@ document.body.insertAdjacentHTML('afterbegin', `<header><div class="wrap">
 
 <main class="wrap" id="main"></main>
 
-<button class="newbtn" id="fab" onclick="ui.tab==='money'?openExpense():openAdd()"><span class="pl">+</span><span id="fabLabel">Neu</span></button>
+<button class="newbtn" id="fab" onclick="ui.tab==='money'?openExpense():openAdd()"><span class="pl"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span><span id="fabLabel">Neu</span></button>
 
 <nav><div class="wrap">
   <button data-tab="shop" onclick="go('shop')"><span class="i"><svg viewBox="0 0 24 24"><path d="M5 9h14l-1.3 9.1a2 2 0 0 1-2 1.9H8.3a2 2 0 0 1-2-1.9L5 9z"/><path d="M9 9V7a3 3 0 0 1 6 0v2"/></svg></span>Einkauf</button>
@@ -22,6 +22,8 @@ document.body.insertAdjacentHTML('afterbegin', `<header><div class="wrap">
 `);
 
 /* ============ Konfiguration ============ */
+const ICON_PLUS = '<svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>';
+const ICON_CHECK = '<svg class="ic" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const ENTRIES = { hub:{tab:'shop'}, money:{tab:'money'}, groceries:{tab:'shop'} };
 const ENTRY = ENTRIES[window.WUB_ENTRY] ? window.WUB_ENTRY : 'hub';
 const START = new URLSearchParams(location.search).get('start');
@@ -282,7 +284,7 @@ function renderShop(){
   } else {
     body = `<div class="list shoplist zettel">${grouped(items).map(([s,is])=>`<div class="zlabel"><i class="dot" style="background:${secColor(s)}"></i>${esc(s)}</div>${is.map(i=>
         `<div class="shop ${i.need?'needed':''}" id="row-${i.id}" onclick="toggleNeed('${i.id}')" onpointerdown="lpStart('${i.id}')" onpointerup="lpEnd()" onpointerleave="lpEnd()" onpointercancel="lpEnd()" oncontextmenu="return false">
-          <div class="name">${esc(i.name)}</div><span class="addbtn">${i.need?'✓':'+'}</span></div>`).join('')}`).join('')}</div>`
+          <div class="name">${esc(i.name)}</div><span class="addbtn">${i.need?ICON_CHECK:ICON_PLUS}</span></div>`).join('')}`).join('')}</div>`
       + `<p class="hint" style="text-align:center;margin-top:14px">Antippen = auf den Einkaufszettel. Lange drücken = bearbeiten.</p>`;
   }
   return `<div class="fade-in">${head}${body}</div>`;
@@ -315,7 +317,7 @@ function toggleNeed(id){
   if(lpFired){ lpFired = false; return; }
   const i = data.items[id]; i.need = !i.need; i.updatedAt = now(); save();
   const row = document.getElementById('row-'+id);
-  if(row){ row.classList.toggle('needed', i.need); const b = row.querySelector('.addbtn'); b.textContent = i.need ? '✓' : '+'; b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump'); }
+  if(row){ row.classList.toggle('needed', i.need); const b = row.querySelector('.addbtn'); b.innerHTML = i.need ? ICON_CHECK : ICON_PLUS; b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump'); }
   const n = liveItems().filter(x=>x.need).length;
   const s = document.querySelector('.seg button'); if(s) s.textContent = 'Einkaufszettel' + (n ? ` (${n})` : '');
   if(navigator.vibrate) navigator.vibrate(10);

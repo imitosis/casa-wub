@@ -13,6 +13,8 @@
 > 3. 🔄 Design: Post-it-Zettel, Farben zur Orientierung, Plus Jakarta Sans, WUB-Haus-Icon – Feedback offen
 > 4. ⬜ Splitwise-Import (CSV aus Splitwise → alle Einträge übernehmen)
 > 5. ⬜ Dropbox auf beiden Handys verbinden, eine Woche zu zweit testen
+>
+> **Ideen für danach:** absolute Standards in der Einkaufsliste hervorheben (z. B. Stern per langem Drücken)
 
 *get it done, together.* Eure Haushalts-App für zwei: gemeinsame Ausgaben (wie Splitwise) und eine Einkaufsliste, die sich eure Standard-Einkäufe merkt.
 

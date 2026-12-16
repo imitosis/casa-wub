@@ -347,3 +347,18 @@ nav button.on .i{background:var(--acc);border-radius:12px;width:46px;height:30px
 /* Listen-Tags (WUB / Kind) */
 .tag{display:inline-block;font-size:11.5px;font-weight:700;padding:1px 8px;border-radius:6px;margin-right:6px;color:var(--ink);background:color-mix(in srgb,var(--c) 28%,white)}
 .item .s{display:flex;align-items:center}
+
+/* Feedback 16.12. */
+.postit::before{display:none}
+.postit{margin-top:14px}
+.pagehead h2{font-weight:700;letter-spacing:-.005em}
+.sheet h2{font-weight:700;letter-spacing:-.005em}
+h1,h2,h3,.amount-in{letter-spacing:0}
+.ic{width:60%;height:60%;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;display:block}
+.newbtn .pl{padding:0}
+.newbtn .pl .ic{width:16px;height:16px}
+.addbtn{display:grid;place-items:center;padding:0}
+.addbtn .ic{width:14px;height:14px}
+/* Tabs bleiben beim Scrollen oben */
+main .seg{position:sticky;top:calc(58px + env(safe-area-inset-top,0px));z-index:18;box-shadow:0 -12px 0 var(--bg),0 6px 10px -8px rgba(42,38,64,.18)}
+header{z-index:20}
