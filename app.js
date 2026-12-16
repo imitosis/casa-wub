@@ -31,6 +31,10 @@ const LS_CONF = 'casawub.conf.v1';
 // Ausgaben-Listen: WUB (Werner und Babsi) ist Standard (ID bleibt 'allgemein', damit alte Einträge passen)
 const LISTS = [ {id:'allgemein', name:'WUB'}, {id:'kind', name:'Kind'} ];
 const DEFAULT_LIST = 'allgemein';
+const LIST_COLORS = { allgemein:'#2fbf8a', kind:'#ff6f9c', settle:'#9a95a8' };
+const SECTION_COLORS = ['#7ccf5a','#f2a33a','#4aa3ff','#ff6b5e','#5fd0e6','#e8b92e','#a07cf0','#ff8fb8','#b48be8','#3cc6a5','#a8a3b3'];
+const secColor = s => { const i = sections().indexOf(s); return SECTION_COLORS[(i<0 ? SECTION_COLORS.length-1 : i) % SECTION_COLORS.length]; };
+const listTag = id => `<span class="tag" style="--c:${LIST_COLORS[id]||LIST_COLORS.allgemein}">${esc(listName(id))}</span>`;
 const listName = id => id==='settle' ? 'Ausgleich' : (LISTS.find(l=>l.id===id) || LISTS[0]).name;
 
 // Einkaufsliste – Standardartikel aus eurer bisherigen Google-Keep-Liste
@@ -128,6 +132,7 @@ function render(){
   document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on', b.dataset.tab===ui.tab));
   $('#fab').style.display = ui.tab==='settings' ? 'none' : '';
   $('#fabLabel').textContent = ui.tab==='money' ? 'Neue Ausgabe' : 'Neuer Artikel';
+  document.body.dataset.area = ui.tab;
   const m = $('#main');
   if(ui.tab==='money') m.innerHTML = renderMoney();
   else if(ui.tab==='shop') m.innerHTML = renderShop();
@@ -160,7 +165,7 @@ function renderMoney(){
     const txt = conf.me===debtor ? `Du schuldest ${esc(nm(cred))}` : conf.me===cred ? `${esc(nm(debtor))} schuldet dir` : `${esc(nm(debtor))} schuldet ${esc(nm(cred))}`;
     bal = `<p class="note">${txt} <b>${money(amt)}</b> · <button onclick="openSettle()">ausgleichen</button></p>`;
   }
-  const seg = `<div class="seg">${[['all','Alle'],...LISTS.map(l=>[l.id,l.name])].map(([k,l])=>`<button class="${ui.cat===k?'on':''}" onclick="ui.cat='${k}';render()">${esc(l)}</button>`).join('')}</div>`;
+  const seg = `<div class="seg">${[['all','Alle'],...LISTS.map(l=>[l.id,l.name])].map(([k,l])=>`<button class="${ui.cat===k?'on':''}" style="--c:${LIST_COLORS[k]||'var(--acc)'}" onclick="ui.cat='${k}';render()">${esc(l)}</button>`).join('')}</div>`;
 
   const list = liveExpenses().filter(e => ui.cat==='all' || e.cat===ui.cat)
     .sort((a,b)=> a.date===b.date ? (b.createdAt||0)-(a.createdAt||0) : (a.date<b.date?1:-1));
@@ -181,7 +186,7 @@ function expRow(e){
     return `<button class="item" onclick="openExpense('${e.id}')"><div class="grow"><div class="t">Ausgleich</div><div class="s">${fmtDate(e.date)} · ${esc(who(e.payer))} → ${esc(who(to))}</div></div><div class="amt">${money(e.amount)}</div></button>`;
   }
   const by = conf.me && e.payer!==conf.me ? ` · ${esc(nm(e.payer))}` : '';
-  return `<button class="item" onclick="openExpense('${e.id}')"><div class="grow"><div class="t">${esc(e.title)}</div><div class="s">${fmtDate(e.date)} · ${esc(listName(e.cat))}${by}</div></div><div class="amt">${money(e.amount)}</div></button>`;
+  return `<button class="item" onclick="openExpense('${e.id}')"><div class="grow"><div class="t">${esc(e.title)}</div><div class="s">${listTag(e.cat)} ${fmtDate(e.date)}${by}</div></div><div class="amt">${money(e.amount)}</div></button>`;
 }
 
 /* ---- Eintragen: nur Betrag, Name, Liste ---- */
@@ -204,7 +209,7 @@ function renderExpenseSheet(first){
   openSheet(`<h2>${settle ? 'Ausgleich' : d.id ? 'Ausgabe' : 'Neue Ausgabe'}</h2>
     <input id="f-amount" class="field amount-in" inputmode="decimal" placeholder="0,00 €" value="${esc(d.amountStr)}" onkeydown="if(event.key==='Enter')document.getElementById('f-title')?.focus()">
     ${settle ? '' : `<input id="f-title" class="field" style="margin-top:10px" placeholder="Wofür?" value="${esc(d.title)}" maxlength="80" onkeydown="if(event.key==='Enter')saveExpense()">
-    <div class="seg" style="margin-top:12px">${LISTS.map(l=>`<button type="button" class="${d.cat===l.id?'on':''}" onclick="setList('${l.id}')">${esc(l.name)}</button>`).join('')}</div>`}
+    <div class="seg" style="margin-top:12px">${LISTS.map(l=>`<button type="button" class="${d.cat===l.id?'on':''}" style="--c:${LIST_COLORS[l.id]}" onclick="setList('${l.id}')">${esc(l.name)}</button>`).join('')}</div>`}
     <div class="actions">${d.id?`<button class="btn danger" onclick="deleteExpense(this)">Löschen</button>`:''}<button class="btn" onclick="saveExpense()">Speichern</button></div>`, first);
   if(first && !d.id) setTimeout(()=>{ const a=document.getElementById('f-amount'); a && a.focus(); }, 300);
 }
@@ -272,10 +277,10 @@ function renderShop(){
   let body;
   if(ui.shopView==='zettel'){
     if(!needed.length) body = `<div class="list"><div class="empty">Der Einkaufszettel ist leer.<br><span class="small">In der Einkaufsliste antippen, was fehlt.</span></div></div>`;
-    else body = `<div class="list shoplist zettel">${grouped(needed).map(([s,is])=>`<div class="zlabel">${esc(s)}</div>${is.map(i=>
+    else body = `<div class="list shoplist zettel postit">${grouped(needed).map(([s,is])=>`<div class="zlabel"><i class="dot" style="background:${secColor(s)}"></i>${esc(s)}</div>${is.map(i=>
         `<div class="shop" id="row-${i.id}" onclick="checkItem('${i.id}')"><div class="check">✓</div><div class="name">${esc(i.name)}</div></div>`).join('')}`).join('')}</div>`;
   } else {
-    body = `<div class="list shoplist zettel">${grouped(items).map(([s,is])=>`<div class="zlabel">${esc(s)}</div>${is.map(i=>
+    body = `<div class="list shoplist zettel">${grouped(items).map(([s,is])=>`<div class="zlabel"><i class="dot" style="background:${secColor(s)}"></i>${esc(s)}</div>${is.map(i=>
         `<div class="shop ${i.need?'needed':''}" id="row-${i.id}" onclick="toggleNeed('${i.id}')" onpointerdown="lpStart('${i.id}')" onpointerup="lpEnd()" onpointerleave="lpEnd()" onpointercancel="lpEnd()" oncontextmenu="return false">
           <div class="name">${esc(i.name)}</div><span class="addbtn">${i.need?'✓':'+'}</span></div>`).join('')}`).join('')}</div>`
       + `<p class="hint" style="text-align:center;margin-top:14px">Antippen = auf den Einkaufszettel. Lange drücken = bearbeiten.</p>`;

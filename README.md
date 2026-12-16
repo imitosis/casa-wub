@@ -7,7 +7,12 @@
 > **Nächster Schritt:** Die App anschauen – was ist aktuell drin? → https://imitosis.github.io/casa-wub
 > **Danach:** Weitere Anforderungen definieren (was fehlt, was ist zu viel?).
 >
-> Offen: Dropbox auf beiden Handys verbinden und zu zweit testen.
+> **Ziel: Version 1 für Werner** – Checkliste:
+> 1. ✅ Einkauf + Ausgaben reduziert
+> 2. ✅ Ausgaben sicher (Dropbox + tägliche Kopie in /sicherungen + Sicherung zum Mitnehmen)
+> 3. 🔄 Design: Post-it-Zettel, Farben zur Orientierung, Plus Jakarta Sans, WUB-Haus-Icon – Feedback offen
+> 4. ⬜ Splitwise-Import (CSV aus Splitwise → alle Einträge übernehmen)
+> 5. ⬜ Dropbox auf beiden Handys verbinden, eine Woche zu zweit testen
 
 *get it done, together.* Eure Haushalts-App für zwei: gemeinsame Ausgaben (wie Splitwise) und eine Einkaufsliste, die sich eure Standard-Einkäufe merkt.
 
