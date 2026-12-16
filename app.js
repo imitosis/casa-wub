@@ -28,8 +28,8 @@ const START = new URLSearchParams(location.search).get('start');
 const LS_DATA = 'casawub.data.v1';
 const LS_CONF = 'casawub.conf.v1';
 
-// Ausgaben-Listen: WUP ist Standard (ID bleibt 'allgemein', damit alte Einträge passen)
-const LISTS = [ {id:'allgemein', name:'WUP'}, {id:'kind', name:'Kind'} ];
+// Ausgaben-Listen: WUB (Werner und Babsi) ist Standard (ID bleibt 'allgemein', damit alte Einträge passen)
+const LISTS = [ {id:'allgemein', name:'WUB'}, {id:'kind', name:'Kind'} ];
 const DEFAULT_LIST = 'allgemein';
 const listName = id => id==='settle' ? 'Ausgleich' : (LISTS.find(l=>l.id===id) || LISTS[0]).name;
 
@@ -274,9 +274,9 @@ function renderShop(){
     else body = `<div class="list shoplist zettel">${grouped(needed).map(([s,is])=>`<div class="zlabel">${esc(s)}</div>${is.map(i=>
         `<div class="shop" id="row-${i.id}" onclick="checkItem('${i.id}')"><div class="check">✓</div><div class="name">${esc(i.name)}</div></div>`).join('')}`).join('')}</div>`;
   } else {
-    body = grouped(items).map(([s,is])=>`<div class="sec-h sm">${esc(s)}</div><div class="list shoplist">${is.map(i=>
+    body = `<div class="list shoplist zettel">${grouped(items).map(([s,is])=>`<div class="zlabel">${esc(s)}</div>${is.map(i=>
         `<div class="shop ${i.need?'needed':''}" id="row-${i.id}" onclick="toggleNeed('${i.id}')" onpointerdown="lpStart('${i.id}')" onpointerup="lpEnd()" onpointerleave="lpEnd()" onpointercancel="lpEnd()" oncontextmenu="return false">
-          <div class="name">${esc(i.name)}</div><span class="addbtn">${i.need?'✓':'+'}</span></div>`).join('')}</div>`).join('')
+          <div class="name">${esc(i.name)}</div><span class="addbtn">${i.need?'✓':'+'}</span></div>`).join('')}`).join('')}</div>`
       + `<p class="hint" style="text-align:center;margin-top:14px">Antippen = auf den Einkaufszettel. Lange drücken = bearbeiten.</p>`;
   }
   return `<div class="fade-in">${head}${body}</div>`;
@@ -354,6 +354,7 @@ function renderSettings(){
   const connected = isConfigured();
   const syncCard = connected ? `<div class="card"><h3>Gemeinsam speichern</h3>
     <p style="margin-top:-4px">✓ Mit Dropbox verbunden.</p>
+    <p class="small muted">Zusätzlich legt die App jeden Tag eine Sicherungskopie in Dropbox ab (Ordner „sicherungen“).</p>
     ${syncMsg?`<p class="hint">${esc(syncMsg)}</p>`:''}
     <div class="actions"><button class="btn soft" onclick="sync()">Jetzt abgleichen</button><button class="btn soft" onclick="disconnect(this)">Trennen</button></div></div>`
   : `<div class="card"><h3>Gemeinsam speichern</h3>
@@ -449,6 +450,10 @@ const BACKENDS = {
       if(!r.ok) throw dbxErr(r.status, await r.text());
       const meta = JSON.parse(r.headers.get('dropbox-api-result') || '{}');
       return {version: meta.rev, obj: JSON.parse(await r.text())};
+    },
+    async backup(obj){   // einmal pro Tag eine Kopie in /sicherungen – bestehende werden nie überschrieben
+      const r = await dbxCall('https://content.dropboxapi.com/2/files/upload', {path:`/sicherungen/casa-wub-${today()}.json`, mode:{'.tag':'add'}, autorename:false, mute:true}, new Blob([JSON.stringify(obj)]));
+      if(!r.ok && r.status!==409) throw dbxErr(r.status, await r.text());
     },
     async push(obj, rev){
       const mode = rev ? {'.tag':'update', update:rev} : {'.tag':'add'};
@@ -557,6 +562,7 @@ async function sync(){
       try{ await backend().push(merged, remote && remote.version); break; }
       catch(e){ if(e.conflict && attempt<2) continue; throw e; }
     }
+    if(conf.lastBackup !== today() && backend().backup){ try{ await backend().backup(data); conf.lastBackup = today(); saveConf(); }catch(e){} }
     syncState = 'ok'; syncMsg = 'Zuletzt synchronisiert: '+new Date().toLocaleTimeString('de-AT',{hour:'2-digit',minute:'2-digit'});
   }catch(e){
     syncState = 'err'; syncMsg = '⚠️ '+(e.message||'Abgleich fehlgeschlagen');
