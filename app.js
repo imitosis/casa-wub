@@ -9,7 +9,7 @@ document.body.insertAdjacentHTML('afterbegin', `<header><div class="wrap">
 
 <main class="wrap" id="main"></main>
 
-<button class="fab" id="fab" onclick="openExpense()" aria-label="Neue Ausgabe">+</button>
+<button class="newbtn" id="fab" onclick="ui.tab==='money'?openExpense():openAdd()"><span class="pl">+</span><span id="fabLabel">Neu</span></button>
 
 <nav><div class="wrap">
   <button data-tab="shop" onclick="go('shop')"><span class="i"><svg viewBox="0 0 24 24"><path d="M5 9h14l-1.3 9.1a2 2 0 0 1-2 1.9H8.3a2 2 0 0 1-2-1.9L5 9z"/><path d="M9 9V7a3 3 0 0 1 6 0v2"/></svg></span>Einkauf</button>
@@ -126,7 +126,8 @@ function go(tab){ if(tab==='shop') ui.shopView='zettel'; ui.tab = tab; render();
 
 function render(){
   document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on', b.dataset.tab===ui.tab));
-  $('#fab').style.display = ui.tab==='money' ? '' : 'none';
+  $('#fab').style.display = ui.tab==='settings' ? 'none' : '';
+  $('#fabLabel').textContent = ui.tab==='money' ? 'Neue Ausgabe' : 'Neuer Artikel';
   const m = $('#main');
   if(ui.tab==='money') m.innerHTML = renderMoney();
   else if(ui.tab==='shop') m.innerHTML = renderShop();
@@ -164,13 +165,13 @@ function renderMoney(){
   const list = liveExpenses().filter(e => ui.cat==='all' || e.cat===ui.cat)
     .sort((a,b)=> a.date===b.date ? (b.createdAt||0)-(a.createdAt||0) : (a.date<b.date?1:-1));
   let body;
-  if(!list.length) body = `<div class="list"><div class="empty">Noch keine Ausgaben.<br><span class="small">Unten rechts auf + tippen.</span></div></div>`;
+  if(!list.length) body = `<div class="list"><div class="empty">Noch keine Ausgaben.<br><span class="small">Unten links auf „+ Neue Ausgabe“ tippen.</span></div></div>`;
   else {
     const groups = {}; list.forEach(e=>{(groups[e.date.slice(0,7)] ||= []).push(e)});
-    body = Object.entries(groups).map(([m,es])=>{
+    body = `<div class="list zettel">` + Object.entries(groups).map(([m,es])=>{
       const sum = es.filter(e=>e.type!=='settle').reduce((s,e)=>s+e.amount,0);
-      return `<div class="month-h"><h2>${esc(monthLabel(m))}</h2><span class="small muted">${money(sum)}</span></div><div class="list">${es.map(expRow).join('')}</div>`;
-    }).join('');
+      return `<div class="zlabel row"><span class="grow">${esc(monthLabel(m))}</span><span class="small muted">${money(sum)}</span></div>${es.map(expRow).join('')}`;
+    }).join('') + `</div>`;
   }
   return `<div class="fade-in"><div class="pagehead"><h2>Ausgaben</h2></div>${bal}${seg}${body}</div>`;
 }
@@ -264,7 +265,7 @@ function grouped(items){
 }
 function renderShop(){
   const items = liveItems(), needed = items.filter(i=>i.need);
-  const head = `<div class="pagehead"><h2>Einkauf</h2><button class="plusbtn" onclick="openAdd()" aria-label="Artikel hinzufügen">+</button></div>
+  const head = `<div class="pagehead"><h2>Einkauf</h2></div>
     <div class="seg">
       <button class="${ui.shopView==='zettel'?'on':''}" onclick="ui.shopView='zettel';render()">Einkaufszettel${needed.length?` (${needed.length})`:''}</button>
       <button class="${ui.shopView==='liste'?'on':''}" onclick="ui.shopView='liste';render()">Einkaufsliste</button></div>`;
