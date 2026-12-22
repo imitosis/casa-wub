@@ -30,14 +30,13 @@
   ],
   "shortcuts": [
     {
-      "name": "Einkaufsliste",
-      "short_name": "Einkauf",
-      "url": "./groceries.html?start=list",
+      "name": "Etwas hinzufügen",
+      "short_name": "Hinzufügen",
+      "url": "groceries.html?start=voice",
       "icons": [
         {
           "src": "icons/groceries-192.png",
-          "sizes": "192x192",
-          "type": "image/png"
+          "sizes": "192x192"
         }
       ]
     }

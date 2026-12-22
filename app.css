@@ -285,3 +285,21 @@ header{padding-bottom:8px}
 input,select,textarea,.addrow input,.ename{font-size:16px}
 .sheet .field.big,.sheet #f-title{font-size:19px}
 .sheet .amount-in{font-size:32px}
+/* Einkaufsliste v3: einklappbar, Haken rechts, Mikrofon */
+.store-h.tap{cursor:pointer;gap:10px;padding-right:6px}
+.htxt{display:flex;flex-direction:column;min-width:0;line-height:1.2}
+.htxt small{font-size:13px;font-weight:500;color:var(--st-ink);opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.store-h .cnt{min-width:24px;height:24px;padding:0 7px;border-radius:12px;background:rgba(255,255,255,.8);color:var(--st-ink);font-size:13px;font-weight:700;display:grid;place-items:center}
+.hbtn{width:36px;height:36px;border-radius:18px;display:grid;place-items:center;color:var(--st-ink);flex:none}
+.hbtn svg{width:18px;height:18px}
+.hbtn .chev{transition:transform .2s}
+.zcard.shut .chev{transform:rotate(-90deg)}
+.zcard.shut{padding-bottom:0}
+.zcard.shut .store-h{margin-bottom:0;border-bottom:0}
+.row-z{gap:12px;padding-right:2px}
+.row-z .tick{margin-left:auto}
+.newlist{margin-top:4px;color:var(--ink-2)}
+.newlist .ic{width:18px;height:18px}
+.fabwrap.voice .fab svg{width:24px;height:24px;stroke-width:2}
+.voicefield{font-size:19px;line-height:1.35;min-height:84px;resize:none}
+.actions .btn .ic,.actions .btn svg{width:18px;height:18px}

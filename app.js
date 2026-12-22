@@ -12,7 +12,7 @@ document.body.insertAdjacentHTML('afterbegin', `<header><div class="wrap">
 
 <main class="wrap" id="main"></main>
 
-<div class="fabwrap" id="fab"><button class="fab" onclick="ui.tab==='money'?openExpense():openAdd()"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span class="sr" id="fabLabel">Neu</span></button></div>
+<div class="fabwrap" id="fab"><button class="fab" onclick="ui.tab==='money'?openExpense():openVoice()"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span class="sr" id="fabLabel">Neu</span></button></div>
 
 <nav><div class="wrap" id="navwrap"></div></nav>
 
@@ -145,8 +145,9 @@ function render(){
   document.body.classList.toggle('nonav', !tabs.length);
   document.body.classList.toggle('shopping', !!ui.full && ui.tab==='zettel');
   updateNavBadge();
-  $('#fab').style.display = ui.tab==='money' ? '' : 'none';
-  $('#fabLabel').textContent = ui.tab==='money' ? 'Neue Ausgabe' : 'Neuer Artikel';
+  $('#fab').style.display = (ui.tab==='money' || ui.tab==='zettel') ? '' : 'none';
+  $('#fab').classList.toggle('voice', ui.tab==='zettel');
+  $('#fab .fab').innerHTML = ui.tab==='zettel' ? ICON_MIC+'<span class="sr">Sprechen</span>' : '<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span class="sr">Neue Ausgabe</span>';
   document.body.dataset.area = ui.tab==='money' ? 'money' : ui.tab==='settings' ? 'settings' : 'shop';
   const m = $('#main');
   if(ui.tab==='money') m.innerHTML = renderMoney();
@@ -284,11 +285,22 @@ function deleteExpense(btn){
    Erkennen  = Einkaufsliste: Standards antippen, Menge anpassen, Neues schnell eintippen
    Ausführen = Einkaufszettel: ein Zettel pro Geschäft, sortiert nach Laufweg, große Schrift
    Abschließen = „Supermarkt erledigt“ → Gekauftes runter, Ausgabe direkt eintragen          */
-const STORES = [
+const BASE_STORES = [
   {id:'super', name:'Supermarkt'},
   {id:'dm',    name:'Drogerie'},
   {id:'sonst', name:'Sonstiges'},
 ];
+// Eigene Listen (z. B. Baumarkt, Apotheke): data.meta.lists = [{id,name,c}] – Artikel haben section 'list:<id>'
+const LIST_PALETTE = [
+  {st:'#e07b39', bg:'#fdf0e6', ink:'#8f4613'},
+  {st:'#1f9e9a', bg:'#e4f5f4', ink:'#13625f'},
+  {st:'#6b7a90', bg:'#eef1f5', ink:'#3d4a5c'},
+  {st:'#c2a32a', bg:'#faf5df', ink:'#6e5a0c'},
+];
+function customLists(){ return (data.meta.lists||[]).filter(l=>!l.deleted); }
+function allStores(){ return [...BASE_STORES, ...customLists().map(l=>({id:l.id, name:l.name, custom:true, c:l.c||0}))]; }
+const findStore = id => allStores().find(s=>s.id===id) || BASE_STORES[2];
+function storeStyle(st){ if(!st.custom) return ''; const p = LIST_PALETTE[st.c % LIST_PALETTE.length]; return `style="--st:${p.st};--paper:${p.bg};--st-ink:${p.ink}"`; }
 // Kategorien je Geschäft, in der Reihenfolge, wie man üblicherweise durchgeht
 const STORE_OF_SECTION = {
   'Obst & Gemüse':'super','Brot & Backwaren':'super','Kühlregal':'super','Fleisch, Fisch & Tofu':'super',
@@ -296,14 +308,15 @@ const STORE_OF_SECTION = {
   'Haushalt':'dm','Drogerie':'dm','Baby & Fabi':'dm',
   'Sonstiges':'sonst',
 };
-const storeOf = sec => STORE_OF_SECTION[sec] || 'super';
+const storeOf = sec => (sec && sec.startsWith('list:')) ? sec.slice(5) : (STORE_OF_SECTION[sec] || 'super');
 const STORE_ICON = {
   super:'<svg viewBox="0 0 24 24"><path d="M3 4h2.2l2.1 10.2a1.5 1.5 0 0 0 1.5 1.2h8.4a1.5 1.5 0 0 0 1.5-1.1L20.5 8H6.2"/><circle cx="9.5" cy="19.5" r="1.3"/><circle cx="17" cy="19.5" r="1.3"/></svg>',
   dm:'<svg viewBox="0 0 24 24"><path d="M9.5 3.5h3v3M12.5 4.5h3.5"/><rect x="9.5" y="6.5" width="3" height="2.5" rx=".6"/><rect x="6" y="9" width="10" height="11.5" rx="2.6"/><path d="M18.6 7.6c.7.9 1.1 1.5 1.1 2a1.1 1.1 0 0 1-2.2 0c0-.5.4-1.1 1.1-2z" fill="currentColor"/></svg>',
   sonst:'<svg viewBox="0 0 24 24"><path d="M4 8l8-4 8 4v8l-8 4-8-4z"/><path d="M4 8l8 4 8-4M12 12v8"/></svg>',
+  bag:'<svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>',
 };
 const ICON_OPEN = '<span class="openbtn" aria-label="Ladenansicht öffnen"><svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg></span>';
-const storeHead = (st, right='') => `<div class="store-h"><span class="stile">${STORE_ICON[st.id]}</span><span class="grow">${esc(st.name)}</span>${right}</div>`;
+const storeHead = (st, right='') => `<div class="store-h"><span class="stile">${STORE_ICON[st.id]||STORE_ICON.bag}</span><span class="grow">${esc(st.name)}</span>${right}</div>`;
 
 // Einfache Stichwort-Zuordnung für neu eingetippte Artikel – keine KI, nur eine Wortliste
 const KEYWORDS = [
@@ -330,9 +343,9 @@ const sections = () => data.meta.sections && data.meta.sections.length ? data.me
 // [ [store, [ [section|null, items] ] ] ] – nach Geschäft, dann Laufweg, dann Name.
 // Zwischenüberschriften gibt es nur im Supermarkt; Drogerie und Sonstiges sind eine Liste.
 function byStore(items){
-  const secs = [...new Set([...sections(), 'Sonstiges'])];
+  const secs = [...new Set([...sections(), 'Sonstiges', ...customLists().map(l=>'list:'+l.id)])];
   const secOf = i => secs.includes(i.section) ? i.section : 'Sonstiges';
-  return STORES.map(st => {
+  return allStores().map(st => {
     const mine = secs.filter(s=>storeOf(s)===st.id);
     let groups = mine.map(s => [s, items.filter(i => secOf(i)===s).sort((a,b)=>a.name.localeCompare(b.name,'de'))]).filter(([,is]) => is.length);
     if(st.id!=='super' && groups.length) groups = [[null, groups.flatMap(([,is])=>is)]];
@@ -376,7 +389,7 @@ const SORT_STORES = ['super','dm'];   // Standardlisten: nur, was wir jede Woche
 function renderListe(){
   const items = liveItems().filter(i => i.standard !== false);
   const have = Object.fromEntries(byStore(items).map(([st,g])=>[st.id,g]));
-  const stores = STORES.filter(st=>SORT_STORES.includes(st.id)).map(st=>[st, have[st.id]||[]]);
+  const stores = BASE_STORES.filter(st=>SORT_STORES.includes(st.id)).map(st=>[st, have[st.id]||[]]);
   const jump = `<div class="jump">${stores.map(([st])=>`<button class="store-${st.id}" data-st="${st.id}" onclick="jumpTo('${st.id}')"><span class="stile">${STORE_ICON[st.id]}</span>${esc(st.name)}</button>`).join('')}</div>`;
   const body = stores.map(([st, groups]) => `
     <section class="store store-${st.id}" id="sort-${st.id}"><div class="card zcard">
@@ -418,7 +431,7 @@ function decItem(id){
 }
 /* Liste bearbeiten: Artikel aus der Standardliste nehmen oder neue aufnehmen */
 function openEditList(storeId, keep){
-  const st = STORES.find(s=>s.id===storeId);
+  const st = findStore(storeId);
   const oldList = document.querySelector('.editlist'), oldTop = keep && oldList ? oldList.scrollTop : 0;
   const entry = byStore(liveItems().filter(i=>i.standard!==false)).find(([s])=>s.id===storeId);
   const groups = entry ? entry[1] : [];
@@ -518,24 +531,106 @@ function addItem(){
    Ladenansicht: nur dieses Geschäft, große Zeilen, keine Menüs, Bildschirm bleibt an,
    Fortschrittsbalken, unten „Einkauf abschließen“ → Ausgabe eintragen. */
 function zRow(i){
-  return `<div class="row-z ${i.got?'got':''}" id="row-${i.id}" onclick="event.stopPropagation();if(lpFired){lpFired=false;return}toggleGot('${i.id}')" onpointerdown="lpStart('${i.id}')" onpointerup="lpEnd()" onpointerleave="lpEnd()" onpointercancel="lpEnd()" oncontextmenu="return false"><span class="tick">${ICON_CHECK}</span><span class="name">${qtyLabel(i)}${esc(i.name)}</span></div>`;
+  return `<div class="row-z ${i.got?'got':''}" id="row-${i.id}" onclick="event.stopPropagation();if(lpFired){lpFired=false;return}toggleGot('${i.id}')" onpointerdown="lpStart('${i.id}')" onpointerup="lpEnd()" onpointerleave="lpEnd()" onpointercancel="lpEnd()" oncontextmenu="return false"><span class="name">${qtyLabel(i)}${esc(i.name)}</span><span class="tick">${ICON_CHECK}</span></div>`;
 }
+/* Einkaufsliste: ein Zettel pro Liste, einklappbar (zugeklappt: Vorschau der Artikel).
+   Keine eigene Einkaufsansicht mehr – die Liste selbst ist einkaufstauglich:
+   ganze Zeile tippbar, Haken rechts (Daumen), Bildschirm bleibt an, solange etwas offen ist. */
+const ICON_CHEVRON = '<svg class="ic chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>';
+const ICON_DOTS = '<svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.6" fill="currentColor" stroke="none"/></svg>';
+const ICON_MIC = '<svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>';
+function isCollapsed(id){ return !!(conf.collapsed||{})[id]; }
+function toggleCollapse(id){ conf.collapsed = conf.collapsed||{}; conf.collapsed[id] = !conf.collapsed[id]; saveConf(); render(); }
 function renderZettel(){
-  if(ui.full) return renderFull();
+  ui.full = null;
   clearGot(null, 2*3600*1000);
   const needed = liveItems().filter(i=>i.need);
   const filled = Object.fromEntries(byStore(needed).map(([st,g])=>[st.id,g]));
   const head = `<div class="pagehead"><h2>Einkaufsliste</h2></div>`;
-  const body = STORES.map(st => {
-    const groups = filled[st.id] || [];
-    return `<section class="store store-${st.id}" id="st-${st.id}">
-      <div class="card zcard ${groups.length?'tappable':''}" ${groups.length?`onclick="openFull('${st.id}')"`:''}>
-        ${storeHead(st, groups.length ? ICON_OPEN : '')}
-        ${groups.length ? groupsHtml(groups, zRow) : `<div class="zempty">Nichts zu kaufen</div>`}
-        ${addRow(st.id, 'Hinzufügen')}
+  const body = allStores().map(st => {
+    const groups = filled[st.id] || [], items = groups.flatMap(([,is])=>is), open = items.filter(i=>!i.got);
+    const shut = isCollapsed(st.id);
+    const preview = open.length ? open.slice(0,4).map(i=>esc(i.name)).join(' · ') + (open.length>4 ? ` +${open.length-4}` : '') : 'Nichts offen';
+    return `<section class="store store-${st.id}" id="st-${st.id}" ${storeStyle(st)}>
+      <div class="card zcard ${shut?'shut':''}">
+        <div class="store-h tap" onclick="toggleCollapse('${st.id}')"><span class="stile">${STORE_ICON[st.id]||STORE_ICON.bag}</span>
+          <span class="grow htxt"><span>${esc(st.name)}</span>${shut?`<small>${preview}</small>`:''}</span>
+          ${open.length?`<span class="cnt">${open.length}</span>`:''}
+          ${st.custom?`<button class="hbtn" onclick="event.stopPropagation();openListMenu('${st.id}')" aria-label="Liste bearbeiten">${ICON_DOTS}</button>`:''}
+          <span class="hbtn">${ICON_CHEVRON}</span></div>
+        ${shut ? '' : `${groupsHtml(groups, zRow)}${addRow(st.id, 'Hinzufügen')}`}
       </div></section>`;
   }).join('');
-  return `<div class="${render.lastView==='zettel'?'':'fade-in'}">${head}${body}</div>`;
+  return `<div class="${render.lastView==='zettel'?'':'fade-in'}">${head}${body}
+    <button class="btn soft block newlist" onclick="openNewList()">${ICON_PLUS} Neue Liste</button></div>`;
+}
+/* Eigene Listen anlegen, umbenennen, löschen */
+function openNewList(){
+  openSheet(`<h2>Neue Liste</h2>
+    <form onsubmit="event.preventDefault();createList(this.elements.n.value)"><input name="n" class="field big" placeholder="z. B. Baumarkt, Apotheke" maxlength="30" autocomplete="off" autocapitalize="sentences" enterkeyhint="done">
+    <div class="actions"><button class="btn" type="submit">Anlegen</button></div></form>`, true);
+  setTimeout(()=>{ const n = $('#sheet input'); n && n.focus(); }, 300);
+}
+function createList(name){
+  name = (name||'').trim(); if(!name) return;
+  const lists = data.meta.lists = data.meta.lists||[];
+  lists.push({id:'l'+uid().slice(0,6), name, c:lists.length});
+  data.meta.updatedAt = now(); save(); closeSheet(); render(); toast(`Liste „${name}“ angelegt`);
+}
+function openListMenu(id){
+  const l = (data.meta.lists||[]).find(x=>x.id===id); if(!l) return;
+  openSheet(`<h2>Liste bearbeiten</h2>
+    <form onsubmit="event.preventDefault();renameList('${id}',this.elements.n.value)"><input name="n" class="field big" value="${esc(l.name)}" maxlength="30" autocapitalize="sentences" enterkeyhint="done">
+    <div class="actions"><button class="btn danger" type="button" onclick="deleteList('${id}',this)">Löschen</button><button class="btn" type="submit">Speichern</button></div></form>`, true);
+}
+function renameList(id, name){ const l = data.meta.lists.find(x=>x.id===id); name=(name||'').trim(); if(!name) return; l.name = name; data.meta.updatedAt = now(); save(); closeSheet(); render(); }
+function deleteList(id, btn){
+  if(!sure(btn)) return;
+  const l = data.meta.lists.find(x=>x.id===id); l.deleted = true;
+  liveItems().filter(i=>i.section==='list:'+id).forEach(i=>{ i.deleted = true; i.updatedAt = now(); });
+  data.meta.updatedAt = now(); save(); closeSheet(); render(); toast('Liste gelöscht');
+}
+/* Sprechen oder schnell tippen: „Milch, 2 Brot und Eier“ → drei Artikel, automatisch einsortiert */
+function openVoice(){
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  openSheet(`<h2>Was fehlt?</h2>
+    <form onsubmit="event.preventDefault();addSpoken(this.elements.n.value)">
+      <textarea name="n" id="voice-in" class="field voicefield" rows="2" placeholder="z. B. Milch, 2 Brot und Eier" autocapitalize="sentences"></textarea>
+      <p class="hint" id="voice-hint">${SR ? 'Ich höre zu … einfach sprechen.' : 'Tipp auf das 🎤 Mikrofon deiner Tastatur und sprich. Mehrere Dinge mit „und“ oder Komma trennen.'}</p>
+      <div class="actions">${SR?`<button class="btn soft" type="button" onclick="startListening()">${ICON_MIC} Nochmal</button>`:''}<button class="btn" type="submit">Hinzufügen</button></div></form>`, true);
+  setTimeout(()=>{ const n = $('#voice-in'); n && n.focus(); if(SR) startListening(); }, 300);
+}
+let recog = null;
+function startListening(){
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition; if(!SR) return;
+  try{ recog && recog.abort(); }catch(e){}
+  recog = new SR(); recog.lang = 'de-AT'; recog.interimResults = true; recog.continuous = false;
+  const box = $('#voice-in'), hint = $('#voice-hint'), base = box.value ? box.value.trim()+', ' : '';
+  recog.onresult = ev => { box.value = base + [...ev.results].map(r=>r[0].transcript).join(' '); };
+  recog.onend = () => { if(hint) hint.textContent = 'Passt? Dann „Hinzufügen“ – oder „Nochmal“ für mehr.'; };
+  recog.onerror = () => { if(hint) hint.textContent = 'Spracheingabe geht hier nicht – tipp auf das 🎤 der Tastatur.'; };
+  if(hint) hint.textContent = 'Ich höre zu … einfach sprechen.';
+  try{ recog.start(); }catch(e){}
+}
+function addSpoken(text){
+  try{ recog && recog.abort(); }catch(e){}
+  const added = addParsed(text);
+  if(!added.length) return;
+  closeSheet(); render(); toast(`${added.join(', ')} ${added.length===1?'steht':'stehen'} auf der Liste`);
+}
+function addParsed(text){
+  const parts = (text||'').split(/\s*(?:,|;|\n|\bund\b|\bsowie\b)\s*/i).map(x=>x.trim()).filter(Boolean);
+  const added = [];
+  for(let p of parts){
+    let qty = 1; const m = p.match(/^(\d+)\s*(?:x|×|stück)?\s+(.+)$/i); if(m){ qty = Math.min(20, +m[1]); p = m[2]; }
+    const name = p.charAt(0).toUpperCase() + p.slice(1);
+    const ex = liveItems().find(i=>i.name.toLowerCase()===name.toLowerCase());
+    if(ex){ ex.need = true; ex.got = false; ex.qty = qty; ex.updatedAt = now(); }
+    else { const it = {id:uid(), name, section:guessSection(name), standard:false, need:true, qty, updatedAt:now()}; data.items[it.id] = it; }
+    added.push(name);
+  }
+  if(added.length) save();
+  return added;
 }
 // Hinzufügen direkt auf dem Zettel (wie „Listeneintrag“ bei Google Keep)
 function addRow(storeId, ph){
@@ -561,7 +656,7 @@ function pickSuggestion(id, mode, storeId){
   const again = document.getElementById('add-'+storeId); if(again) again.focus();
 }
 const STORE_DEFAULT_SEC = {super:'Vorrat', dm:'Drogerie', sonst:'Sonstiges'};
-function sectionFor(storeId, name){ const g = guessSection(name); return storeOf(g)===storeId ? g : STORE_DEFAULT_SEC[storeId]; }
+function sectionFor(storeId, name){ if(!STORE_DEFAULT_SEC[storeId]) return 'list:'+storeId; const g = guessSection(name); return storeOf(g)===storeId ? g : STORE_DEFAULT_SEC[storeId]; }
 function addInline(storeId, inp){
   const name = inp.value.trim(); if(!name) return; inp.value = '';
   const toList = ui.tab==='zettel';
@@ -572,7 +667,7 @@ function addInline(storeId, inp){
   const again = document.getElementById('add-'+storeId); if(again) again.focus();
 }
 function renderFull(){
-  const st = STORES.find(s=>s.id===ui.full);
+  const st = findStore(ui.full);
   const entry = byStore(liveItems().filter(i=>i.need)).find(([s])=>s.id===ui.full);
   if(!entry){ ui.full = null; document.body.classList.remove('shopping'); return renderZettel(); }
   const all = entry[1].flatMap(([,is])=>is), got = all.filter(i=>i.got).length;
@@ -596,8 +691,8 @@ function clearGot(storeId, olderThan){
   return done.length;
 }
 function offerExpense(storeId, n){
-  const st = STORES.find(s=>s.id===storeId), t = $('#toast');
-  t.innerHTML = `${n} erledigt · <button onclick="openExpense(null,'${esc(st.name)}')">Ausgabe eintragen</button>`;
+  const st = findStore(storeId), t = $('#toast');
+  t.innerHTML = `${esc(st.name)} erledigt · <button onclick="openExpense(null,'${esc(st.name)}')">Ausgabe eintragen</button>`;
   t.classList.add('show','act'); clearTimeout(toastT); toastT = setTimeout(()=>t.classList.remove('show','act'), 6000);
 }
 // Abhaken ändert nur die eine Zeile – kein Neuaufbau, kein Flimmern
@@ -608,6 +703,8 @@ function toggleGot(id){
   row.classList.toggle('got', i.got);
   const st = storeOf(i.section), mine = liveItems().filter(x=>x.need && storeOf(x.section)===st), got = mine.filter(x=>x.got).length;
   const box = document.getElementById('st-'+st);
+  const cnt = box && box.querySelector('.cnt'); if(cnt){ cnt.textContent = mine.length-got; cnt.style.visibility = mine.length-got ? '' : 'hidden'; }
+  if(i.got && got===mine.length && mine.length) offerExpense(st, got);
   const c = document.getElementById('fullcnt'); if(c) c.textContent = `${got} / ${mine.length}`;
   const bar = document.getElementById('fullbar'); if(bar) bar.style.width = (got/mine.length*100)+'%';
 }
@@ -615,7 +712,7 @@ function finishStore(storeId){
   const done = liveItems().filter(i=>i.need && i.got && storeOf(i.section)===storeId);
   done.forEach(i=>{ if(i.standard === false) i.deleted = true; else { i.need = false; i.got = false; i.qty = 1; } i.updatedAt = now(); });
   ui.full = null; save(); render(); window.scrollTo(0,0);
-  const st = STORES.find(s=>s.id===storeId);
+  const st = findStore(storeId);
   openSheet(`<h2>${esc(st.name)}</h2>
     <p class="sheet-text">${done.length} ${done.length===1?'Artikel':'Artikel'} erledigt. Gleich die Ausgabe eintragen?</p>
     <div class="actions"><button class="btn soft" onclick="closeSheet()">Später</button><button class="btn" onclick="closeSheet();setTimeout(()=>openExpense(null,'${esc(st.name)}'),250)">Ausgabe eintragen</button></div>`, true);
@@ -627,7 +724,7 @@ function openItem(id){
   openSheet(`<h2>Artikel</h2>
     <input id="i-name" class="field big" value="${esc(i.name)}" maxlength="60">
     ${i.need?`<label class="lbl">Menge</label><div class="stepper big"><button aria-label="weniger" onclick="setQty('${id}',-1)">−</button><span id="i-qty">${i.qty||1}</span><button aria-label="mehr" onclick="setQty('${id}',1)">+</button></div>`:''}
-    <label class="lbl">Kategorie</label><select id="i-sec" class="field">${[...new Set([...sections(),'Sonstiges'])].map(s=>`<option ${s===i.section?'selected':''}>${esc(s)}</option>`).join('')}</select>
+    <label class="lbl">Kategorie</label><select id="i-sec" class="field">${[...new Set([...sections(),'Sonstiges'])].map(s=>[s,s]).concat(customLists().map(l=>['list:'+l.id, l.name])).map(([v,t])=>`<option value="${esc(v)}" ${v===i.section?'selected':''}>${esc(t)}</option>`).join('')}</select>
     <div class="actions"><button class="btn danger" onclick="deleteItem('${id}',this)">Löschen</button><button class="btn" onclick="saveItem('${id}')">Speichern</button></div>`, true);
 }
 function saveItem(id){
@@ -644,7 +741,7 @@ function deleteItem(id, btn){
 // Bildschirm beim Einkaufen anlassen (wo das Handy es unterstützt)
 let wakeLock = null;
 async function syncWakeLock(){
-  const want = ui.tab==='zettel' && !!ui.full && document.visibilityState==='visible' && liveItems().some(i=>i.need);
+  const want = ui.tab==='zettel' && document.visibilityState==='visible' && liveItems().some(i=>i.need);
   try{
     if(want && !wakeLock && 'wakeLock' in navigator){ wakeLock = await navigator.wakeLock.request('screen'); wakeLock.addEventListener('release',()=>{ wakeLock=null; }); }
     else if(!want && wakeLock){ await wakeLock.release(); wakeLock = null; }
@@ -938,6 +1035,9 @@ function bigConfetti(){ burst(innerWidth/2, innerHeight*0.4, {n:40, spread:2.6})
 document.addEventListener('visibilitychange', ()=>{ syncWakeLock(); if(document.visibilityState==='visible') sync(); });
 setInterval(()=>{ if(document.visibilityState==='visible' && !syncing) sync(); }, 45000);
 function quickStart(){
+  const P = new URLSearchParams(location.search), addTxt = P.get('add');
+  if(addTxt && ENTRY!=='money'){ const a = addParsed(addTxt); history.replaceState(null,'',location.pathname); ui.tab='zettel'; render(); if(a.length) toast(`${a.join(', ')} hinzugefügt`); return; }
+  if(START==='voice' && ENTRY!=='money'){ ui.tab='zettel'; render(); openVoice(); return; }
   if(START==='add' || ENTRY==='money'){ ui.tab='money'; render(); openExpense(); }
 }
 render();

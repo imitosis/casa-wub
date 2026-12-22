@@ -2,7 +2,20 @@
 
 > ## 📍 Breadcrumb – hier weitermachen (Stand 22.12.2026)
 
-**Nächstes Mal: Design testen.**
+**Nächstes Mal: Wireframe für den Einkaufszettel (Babsi, 22.12. 21:38)**
+Ausgangspunkt ist die Version vom 22.12. abends (siehe unten). Dabei beachten / hinterfragen:
+- Einmalige Artikel gut ergänzen können
+- Typografie genau ausarbeiten, evtl. nochmal andere Schrift
+- Mehr Kategorien (Sonstiges, eigene Listen hinzufügen)
+- Alle Artikel jeder Liste zeigen – oder Vorschau / ausklappbar?
+- Spracheingabe, wenn man gerade etwas anderes macht
+- Homescreen-Widget (Android + iPhone) zum direkten Eingeben
+- Braucht es wirklich eine extra Einkaufsansicht?
+- Abhaken rechts bzw. Zeilen bis ganz rechts (Einhandbedienung), kein Fortschrittsanzeiger
+
+**Gebaut am 22.12. abends als Grundlage:** Zettel einklappbar (zugeklappt: Vorschau „Milch · Brot +3“, Zahl offener Artikel), Haken rechts, ganze Zeile tippbar, keine Extra-Einkaufsansicht mehr (Bildschirm bleibt an, solange etwas offen ist), „＋ Neue Liste“ (eigene Listen mit eigener Farbe, ••• zum Umbenennen/Löschen), blaues 🎤 unten rechts: „Was fehlt?“ – sprechen oder tippen, „Milch, 2 Semmeln und Zahnpasta“ wird aufgeteilt und einsortiert. Wenn ein Zettel komplett abgehakt ist → „Supermarkt erledigt · Ausgabe eintragen“. Kurzbefehl/Widget: groceries.html?add=Milch,Brot fügt direkt hinzu; groceries.html?start=voice öffnet die Eingabe; Android: lange aufs Icon drücken → „Etwas hinzufügen“.
+
+**Danach: Design testen.**
 - **Sortiment nach Wireframe (22.12. abends) gebaut – testen:** Wochen-Standardliste wie Gurkerl, nur Supermarkt + Drogerie. Kachel = Icon (Emoji) + Name + ＋; auf dem Zettel Anzahl am Icon, links Mülleimer (bei 1) bzw. − (ab 2). Stift im Kopf = „Liste bearbeiten“ (Artikel raus, neue rein). Besonderes kommt per Hand auf die Einkaufsliste.
 - Name jetzt „Standardlisten“. Liste bearbeiten: Namen direkt antippen, Icon antippen = Auswahl, nach Kategorie sortiert, unten eingeklappt „Früher dabei“ (aus der Liste genommene Standards, ＋ holt zurück). Vorschläge beim Tippen: in Liste bearbeiten aus „Früher dabei“, auf dem Einkaufszettel aus den Standards. Offen: Standardliste ausmisten auf das wirklich Wöchentliche.
 - Einkauf im Alltag ausprobieren und notieren:
