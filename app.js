@@ -223,7 +223,7 @@ function renderExpenseSheet(first){
     <input id="f-amount" class="field amount-in" inputmode="decimal" placeholder="0,00 €" value="${esc(d.amountStr)}" onkeydown="if(event.key==='Enter')document.getElementById('f-title')?.focus()">
     ${settle ? '' : `<input id="f-title" class="field" style="margin-top:10px" placeholder="Wofür?" value="${esc(d.title)}" maxlength="80" onkeydown="if(event.key==='Enter')saveExpense()">
     <div class="seg" style="margin-top:12px">${LISTS.map(l=>`<button type="button" class="${d.cat===l.id?'on':''}" style="--c:${LIST_COLORS[l.id]}" onclick="setList('${l.id}')">${esc(l.name)}</button>`).join('')}</div>`}
-    <div class="actions">${d.id?`<button class="btn danger" onclick="deleteExpense(this)">Löschen</button>`:''}<button class="btn" onclick="saveExpense()">Speichern</button></div>`, first);
+    <div class="actions">${d.id?`<button class="btn danger" onclick="deleteExpense(this)">Löschen</button>`:`<button class="btn soft" onclick="closeSheet()">Abbrechen</button>`}<button class="btn" onclick="saveExpense()">Speichern</button></div>`, first);
   if(first && !d.id) setTimeout(()=>{ const a=document.getElementById('f-amount'); a && a.focus(); }, 300);
 }
 function saveExpense(){
@@ -435,7 +435,7 @@ function openItem(id){
   openSheet(`<h2>Artikel</h2>
     <input id="i-name" class="field big" value="${esc(i.name)}" maxlength="60">
     <label class="lbl">Kategorie</label><select id="i-sec" class="field">${[...new Set([...sections(),'Sonstiges'])].map(s=>`<option ${s===i.section?'selected':''}>${esc(s)}</option>`).join('')}</select>
-    <div class="actions"><button class="btn danger" onclick="deleteItem('${id}',this)">Löschen</button><button class="btn" onclick="saveItem('${id}')">Speichern</button></div>`, true);
+    <div class="actions"><button class="btn danger" onclick="deleteItem('${id}',this)">Löschen</button><button class="btn soft" onclick="closeSheet()">Abbrechen</button><button class="btn" onclick="saveItem('${id}')">Speichern</button></div>`, true);
 }
 function saveItem(id){
   const i = data.items[id];
