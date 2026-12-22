@@ -15,6 +15,8 @@
 - Einkaufsmodus („Einkaufen starten“): keine Menüs, Bildschirm bleibt an, Abhaken ohne Neuladen.
 - 22.12. nachmittags: Flimmern behoben, Größen auf normales Maß (wie Apple Erinnerungen).
 
+- 22.12. mittags: Neues Design nach Vorbild Craft (Systemschrift, blaue Aktionsfarbe #3b82f6, eckige Häkchen-Kästchen, schwebende Leisten, Popups als schwebende Karte mit abgedunkeltem Hintergrund). Geschäfte: Supermarkt orange, Drogerie blau, Sonstiges grün.
+
 **Nächste Schritte:** 1. Auf dem Handy ausprobieren und Feedback geben 2. „Bereit für Werner“ festlegen 3. Splitwise-CSV importieren
 
 ## Einrichtung (ca. 10 Minuten, einmalig)

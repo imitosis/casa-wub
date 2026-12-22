@@ -2,19 +2,22 @@
 /* Casa WUB – reduziert auf Einkauf und Ausgaben.
    Grundgerüst (für alle Einstiegsseiten gleich) */
 document.body.insertAdjacentHTML('afterbegin', `<header><div class="wrap">
+  <button class="hback" id="hback" onclick="go(ENTRIES[ENTRY].tab)" aria-label="Zurück"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
   <span class="grow"></span>
-  <button id="syncPill" class="pill" onclick="onSyncPill()">lokal</button>
-  <button class="gear" onclick="go('settings')" aria-label="Einstellungen"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
+  <div class="hpill">
+    <button id="syncPill" class="pill" onclick="onSyncPill()">lokal</button>
+    <button class="gear" onclick="go('settings')" aria-label="Einstellungen"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg></button>
+  </div>
 </div></header>
 
 <main class="wrap" id="main"></main>
 
-<button class="newbtn" id="fab" onclick="ui.tab==='money'?openExpense():openAdd()"><span class="pl"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span><span id="fabLabel">Neu</span></button>
+<div class="fabwrap" id="fab"><button class="fab" onclick="ui.tab==='money'?openExpense():openAdd()"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span class="sr" id="fabLabel">Neu</span></button></div>
 
 <nav><div class="wrap" id="navwrap"></div></nav>
 
 <div class="overlay" id="overlay" onclick="closeSheet(event)"></div>
-<div class="sheet" id="sheet"><div class="grab"></div><div class="wrap" id="sheetBody"></div></div>
+<div class="sheet" id="sheet"><button class="sheet-x" onclick="closeSheet()" aria-label="Schließen"><svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></svg></button><div id="sheetBody"></div></div>
 <div class="toast" id="toast"></div>
 `);
 
@@ -137,7 +140,7 @@ function updateNavBadge(){ const b = document.querySelector('nav [data-tab=zette
 
 function render(){
   const tabs = NAV_TABS[ENTRY];
-  $('#navwrap').innerHTML = tabs.map(t=>`<button data-tab="${t}" class="${ui.tab===t?'on':''}" onclick="go('${t}')"><span class="i">${NAV[t].icon}${t==='zettel'?'<b class="badge"></b>':''}</span>${NAV[t].label}</button>`).join('');
+  $('#navwrap').innerHTML = tabs.map(t=>`<button data-tab="${t}" class="${ui.tab===t?'on':''}" onclick="go('${t}')"><span class="i">${NAV[t].icon}${t==='zettel'?'<b class="badge"></b>':''}</span><span class="lb">${NAV[t].label}</span></button>`).join('');
   document.querySelector('nav').style.display = tabs.length ? '' : 'none';
   document.body.classList.toggle('nonav', !tabs.length);
   document.body.classList.toggle('shopping', ui.shopping && ui.tab==='zettel');
@@ -151,6 +154,7 @@ function render(){
   else if(ui.tab==='liste') m.innerHTML = renderListe();
   else m.innerHTML = renderSettings();
   $('.gear').classList.toggle('on', ui.tab==='settings');
+  $('#hback').style.visibility = ui.tab==='settings' ? 'visible' : 'hidden';
   renderSyncPill();
   syncWakeLock();
   const vk = ui.tab;
@@ -183,7 +187,7 @@ function renderMoney(){
   const list = liveExpenses().filter(e => ui.cat==='all' || e.cat===ui.cat)
     .sort((a,b)=> a.date===b.date ? (b.createdAt||0)-(a.createdAt||0) : (a.date<b.date?1:-1));
   let body;
-  if(!list.length) body = `<div class="list"><div class="empty">Noch keine Ausgaben.<br><span class="small">Unten links auf „+ Neue Ausgabe“ tippen.</span></div></div>`;
+  if(!list.length) body = `<div class="list"><div class="empty">Noch keine Ausgaben.<br><span class="small">Unten auf ＋ tippen.</span></div></div>`;
   else {
     const groups = {}; list.forEach(e=>{(groups[e.date.slice(0,7)] ||= []).push(e)});
     body = `<div class="list zettel">` + Object.entries(groups).map(([m,es])=>{
@@ -223,7 +227,7 @@ function renderExpenseSheet(first){
     <input id="f-amount" class="field amount-in" inputmode="decimal" placeholder="0,00 €" value="${esc(d.amountStr)}" onkeydown="if(event.key==='Enter')document.getElementById('f-title')?.focus()">
     ${settle ? '' : `<input id="f-title" class="field" style="margin-top:10px" placeholder="Wofür?" value="${esc(d.title)}" maxlength="80" onkeydown="if(event.key==='Enter')saveExpense()">
     <div class="seg" style="margin-top:12px">${LISTS.map(l=>`<button type="button" class="${d.cat===l.id?'on':''}" style="--c:${LIST_COLORS[l.id]}" onclick="setList('${l.id}')">${esc(l.name)}</button>`).join('')}</div>`}
-    <div class="actions">${d.id?`<button class="btn danger" onclick="deleteExpense(this)">Löschen</button>`:`<button class="btn soft" onclick="closeSheet()">Abbrechen</button>`}<button class="btn" onclick="saveExpense()">Speichern</button></div>`, first);
+    <div class="actions">${d.id?`<button class="btn danger" onclick="deleteExpense(this)">Löschen</button>`:''}<button class="btn" onclick="saveExpense()">Speichern</button></div>`, first);
   if(first && !d.id) setTimeout(()=>{ const a=document.getElementById('f-amount'); a && a.focus(); }, 300);
 }
 function saveExpense(){
@@ -290,6 +294,12 @@ const STORE_OF_SECTION = {
   'Sonstiges':'sonst',
 };
 const storeOf = sec => STORE_OF_SECTION[sec] || 'super';
+const STORE_ICON = {
+  super:'<svg viewBox="0 0 24 24"><path d="M3 4h2.2l2.1 10.2a1.5 1.5 0 0 0 1.5 1.2h8.4a1.5 1.5 0 0 0 1.5-1.1L20.5 8H6.2"/><circle cx="9.5" cy="19.5" r="1.3"/><circle cx="17" cy="19.5" r="1.3"/></svg>',
+  dm:'<svg viewBox="0 0 24 24"><path d="M12 3.5c3 3.6 5.5 6.8 5.5 10a5.5 5.5 0 0 1-11 0c0-3.2 2.5-6.4 5.5-10z"/></svg>',
+  sonst:'<svg viewBox="0 0 24 24"><path d="M4 8l8-4 8 4v8l-8 4-8-4z"/><path d="M4 8l8 4 8-4M12 12v8"/></svg>',
+};
+const storeHead = (st, right='') => `<h3 class="store-h"><span class="stile">${STORE_ICON[st.id]}</span><span class="grow">${esc(st.name)}</span>${right}</h3>`;
 // Einfache Stichwort-Zuordnung für neu eingetippte Artikel – keine KI, nur eine Wortliste
 const KEYWORDS = [
   ['Obst & Gemüse', 'apfel äpfel banane birne trauben beeren orange mandarine zitrone melone obst gemüse salat tomate paradeiser gurke paprika zwiebel knoblauch kartoffel erdäpfel karotte zucchini brokkoli kürbis avocado pilz champignon spinat lauch kräuter ingwer'],
@@ -329,7 +339,7 @@ function renderListe(){
   const n = liveItems().filter(i=>i.need).length;
   const body = byStore(items).map(([st, groups]) => `
     <section class="store store-${st.id}">
-      <h3 class="store-h">${esc(st.name)}</h3>
+      ${storeHead(st)}
       <div class="paper">${groups.map(([sec, is]) => `<div class="sec">${esc(sec)}</div>${is.map(listRow).join('')}`).join('')}</div>
     </section>`).join('');
   return `<div class="fade-in"><div class="pagehead"><h2>Einkaufsliste</h2><span class="muted">${n ? `${n} auf dem Zettel` : ''}</span></div>
@@ -366,7 +376,7 @@ function openAdd(){
   openSheet(`<h2>Neuer Artikel</h2>
     <input id="newItem" class="field big" placeholder="z. B. Christbaumspitze" maxlength="60" onkeydown="if(event.key==='Enter')addItem()" autocomplete="off" autocapitalize="sentences">
     <label class="checkrow"><input type="checkbox" id="newStd"> Auch in die Einkaufsliste übernehmen</label>
-    <div class="actions"><button class="btn soft" onclick="closeSheet()">Fertig</button><button class="btn" onclick="addItem()">Auf den Zettel</button></div>`, true);
+    <div class="actions"><button class="btn" onclick="addItem()">Auf den Zettel</button></div>`, true);
   setTimeout(()=>{ const n=$('#newItem'); n && n.focus(); }, 300);
 }
 function addItem(){
@@ -385,7 +395,7 @@ function addItem(){
 function storeBlock(st, groups){
   const all = groups.flatMap(([,is])=>is), got = all.filter(i=>i.got).length;
   return `<section class="store store-${st.id}" id="st-${st.id}">
-    <h3 class="store-h">${esc(st.name)} <span class="cnt">${got}/${all.length}</span></h3>
+    ${storeHead(st, `<span class="cnt">${got}/${all.length}</span>`)}
     <div class="paper zet">${groups.map(([sec, is]) => `<div class="sec">${esc(sec)}</div>${is.map(i=>`
       <div class="row-z ${i.got?'got':''}" id="row-${i.id}" onclick="toggleGot('${i.id}')"><span class="circle">${ICON_CHECK}</span><span class="name">${qtyLabel(i)}${esc(i.name)}</span></div>`).join('')}`).join('')}
       <button class="done-btn ${got?'':'hide'}" onclick="finishStore('${st.id}')">${esc(st.name)} erledigt</button>
@@ -395,7 +405,7 @@ function renderZettel(){
   const needed = liveItems().filter(i=>i.need);
   if(!needed.length){ ui.shopping = false; document.body.classList.remove('shopping');
     return `<div class="fade-in"><div class="pagehead"><h2>Einkaufszettel</h2></div>
-    <div class="list"><div class="empty">Der Zettel ist leer.<br><span class="small">In der Liste antippen, was fehlt – oder unten „+ Neuer Artikel“.</span></div></div></div>`; }
+    <div class="list"><div class="empty">Der Zettel ist leer.<br><span class="small">In der Liste antippen, was fehlt – oder unten auf ＋ tippen.</span></div></div></div>`; }
   const open = needed.filter(i=>!i.got).length;
   const head = ui.shopping
     ? `<div class="shopbar"><span id="shopleft">${open ? `Noch ${open}` : 'Alles im Korb'}</span><button onclick="stopShopping()">Fertig</button></div>`
@@ -435,7 +445,7 @@ function openItem(id){
   openSheet(`<h2>Artikel</h2>
     <input id="i-name" class="field big" value="${esc(i.name)}" maxlength="60">
     <label class="lbl">Kategorie</label><select id="i-sec" class="field">${[...new Set([...sections(),'Sonstiges'])].map(s=>`<option ${s===i.section?'selected':''}>${esc(s)}</option>`).join('')}</select>
-    <div class="actions"><button class="btn danger" onclick="deleteItem('${id}',this)">Löschen</button><button class="btn soft" onclick="closeSheet()">Abbrechen</button><button class="btn" onclick="saveItem('${id}')">Speichern</button></div>`, true);
+    <div class="actions"><button class="btn danger" onclick="deleteItem('${id}',this)">Löschen</button><button class="btn" onclick="saveItem('${id}')">Speichern</button></div>`, true);
 }
 function saveItem(id){
   const i = data.items[id];
