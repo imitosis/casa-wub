@@ -27,8 +27,8 @@ const ICON_CHECK = '<svg class="ic" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5
 const ENTRIES = { hub:{tab:'zettel'}, money:{tab:'money'}, groceries:{tab:'zettel'} };
 // Zwei Apps nach außen: WUB Groceries (Zettel + Liste) und WUB Money (Ausgaben). Die Gesamt-App zeigt alles.
 const NAV = {
-  zettel:{label:'Zettel', icon:'<svg viewBox="0 0 24 24"><path d="M6 3h9l3 3v15H6z"/><path d="M9 9h6M9 13h6M9 17h4"/></svg>'},
-  liste: {label:'Liste',  icon:'<svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.2"/><circle cx="4.5" cy="12" r="1.2"/><circle cx="4.5" cy="18" r="1.2"/></svg>'},
+  zettel:{label:'Einkauf', icon:'<svg viewBox="0 0 24 24"><path d="M6 3h9l3 3v15H6z"/><path d="M9 9h6M9 13h6M9 17h4"/></svg>'},
+  liste: {label:'Sortiment',  icon:'<svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.2"/><circle cx="4.5" cy="12" r="1.2"/><circle cx="4.5" cy="18" r="1.2"/></svg>'},
   money: {label:'Ausgaben', icon:'<svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M16 14.5h2"/></svg>'},
 };
 const NAV_TABS = {hub:['zettel','liste'], groceries:['zettel','liste'], money:[]};
@@ -133,9 +133,9 @@ const nm = k => P(k).name;
 const who = k => conf.me===k ? 'Du' : nm(k);
 
 /* ============ Ansicht ============ */
-let ui = {tab:ENTRIES[ENTRY].tab, cat:'all', shopping:false};
+let ui = {tab:ENTRIES[ENTRY].tab, cat:'all', full:null};
 
-function go(tab){ ui.tab = tab; ui.shopping = false; render(); }
+function go(tab){ ui.tab = tab; ui.full = null; render(); }
 function updateNavBadge(){ const b = document.querySelector('nav [data-tab=zettel] .badge'); if(!b) return; const n = liveItems().filter(i=>i.need && !i.got).length; b.textContent = n || ''; b.style.display = n ? '' : 'none'; }
 
 function render(){
@@ -143,7 +143,7 @@ function render(){
   $('#navwrap').innerHTML = tabs.map(t=>`<button data-tab="${t}" class="${ui.tab===t?'on':''}" onclick="go('${t}')"><span class="i">${NAV[t].icon}</span><span class="lb">${NAV[t].label}</span></button>`).join('');
   document.querySelector('nav').style.display = tabs.length ? '' : 'none';
   document.body.classList.toggle('nonav', !tabs.length);
-  document.body.classList.toggle('shopping', ui.shopping && ui.tab==='zettel');
+  document.body.classList.toggle('shopping', !!ui.full && ui.tab==='zettel');
   updateNavBadge();
   $('#fab').style.display = ui.tab==='settings' ? 'none' : '';
   $('#fabLabel').textContent = ui.tab==='money' ? 'Neue Ausgabe' : 'Neuer Artikel';
@@ -296,10 +296,12 @@ const STORE_OF_SECTION = {
 const storeOf = sec => STORE_OF_SECTION[sec] || 'super';
 const STORE_ICON = {
   super:'<svg viewBox="0 0 24 24"><path d="M3 4h2.2l2.1 10.2a1.5 1.5 0 0 0 1.5 1.2h8.4a1.5 1.5 0 0 0 1.5-1.1L20.5 8H6.2"/><circle cx="9.5" cy="19.5" r="1.3"/><circle cx="17" cy="19.5" r="1.3"/></svg>',
-  dm:'<svg viewBox="0 0 24 24"><path d="M12 3.5c3 3.6 5.5 6.8 5.5 10a5.5 5.5 0 0 1-11 0c0-3.2 2.5-6.4 5.5-10z"/></svg>',
+  dm:'<svg viewBox="0 0 24 24"><path d="M9.5 3.5h3v3M12.5 4.5h3.5"/><rect x="9.5" y="6.5" width="3" height="2.5" rx=".6"/><rect x="6" y="9" width="10" height="11.5" rx="2.6"/><path d="M18.6 7.6c.7.9 1.1 1.5 1.1 2a1.1 1.1 0 0 1-2.2 0c0-.5.4-1.1 1.1-2z" fill="currentColor"/></svg>',
   sonst:'<svg viewBox="0 0 24 24"><path d="M4 8l8-4 8 4v8l-8 4-8-4z"/><path d="M4 8l8 4 8-4M12 12v8"/></svg>',
 };
-const storeHead = (st, right='') => `<h3 class="store-h"><span class="stile">${STORE_ICON[st.id]}</span><span class="grow">${esc(st.name)}</span>${right}</h3>`;
+const ICON_CHEV = '<svg class="chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>';
+const storeHead = (st, right='') => `<div class="store-h"><span class="stile">${STORE_ICON[st.id]}</span><span class="grow">${esc(st.name)}</span>${right}</div>`;
+
 // Einfache Stichwort-Zuordnung für neu eingetippte Artikel – keine KI, nur eine Wortliste
 const KEYWORDS = [
   ['Obst & Gemüse', 'apfel äpfel banane birne trauben beeren orange mandarine zitrone melone obst gemüse salat tomate paradeiser gurke paprika zwiebel knoblauch kartoffel erdäpfel karotte zucchini brokkoli kürbis avocado pilz champignon spinat lauch kräuter ingwer'],
@@ -322,27 +324,27 @@ function guessSection(name){
 function liveItems(){ return Object.values(data.items).filter(i=>!i.deleted); }
 const sections = () => data.meta.sections && data.meta.sections.length ? data.meta.sections : DEFAULT_SECTIONS;
 // [ [store, [ [section, items] ] ] ] – nach Geschäft, dann Laufweg, dann Name
+// [ [store, [ [section|null, items] ] ] ] – nach Geschäft, dann Laufweg, dann Name.
+// Zwischenüberschriften gibt es nur im Supermarkt; Drogerie und Sonstiges sind eine Liste.
 function byStore(items){
-  const secs = [...sections(), 'Sonstiges'];
+  const secs = [...new Set([...sections(), 'Sonstiges'])];
+  const secOf = i => secs.includes(i.section) ? i.section : 'Sonstiges';
   return STORES.map(st => {
-    const groups = secs.filter((s,i)=>secs.indexOf(s)===i && storeOf(s)===st.id)
-      .map(s => [s, items.filter(i => (secs.includes(i.section) ? i.section : 'Sonstiges') === s).sort((a,b)=>a.name.localeCompare(b.name,'de'))])
-      .filter(([,is]) => is.length);
+    const mine = secs.filter(s=>storeOf(s)===st.id);
+    let groups = mine.map(s => [s, items.filter(i => secOf(i)===s).sort((a,b)=>a.name.localeCompare(b.name,'de'))]).filter(([,is]) => is.length);
+    if(st.id!=='super' && groups.length) groups = [[null, groups.flatMap(([,is])=>is)]];
     return [st, groups];
   }).filter(([,g]) => g.length);
 }
 const qtyLabel = i => i.qty > 1 ? `<b class="qty">${i.qty}×</b> ` : '';
+const groupsHtml = (groups, row) => groups.map(([sec, is]) => `${sec?`<div class="sec">${esc(sec)}</div>`:''}<div class="rows">${is.map(row).join('')}</div>`).join('');
 
-/* ---- Einkaufsliste (Erkennen) ---- */
+/* ---- Sortiment (Erkennen): unsere Auswahl, antippen was fehlt ---- */
 function renderListe(){
   const items = liveItems().filter(i => i.standard !== false);
-  const n = liveItems().filter(i=>i.need).length;
   const body = byStore(items).map(([st, groups]) => `
-    <section class="store store-${st.id}">
-      ${storeHead(st)}
-      <div class="paper">${groups.map(([sec, is]) => `<div class="sec">${esc(sec)}</div>${is.map(listRow).join('')}`).join('')}</div>
-    </section>`).join('');
-  return `<div class="fade-in"><div class="pagehead"><h2>Einkaufsliste</h2><span class="muted">${n ? `${n} auf dem Zettel` : ''}</span></div>
+    <section class="store store-${st.id}"><div class="card zcard">${storeHead(st)}${groupsHtml(groups, listRow)}</div></section>`).join('');
+  return `<div class="${render.lastView==='liste'?'':'fade-in'}"><div class="pagehead"><h2>Sortiment</h2></div>
     <p class="hint lead">Antippen, was fehlt. Lange drücken zum Bearbeiten.</p>${body}</div>`;
 }
 function listRow(i){
@@ -357,9 +359,6 @@ function lpEnd(){ clearTimeout(lpTimer); }
 function refreshRow(id){
   const row = document.getElementById('row-'+id); if(!row) return render();
   row.outerHTML = listRow(data.items[id]);
-  const n = liveItems().filter(i=>i.need).length;
-  const head = document.querySelector('.pagehead .muted'); if(head) head.textContent = n ? `${n} auf dem Zettel` : '';
-  updateNavBadge();
 }
 function toggleNeed(id){
   if(lpFired){ lpFired = false; return; }
@@ -375,8 +374,8 @@ function setQty(id, d){
 function openAdd(){
   openSheet(`<h2>Neuer Artikel</h2>
     <input id="newItem" class="field big" placeholder="z. B. Christbaumspitze" maxlength="60" onkeydown="if(event.key==='Enter')addItem()" autocomplete="off" autocapitalize="sentences">
-    <label class="checkrow"><input type="checkbox" id="newStd"> Auch in die Einkaufsliste übernehmen</label>
-    <div class="actions"><button class="btn" onclick="addItem()">Auf den Zettel</button></div>`, true);
+    <label class="checkrow"><input type="checkbox" id="newStd"> Auch ins Sortiment übernehmen</label>
+    <div class="actions"><button class="btn" onclick="addItem()">Hinzufügen</button></div>`, true);
   setTimeout(()=>{ const n=$('#newItem'); n && n.focus(); }, 300);
 }
 function addItem(){
@@ -385,36 +384,51 @@ function addItem(){
   const ex = liveItems().find(i=>i.name.toLowerCase()===name.toLowerCase());
   if(ex){ ex.need = true; ex.got = false; ex.qty = ex.qty||1; if(keep) ex.standard = true; ex.updatedAt = now(); }
   else { const it = {id:uid(), name, section:guessSection(name), standard:keep, need:true, qty:1, updatedAt:now()}; data.items[it.id] = it; }
-  save(); render(); toast(`${name} steht auf dem Zettel`);
+  save(); render(); toast(`${name} ist im Einkauf`);
   inp.value = ''; inp.focus();
 }
 
-/* ---- Einkaufszettel (Ausführen + Abschließen) ----
-   Normal: Zettel ansehen, Button „Einkaufen starten“.
-   Einkaufsmodus: nur noch die Zettel, keine Menüs, Bildschirm bleibt an, nur abhaken. */
-function storeBlock(st, groups){
-  const all = groups.flatMap(([,is])=>is), got = all.filter(i=>i.got).length;
-  return `<section class="store store-${st.id}" id="st-${st.id}">
-    ${storeHead(st, `<span class="cnt">${got}/${all.length}</span>`)}
-    <div class="paper zet">${groups.map(([sec, is]) => `<div class="sec">${esc(sec)}</div>${is.map(i=>`
-      <div class="row-z ${i.got?'got':''}" id="row-${i.id}" onclick="toggleGot('${i.id}')"><span class="circle">${ICON_CHECK}</span><span class="name">${qtyLabel(i)}${esc(i.name)}</span></div>`).join('')}`).join('')}
-      <button class="done-btn ${got?'':'hide'}" onclick="finishStore('${st.id}')">${esc(st.name)} erledigt</button>
-    </div></section>`;
+/* ---- Einkauf (Ausführen + Abschließen) ----
+   Übersicht: ein Zettel pro Geschäft. Tipp auf die Überschrift oder freie Fläche → Ladenansicht.
+   Ladenansicht: nur dieses Geschäft, große Zeilen, keine Menüs, Bildschirm bleibt an,
+   Fortschrittsbalken, unten „Einkauf abschließen“ → Ausgabe eintragen. */
+function zRow(i){
+  return `<div class="row-z ${i.got?'got':''}" id="row-${i.id}" onclick="event.stopPropagation();toggleGot('${i.id}')"><span class="tick">${ICON_CHECK}</span><span class="name">${qtyLabel(i)}${esc(i.name)}</span></div>`;
 }
 function renderZettel(){
+  if(ui.full) return renderFull();
   const needed = liveItems().filter(i=>i.need);
-  if(!needed.length){ ui.shopping = false; document.body.classList.remove('shopping');
-    return `<div class="fade-in"><div class="pagehead"><h2>Einkaufszettel</h2></div>
-    <div class="list"><div class="empty">Der Zettel ist leer.<br><span class="small">In der Liste antippen, was fehlt – oder unten auf ＋ tippen.</span></div></div></div>`; }
-  const open = needed.filter(i=>!i.got).length;
-  const head = ui.shopping
-    ? `<div class="shopbar"><span id="shopleft">${open ? `Noch ${open}` : 'Alles im Korb'}</span><button onclick="stopShopping()">Fertig</button></div>`
-    : `<div class="pagehead"><h2>Einkaufszettel</h2><span class="muted">${needed.length} Artikel</span></div>
-       <button class="start-btn" onclick="startShopping()"><svg class="ic" viewBox="0 0 24 24"><path d="M5 9h14l-1.3 9.1a2 2 0 0 1-2 1.9H8.3a2 2 0 0 1-2-1.9L5 9z"/><path d="M9 9V7a3 3 0 0 1 6 0v2"/></svg>Einkaufen starten</button>`;
-  return `<div class="${render.lastView==='zettel'?'':'fade-in'}">${head}${byStore(needed).map(([st,g])=>storeBlock(st,g)).join('')}</div>`;
+  const head = `<div class="pagehead"><h2>Einkauf</h2></div>`;
+  if(!needed.length) return `<div class="fade-in">${head}<div class="card empty">Gerade nichts zu kaufen.<br><span class="small">Im Sortiment antippen, was fehlt – oder unten auf ＋.</span></div></div>`;
+  const body = byStore(needed).map(([st, groups]) => {
+    const got = groups.flatMap(([,is])=>is).filter(i=>i.got).length;
+    return `<section class="store store-${st.id}" id="st-${st.id}">
+      <div class="card zcard tappable" onclick="openFull('${st.id}')">
+        ${storeHead(st, ICON_CHEV)}
+        ${groupsHtml(groups, zRow)}
+        <button class="btn block done-btn ${got?'':'hide'}" onclick="event.stopPropagation();finishStore('${st.id}')">Einkauf abschließen</button>
+      </div></section>`;
+  }).join('');
+  return `<div class="${render.lastView==='zettel'?'':'fade-in'}">${head}${body}</div>`;
 }
-function startShopping(){ ui.shopping = true; render(); window.scrollTo(0,0); }
-function stopShopping(){ ui.shopping = false; render(); window.scrollTo(0,0); }
+function renderFull(){
+  const st = STORES.find(s=>s.id===ui.full);
+  const entry = byStore(liveItems().filter(i=>i.need)).find(([s])=>s.id===ui.full);
+  if(!entry){ ui.full = null; document.body.classList.remove('shopping'); return renderZettel(); }
+  const all = entry[1].flatMap(([,is])=>is), got = all.filter(i=>i.got).length;
+  return `<div class="full store-${st.id}" id="st-${st.id}">
+    <div class="fullbar">
+      <button class="roundbtn" onclick="closeFull()" aria-label="Zurück"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <span class="stile">${STORE_ICON[st.id]}</span><span class="grow fulltitle">${esc(st.name)}</span>
+      <span class="cnt" id="fullcnt">${got} / ${all.length}</span>
+    </div>
+    <div class="progress"><i id="fullbar" style="width:${all.length?got/all.length*100:0}%"></i></div>
+    <div class="card zcard">${groupsHtml(entry[1], zRow)}</div>
+    <div class="fullfoot"><button class="btn block done-btn ${got?'':'hide'}" onclick="finishStore('${st.id}')">Einkauf abschließen</button></div>
+  </div>`;
+}
+function openFull(id){ ui.full = id; render(); window.scrollTo(0,0); }
+function closeFull(){ ui.full = null; render(); window.scrollTo(0,0); }
 // Abhaken ändert nur die eine Zeile – kein Neuaufbau, kein Flimmern
 function toggleGot(id){
   const i = data.items[id]; i.got = !i.got; i.updatedAt = now(); save();
@@ -423,19 +437,17 @@ function toggleGot(id){
   row.classList.toggle('got', i.got);
   const st = storeOf(i.section), mine = liveItems().filter(x=>x.need && storeOf(x.section)===st), got = mine.filter(x=>x.got).length;
   const box = document.getElementById('st-'+st);
-  box.querySelector('.cnt').textContent = `${got}/${mine.length}`;
-  box.querySelector('.done-btn').classList.toggle('hide', !got);
-  const open = liveItems().filter(x=>x.need && !x.got).length;
-  const left = document.getElementById('shopleft'); if(left) left.textContent = open ? `Noch ${open}` : 'Alles im Korb';
-  updateNavBadge();
+  box.querySelectorAll('.done-btn').forEach(b=>b.classList.toggle('hide', !got));
+  const c = document.getElementById('fullcnt'); if(c) c.textContent = `${got} / ${mine.length}`;
+  const bar = document.getElementById('fullbar'); if(bar) bar.style.width = (got/mine.length*100)+'%';
 }
 function finishStore(storeId){
   const done = liveItems().filter(i=>i.need && i.got && storeOf(i.section)===storeId);
   done.forEach(i=>{ if(i.standard === false) i.deleted = true; else { i.need = false; i.got = false; i.qty = 1; } i.updatedAt = now(); });
-  save(); render();
+  ui.full = null; save(); render(); window.scrollTo(0,0);
   const st = STORES.find(s=>s.id===storeId);
-  openSheet(`<h2>${esc(st.name)} erledigt</h2>
-    <p class="hint" style="font-size:15px">${done.length} Artikel abgehakt und vom Zettel genommen. Gleich die Ausgabe eintragen?</p>
+  openSheet(`<h2>${esc(st.name)}</h2>
+    <p class="sheet-text">${done.length} ${done.length===1?'Artikel':'Artikel'} erledigt. Gleich die Ausgabe eintragen?</p>
     <div class="actions"><button class="btn soft" onclick="closeSheet()">Später</button><button class="btn" onclick="closeSheet();setTimeout(()=>openExpense(null,'${esc(st.name)}'),250)">Ausgabe eintragen</button></div>`, true);
 }
 
@@ -461,7 +473,7 @@ function deleteItem(id, btn){
 // Bildschirm beim Einkaufen anlassen (wo das Handy es unterstützt)
 let wakeLock = null;
 async function syncWakeLock(){
-  const want = ui.tab==='zettel' && ui.shopping && document.visibilityState==='visible' && liveItems().some(i=>i.need);
+  const want = ui.tab==='zettel' && !!ui.full && document.visibilityState==='visible' && liveItems().some(i=>i.need);
   try{
     if(want && !wakeLock && 'wakeLock' in navigator){ wakeLock = await navigator.wakeLock.request('screen'); wakeLock.addEventListener('release',()=>{ wakeLock=null; }); }
     else if(!want && wakeLock){ await wakeLock.release(); wakeLock = null; }

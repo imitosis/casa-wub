@@ -14,6 +14,10 @@
 - Einkauf: Liste (antippen, Menge [−] n [+]), „＋“ für neue Artikel (automatisch Supermarkt/Drogerie/Sonstiges, Laufweg-Sortierung), Zettel pro Geschäft, Einkaufsmodus ohne Menüs, „Supermarkt erledigt“ → Ausgabe eintragen
 - Design nach Vorbild Craft: Systemschrift, Blau #3b82f6 für Aktionen, eckige Kästchen, schwebende Leisten, Popups mit abgedunkeltem Hintergrund. Geschäfte: Supermarkt orange, Drogerie blau, Sonstiges grün. Kein roter Zähler mehr am Zettel.
 
+**22.12. Design-Review umgesetzt:** Namen „Einkauf“ (was wir kaufen) und „Sortiment“ (unsere Auswahl). Sync-Anzeige, Artikelzahl und „Einkaufen starten“ entfernt – oben nur noch •••. Schrift wieder Plus Jakarta Sans, kleiner. Jedes Geschäft ist eine weiße Karte mit Überschrift innen; Farbe nur am Symbol (Wagen orange, Seifenspender blau, Paket grün). Gruppen nur im Supermarkt, mit Trennlinie. Tipp auf Überschrift oder freie Fläche → Ladenansicht (nur dieses Geschäft, große Zeilen, Fortschrittsbalken, Bildschirm bleibt an, unten „Einkauf abschließen“). Designsystem: Raster 16px, alle Buttons 48px hoch.
+
+**Merken:** App-Icon WUB Einkauf → wahrscheinlich Einkaufswagen.
+
 **Danach:** „Bereit für Werner“ festlegen · Dropbox auf beiden Handys · Splitwise-CSV importieren
 
 ## Einrichtung (ca. 10 Minuten, einmalig)
