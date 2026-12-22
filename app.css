@@ -221,9 +221,12 @@ main{overflow-x:clip}
 header{background:var(--bg)}
 .toast.act{pointer-events:auto;padding:6px 6px 6px 18px;display:flex;align-items:center;gap:10px}
 .toast.act button{height:36px;padding:0 14px;border-radius:18px;background:var(--blue);color:#fff;font-weight:600;font-size:14px}
-/* Große Überschriften: Fraunces wie in der ersten Version (weich, mit schrägem Strich) */
-.pagehead h2,.fulltitle{font-family:Fraunces,Georgia,serif;font-weight:500;font-optical-sizing:auto;font-variation-settings:'SOFT' 100,'WONK' 1;letter-spacing:-.015em}
-.pagehead h2{font-size:30px}
+/* Überschriften: Instrument Serif – sympathische Serifenschrift, aber schmal und kompakt */
+.pagehead h2,.fulltitle,.store-h .grow{font-family:"Instrument Serif",Georgia,serif;font-weight:400;letter-spacing:0}
+.pagehead h2{font-size:36px;line-height:1.05}
+.fulltitle{font-size:28px}
+.store-h .grow{font-size:21px;line-height:1}
+.jump button{font-family:inherit}
 /* Hinzufügen-Zeile und leerer Zettel */
 .addrow{position:relative;display:flex;align-items:center;gap:10px;min-height:46px;cursor:text}
 .addic{width:18px;height:18px;display:grid;place-items:center;color:var(--muted);flex:none}
