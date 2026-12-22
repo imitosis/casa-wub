@@ -267,3 +267,17 @@ header{padding-bottom:8px}
 .esec{font-size:13px;font-weight:650;color:var(--muted);padding:14px 4px 4px}
 .esec + .erow{border-top:0}
 .editlist .esec:first-child{padding-top:2px}
+/* Vorschläge beim Tippen */
+.sugg{display:flex;flex-wrap:wrap;gap:6px;padding:0 0 8px}
+.sugg:empty{display:none}
+.sugg.up{padding:10px 0 0}
+.sugg button{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 12px 0 8px;border-radius:18px;background:var(--card);box-shadow:0 0 0 1px var(--line);font-size:14px;font-weight:500;color:var(--ink)}
+.sugg button span{font-size:17px}
+.sugg button:active{background:var(--chip)}
+/* Früher dabei */
+.formerhead{display:flex;align-items:center;width:100%;min-height:44px;margin-top:10px;padding:0 4px;font-size:13px;font-weight:650;color:var(--muted);text-align:left}
+.formerhead .ic{width:16px;height:16px;transition:transform .2s}
+.formerhead .ic.up{transform:rotate(180deg)}
+.erow.former{color:var(--ink-2)}
+.erow.former .ticon{opacity:.7}
+.erow .tbtn.back{background:rgba(0,0,0,.07);color:var(--blue);width:34px;height:34px;border-radius:17px}

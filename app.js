@@ -421,10 +421,15 @@ function openEditList(storeId, keep){
   const st = STORES.find(s=>s.id===storeId);
   const entry = byStore(liveItems().filter(i=>i.standard!==false)).find(([s])=>s.id===storeId);
   const groups = entry ? entry[1] : [];
+  const former = liveItems().filter(i=>i.former && i.standard===false && storeOf(i.section)===storeId).sort((a,b)=>a.name.localeCompare(b.name,'de'));
   openSheet(`<h2>${esc(st.name)} – Liste bearbeiten</h2>
     <div class="editlist">${groups.map(([sec,is])=>`${sec?`<div class="esec">${esc(sec)}</div>`:''}${is.map(i=>`<div class="erow"><button class="ticon sm editable" onclick="openEmojiPick('${i.id}','${storeId}')" aria-label="Icon ändern">${itemEmoji(i)}</button><input class="ename grow" value="${esc(i.name)}" maxlength="60" autocapitalize="sentences" enterkeyhint="done" aria-label="Name" onkeydown="if(event.key==='Enter')this.blur()" onchange="renameItem('${i.id}',this)">
-      <button class="tbtn del" onclick="removeStd('${i.id}','${storeId}')" aria-label="aus der Liste nehmen">${ICON_MINUS}</button></div>`).join('')}`).join('') || '<p class="hint">Noch keine Artikel.</p>'}</div>
-    <form class="addrow boxed" onsubmit="event.preventDefault();addStd('${storeId}',this.elements.n)"><span class="addic">${ICON_PLUS}</span><input name="n" id="edit-add" placeholder="Neuer Artikel" maxlength="60" autocomplete="off" autocapitalize="sentences" enterkeyhint="send"><button type="submit" class="addgo" aria-label="Hinzufügen">Hinzufügen</button></form>`, !keep);
+      <button class="tbtn del" onclick="removeStd('${i.id}','${storeId}')" aria-label="aus der Liste nehmen">${ICON_MINUS}</button></div>`).join('')}`).join('') || '<p class="hint">Noch keine Artikel.</p>'}
+      ${former.length ? `<button class="formerhead" onclick="ui.formerOpen=!ui.formerOpen;openEditList('${storeId}',true)"><span class="grow">Früher dabei (${former.length})</span><svg class="ic ${ui.formerOpen?'up':''}" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
+        ${ui.formerOpen ? former.map(i=>`<div class="erow former"><span class="ticon sm">${itemEmoji(i)}</span><span class="grow">${esc(i.name)}</span><button class="tbtn back" onclick="restoreStd('${i.id}','${storeId}')" aria-label="zurück in die Liste">${ICON_PLUS}</button></div>`).join('') : ''}` : ''}
+    </div>
+    <div class="sugg up" id="sugg-edit"></div>
+    <form class="addrow boxed" onsubmit="event.preventDefault();addStd('${storeId}',this.elements.n)"><span class="addic">${ICON_PLUS}</span><input name="n" id="edit-add" placeholder="Neuer Artikel" maxlength="60" autocomplete="off" autocapitalize="sentences" enterkeyhint="send" oninput="suggest(this,'edit','${storeId}')"><button type="submit" class="addgo" aria-label="Hinzufügen">Hinzufügen</button></form>`, !keep);
 }
 // Icon wählen: Auswahl gängiger Symbole oder eigenes Emoji über die Tastatur
 function openEmojiPick(id, storeId){
@@ -446,15 +451,19 @@ function renameItem(id, inp){
   if(v===i.name) return;
   i.name = v; i.updatedAt = now(); save(); render(); toast('Gespeichert');
 }
+function restoreStd(id, storeId){
+  const i = data.items[id]; i.standard = true; i.former = false; i.updatedAt = now();
+  save(); render(); openEditList(storeId, true); toast(`${i.name} ist wieder in der Liste`);
+}
 function removeStd(id, storeId){
   const i = data.items[id];
-  if(i.need) i.standard = false; else i.deleted = true;   // steht es gerade am Zettel, bleibt es dort als Einmal-Artikel
+  i.standard = false; i.former = true;   // wird aufgehoben unter „Früher dabei“; steht es gerade am Zettel, bleibt es dort
   i.updatedAt = now(); save(); render(); openEditList(storeId, true);
 }
 function addStd(storeId, inp){
   const name = inp.value.trim(); if(!name) return; inp.value = '';
   const ex = liveItems().find(i=>i.name.toLowerCase()===name.toLowerCase());
-  if(ex){ ex.standard = true; ex.section = storeOf(ex.section)===storeId ? ex.section : sectionFor(storeId, name); ex.updatedAt = now(); }
+  if(ex){ ex.standard = true; ex.former = false; ex.section = storeOf(ex.section)===storeId ? ex.section : sectionFor(storeId, name); ex.updatedAt = now(); }
   else { const it = {id:uid(), name, section:sectionFor(storeId, name), standard:true, need:false, qty:1, updatedAt:now()}; data.items[it.id] = it; }
   save(); render(); openEditList(storeId, true);
   setTimeout(()=>{ const n = $('#edit-add'); n && n.focus(); }, 50);
@@ -522,7 +531,26 @@ function renderZettel(){
 }
 // Hinzufügen direkt auf dem Zettel (wie „Listeneintrag“ bei Google Keep)
 function addRow(storeId, ph){
-  return `<form class="addrow" onclick="event.stopPropagation()" onsubmit="event.preventDefault();addInline('${storeId}',this.elements.n)"><span class="addic">${ICON_PLUS}</span><input name="n" id="add-${storeId}" placeholder="${ph}" maxlength="60" autocomplete="off" autocapitalize="sentences" enterkeyhint="send"><button type="submit" class="addgo" aria-label="Hinzufügen">Hinzufügen</button></form>`;
+  return `<form class="addrow" onclick="event.stopPropagation()" onsubmit="event.preventDefault();addInline('${storeId}',this.elements.n)"><span class="addic">${ICON_PLUS}</span><input name="n" id="add-${storeId}" placeholder="${ph}" maxlength="60" autocomplete="off" autocapitalize="sentences" enterkeyhint="send" oninput="suggest(this,'list','${storeId}')"><button type="submit" class="addgo" aria-label="Hinzufügen">Hinzufügen</button></form><div class="sugg" id="sugg-${storeId}" onclick="event.stopPropagation()"></div>`;
+}
+/* Vorschläge beim Tippen (ohne KI: Wortanfang zuerst, dann enthält)
+   Einkaufszettel: aus den Standards (und „Früher dabei“), was noch nicht drauf ist.
+   Liste bearbeiten: aus „Früher dabei“ – ein Tipp holt den Artikel zurück. */
+function suggest(inp, mode, storeId){
+  const box = document.getElementById(mode==='edit' ? 'sugg-edit' : 'sugg-'+storeId); if(!box) return;
+  const q = inp.value.trim().toLowerCase();
+  if(q.length < 2){ box.innerHTML = ''; return; }
+  const pool = liveItems().filter(i => mode==='edit' ? (i.former && i.standard===false) : ((i.standard!==false || i.former) && !i.need));
+  const hits = pool.filter(i=>i.name.toLowerCase().includes(q))
+    .sort((a,b)=>(b.name.toLowerCase().startsWith(q)) - (a.name.toLowerCase().startsWith(q)) || a.name.localeCompare(b.name,'de')).slice(0,5);
+  box.innerHTML = hits.map(i=>`<button type="button" onpointerdown="event.preventDefault()" onclick="pickSuggestion('${i.id}','${mode}','${storeId}')"><span>${itemEmoji(i)}</span>${esc(i.name)}</button>`).join('');
+}
+function pickSuggestion(id, mode, storeId){
+  const i = data.items[id];
+  if(mode==='edit'){ restoreStd(id, storeId); setTimeout(()=>{ const n=$('#edit-add'); n && n.focus(); }, 50); return; }
+  i.need = true; i.got = false; i.qty = 1; i.updatedAt = now(); save(); render();
+  toast(`${i.name} steht auf der Einkaufsliste`);
+  const again = document.getElementById('add-'+storeId); if(again) again.focus();
 }
 const STORE_DEFAULT_SEC = {super:'Vorrat', dm:'Drogerie', sonst:'Sonstiges'};
 function sectionFor(storeId, name){ const g = guessSection(name); return storeOf(g)===storeId ? g : STORE_DEFAULT_SEC[storeId]; }
@@ -555,7 +583,7 @@ function closeFull(){ const id = ui.full; ui.full = null; clearGot(id); render()
 // Abgehaktes vom Zettel nehmen: Standards zurück ins Sortiment, Einmal-Artikel löschen
 function clearGot(storeId, olderThan){
   const t = now(), done = liveItems().filter(i=>i.need && i.got && (!storeId || storeOf(i.section)===storeId) && (!olderThan || t-(i.gotAt||0) > olderThan));
-  done.forEach(i=>{ if(i.standard === false) i.deleted = true; else { i.need = false; i.got = false; i.qty = 1; } i.updatedAt = t; });
+  done.forEach(i=>{ if(i.standard === false && !i.former) i.deleted = true; else { i.need = false; i.got = false; i.qty = 1; } i.updatedAt = t; });
   if(done.length){ save(); if(storeId) offerExpense(storeId, done.length); }
   return done.length;
 }
