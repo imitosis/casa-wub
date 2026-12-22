@@ -8,9 +8,9 @@
   --danger:#d9453b;
   --check:#c7c7cc;
   /* Geschäfte: Kachel, Fläche, Schrift */
-  --super:#f2a33a; --super-bg:#fdf3e2; --super-ink:#8a5200;
-  --dm:#4f74d9;    --dm-bg:#eaf0fb;    --dm-ink:#1f3c88;
-  --sonst:#3aa878; --sonst-bg:#e8f5ee; --sonst-ink:#1d6b47;
+  --super:#2f9e6e; --super-bg:#e8f5ee; --super-ink:#1d6447;
+  --dm:#d6588c; --dm-bg:#fcebf2; --dm-ink:#962a58;
+  --sonst:#8b6ad8; --sonst-bg:#f1ecfb; --sonst-ink:#55399e;
   --money:#3b82f6;
   --font:"Plus Jakarta Sans",-apple-system,BlinkMacSystemFont,system-ui,Roboto,"Segoe UI",sans-serif;
   --safe-b:env(safe-area-inset-bottom,0px); --safe-t:env(safe-area-inset-top,0px);
