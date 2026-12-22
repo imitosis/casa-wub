@@ -419,17 +419,19 @@ function decItem(id){
 /* Liste bearbeiten: Artikel aus der Standardliste nehmen oder neue aufnehmen */
 function openEditList(storeId, keep){
   const st = STORES.find(s=>s.id===storeId);
+  const oldList = document.querySelector('.editlist'), oldTop = keep && oldList ? oldList.scrollTop : 0;
   const entry = byStore(liveItems().filter(i=>i.standard!==false)).find(([s])=>s.id===storeId);
   const groups = entry ? entry[1] : [];
   const former = liveItems().filter(i=>i.former && i.standard===false && storeOf(i.section)===storeId).sort((a,b)=>a.name.localeCompare(b.name,'de'));
   openSheet(`<h2>${esc(st.name)} – Liste bearbeiten</h2>
     <div class="editlist">${groups.map(([sec,is])=>`${sec?`<div class="esec">${esc(sec)}</div>`:''}${is.map(i=>`<div class="erow"><button class="ticon sm editable" onclick="openEmojiPick('${i.id}','${storeId}')" aria-label="Icon ändern">${itemEmoji(i)}</button><input class="ename grow" value="${esc(i.name)}" maxlength="60" autocapitalize="sentences" enterkeyhint="done" aria-label="Name" onkeydown="if(event.key==='Enter')this.blur()" onchange="renameItem('${i.id}',this)">
       <button class="tbtn del" onclick="removeStd('${i.id}','${storeId}')" aria-label="aus der Liste nehmen">${ICON_MINUS}</button></div>`).join('')}`).join('') || '<p class="hint">Noch keine Artikel.</p>'}
-      ${former.length ? `<button class="formerhead" onclick="ui.formerOpen=!ui.formerOpen;openEditList('${storeId}',true)"><span class="grow">Früher dabei (${former.length})</span><svg class="ic ${ui.formerOpen?'up':''}" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
+      ${former.length ? `<button class="formerhead" onclick="toggleFormer('${storeId}')"><span class="grow">Früher dabei (${former.length})</span><svg class="ic ${ui.formerOpen?'up':''}" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
         ${ui.formerOpen ? former.map(i=>`<div class="erow former"><span class="ticon sm">${itemEmoji(i)}</span><span class="grow">${esc(i.name)}</span><button class="tbtn back" onclick="restoreStd('${i.id}','${storeId}')" aria-label="zurück in die Liste">${ICON_PLUS}</button></div>`).join('') : ''}` : ''}
     </div>
     <div class="sugg up" id="sugg-edit"></div>
     <form class="addrow boxed" onsubmit="event.preventDefault();addStd('${storeId}',this.elements.n)"><span class="addic">${ICON_PLUS}</span><input name="n" id="edit-add" placeholder="Neuer Artikel" maxlength="60" autocomplete="off" autocapitalize="sentences" enterkeyhint="send" oninput="suggest(this,'edit','${storeId}')"><button type="submit" class="addgo" aria-label="Hinzufügen">Hinzufügen</button></form>`, !keep);
+  const nl = document.querySelector('.editlist'); if(nl) nl.scrollTop = oldTop;
 }
 // Icon wählen: Auswahl gängiger Symbole oder eigenes Emoji über die Tastatur
 function openEmojiPick(id, storeId){
@@ -450,6 +452,12 @@ function renameItem(id, inp){
   if(!v){ inp.value = i.name; return; }
   if(v===i.name) return;
   i.name = v; i.updatedAt = now(); save(); render(); toast('Gespeichert');
+}
+// „Früher dabei“ auf-/zuklappen, ohne dass die Liste springt; beim Aufklappen sanft hinscrollen
+function toggleFormer(storeId){
+  ui.formerOpen = !ui.formerOpen; openEditList(storeId, true);
+  if(ui.formerOpen){ const h = document.querySelector('.formerhead'), l = document.querySelector('.editlist');
+    if(h && l) l.scrollTo({top: h.offsetTop - 8, behavior:'smooth'}); }
 }
 function restoreStd(id, storeId){
   const i = data.items[id]; i.standard = true; i.former = false; i.updatedAt = now();

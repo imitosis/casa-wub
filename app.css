@@ -182,7 +182,7 @@ select.field{appearance:none;-webkit-appearance:none;background:var(--card) url(
 .tile.on .tbtn.add{background:rgba(255,255,255,.85);color:var(--st-ink)}
 .tile.on .tbtn.del{color:var(--st-ink)}
 /* Liste bearbeiten */
-.editlist{display:flex;flex-direction:column;max-height:52vh;overflow-y:auto;margin:0 -4px}
+.editlist{position:relative;display:flex;flex-direction:column;max-height:52vh;overflow-y:auto;margin:0 -4px}
 .erow{display:flex;align-items:center;gap:12px;min-height:48px;padding:0 4px;font-size:15px;font-weight:500}
 .erow + .erow{border-top:1px solid var(--line)}
 .erow .tbtn.del{background:rgba(0,0,0,.07);color:var(--danger);width:34px;height:34px;border-radius:17px}
