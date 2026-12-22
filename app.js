@@ -11,10 +11,7 @@ document.body.insertAdjacentHTML('afterbegin', `<header><div class="wrap">
 
 <button class="newbtn" id="fab" onclick="ui.tab==='money'?openExpense():openAdd()"><span class="pl"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span><span id="fabLabel">Neu</span></button>
 
-<nav><div class="wrap">
-  <button data-tab="shop" onclick="go('shop')"><span class="i"><svg viewBox="0 0 24 24"><path d="M5 9h14l-1.3 9.1a2 2 0 0 1-2 1.9H8.3a2 2 0 0 1-2-1.9L5 9z"/><path d="M9 9V7a3 3 0 0 1 6 0v2"/></svg></span>Einkauf</button>
-  <button data-tab="money" onclick="go('money')"><span class="i"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M16 14.5h2"/></svg></span>Ausgaben</button>
-</div></nav>
+<nav><div class="wrap" id="navwrap"></div></nav>
 
 <div class="overlay" id="overlay" onclick="closeSheet(event)"></div>
 <div class="sheet" id="sheet"><div class="grab"></div><div class="wrap" id="sheetBody"></div></div>
@@ -24,7 +21,14 @@ document.body.insertAdjacentHTML('afterbegin', `<header><div class="wrap">
 /* ============ Konfiguration ============ */
 const ICON_PLUS = '<svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>';
 const ICON_CHECK = '<svg class="ic" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
-const ENTRIES = { hub:{tab:'shop'}, money:{tab:'money'}, groceries:{tab:'shop'} };
+const ENTRIES = { hub:{tab:'zettel'}, money:{tab:'money'}, groceries:{tab:'zettel'} };
+// Zwei Apps nach außen: WUB Groceries (Zettel + Liste) und WUB Money (Ausgaben). Die Gesamt-App zeigt alles.
+const NAV = {
+  zettel:{label:'Zettel', icon:'<svg viewBox="0 0 24 24"><path d="M6 3h9l3 3v15H6z"/><path d="M9 9h6M9 13h6M9 17h4"/></svg>'},
+  liste: {label:'Liste',  icon:'<svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.2"/><circle cx="4.5" cy="12" r="1.2"/><circle cx="4.5" cy="18" r="1.2"/></svg>'},
+  money: {label:'Ausgaben', icon:'<svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M16 14.5h2"/></svg>'},
+};
+const NAV_TABS = {hub:['zettel','liste','money'], groceries:['zettel','liste'], money:[]};
 const ENTRY = ENTRIES[window.WUB_ENTRY] ? window.WUB_ENTRY : 'hub';
 const START = new URLSearchParams(location.search).get('start');
 const LS_DATA = 'casawub.data.v1';
@@ -40,9 +44,9 @@ const listTag = id => `<span class="tag" style="--c:${LIST_COLORS[id]||LIST_COLO
 const listName = id => id==='settle' ? 'Ausgleich' : (LISTS.find(l=>l.id===id) || LISTS[0]).name;
 
 // Einkaufsliste – Standardartikel aus eurer bisherigen Google-Keep-Liste
-const SEED_VERSION = 5;
+const SEED_VERSION = 6;
 const OPEN_ON_IMPORT = ['Tiefkühlmais','Küchenreiniger']; // standen auf eurer Liste noch offen
-const DEFAULT_SECTIONS = ['Obst & Gemüse','Brot & Backwaren','Kühlregal','Fleisch, Fisch & Tofu','Tiefkühl','Vorrat','Getränke','Baby & Fabi','Drogerie','Haushalt'];
+const DEFAULT_SECTIONS = ['Obst & Gemüse','Brot & Backwaren','Kühlregal','Fleisch, Fisch & Tofu','Vorrat','Getränke','Tiefkühl','Haushalt','Drogerie','Baby & Fabi'];
 const DEFAULT_ITEMS = {
   'Obst & Gemüse':['Bananen','Äpfel','Weintrauben','Beeren','Obst für Fabi','Avocado','Zucchini','Tomaten','Karotten','Paprika','Gurke','Kartoffeln','Süßkartoffeln','Brokkoli','Kürbis','Zwiebeln','Salatherzen'],
   'Brot & Backwaren':['Brot','Semmeln'],
@@ -106,8 +110,8 @@ function migrate(d){
     if(fresh[id]) it.section = fresh[id].section; else { it.deleted = true; it.updatedAt = 1; }
   }
   for(const [id,it] of Object.entries(fresh)) if(!d.items[id]) d.items[id] = it;
-  const secs = d.meta.updatedAt ? d.meta.sections : [];
-  d.meta.sections = [...new Set([...DEFAULT_SECTIONS, ...secs])];
+  const secs = d.meta.updatedAt && (d.meta.seedV||1) >= 6 ? d.meta.sections : [];
+  d.meta.sections = [...new Set([...DEFAULT_SECTIONS, ...(d.meta.sections||[]).filter(x=>!DEFAULT_SECTIONS.includes(x)), ...secs])];
   d.meta.seedV = SEED_VERSION;
   return d;
 }
@@ -126,23 +130,29 @@ const nm = k => P(k).name;
 const who = k => conf.me===k ? 'Du' : nm(k);
 
 /* ============ Ansicht ============ */
-let ui = {tab:ENTRIES[ENTRY].tab, cat:'all', shopView:'zettel'};
+let ui = {tab:ENTRIES[ENTRY].tab, cat:'all'};
 
-function go(tab){ if(tab==='shop') ui.shopView='zettel'; ui.tab = tab; render(); }
+function go(tab){ ui.tab = tab; render(); }
+function updateNavBadge(){ const b = document.querySelector('nav [data-tab=zettel] .badge'); if(!b) return; const n = liveItems().filter(i=>i.need && !i.got).length; b.textContent = n || ''; b.style.display = n ? '' : 'none'; }
 
 function render(){
-  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on', b.dataset.tab===ui.tab));
+  const tabs = NAV_TABS[ENTRY];
+  $('#navwrap').innerHTML = tabs.map(t=>`<button data-tab="${t}" class="${ui.tab===t?'on':''}" onclick="go('${t}')"><span class="i">${NAV[t].icon}${t==='zettel'?'<b class="badge"></b>':''}</span>${NAV[t].label}</button>`).join('');
+  document.querySelector('nav').style.display = tabs.length ? '' : 'none';
+  document.body.classList.toggle('nonav', !tabs.length);
+  updateNavBadge();
   $('#fab').style.display = ui.tab==='settings' ? 'none' : '';
   $('#fabLabel').textContent = ui.tab==='money' ? 'Neue Ausgabe' : 'Neuer Artikel';
-  document.body.dataset.area = ui.tab;
+  document.body.dataset.area = ui.tab==='money' ? 'money' : ui.tab==='settings' ? 'settings' : 'shop';
   const m = $('#main');
   if(ui.tab==='money') m.innerHTML = renderMoney();
-  else if(ui.tab==='shop') m.innerHTML = renderShop();
+  else if(ui.tab==='zettel') m.innerHTML = renderZettel();
+  else if(ui.tab==='liste') m.innerHTML = renderListe();
   else m.innerHTML = renderSettings();
   $('.gear').classList.toggle('on', ui.tab==='settings');
   renderSyncPill();
   syncWakeLock();
-  const vk = ui.tab+'/'+ui.shopView;
+  const vk = ui.tab;
   if(vk !== render.lastView){ render.lastView = vk; window.scrollTo(0,0); }
 }
 
@@ -193,10 +203,10 @@ function expRow(e){
 
 /* ---- Eintragen: nur Betrag, Name, Liste ---- */
 let draft = null;
-function openExpense(id){
+function openExpense(id, presetTitle){
   const src = id ? data.expenses[id] : null;
   const preset = (ui.cat!=='all') ? ui.cat : DEFAULT_LIST;
-  draft = src ? {...src} : {id:null, type:'expense', title:'', amount:0, cat:preset};
+  draft = src ? {...src} : {id:null, type:'expense', title:presetTitle||'', amount:0, cat:preset};
   draft.amountStr = draft.amount ? (draft.amount/100).toFixed(2).replace('.',',') : '';
   renderExpenseSheet(true);
 }
@@ -262,80 +272,149 @@ function deleteExpense(btn){
   save(); closeSheet(); render(); toast('Gelöscht');
 }
 
-/* ============ Einkauf: Einkaufszettel (aktuell) und Einkaufsliste (alles Regelmäßige) ============ */
+/* ============ Einkauf ============
+   Erkennen  = Einkaufsliste: Standards antippen, Menge anpassen, Neues schnell eintippen
+   Ausführen = Einkaufszettel: ein Zettel pro Geschäft, sortiert nach Laufweg, große Schrift
+   Abschließen = „Supermarkt erledigt“ → Gekauftes runter, Ausgabe direkt eintragen          */
+const STORES = [
+  {id:'super', name:'Supermarkt'},
+  {id:'dm',    name:'Drogerie'},
+  {id:'sonst', name:'Sonstiges'},
+];
+// Kategorien je Geschäft, in der Reihenfolge, wie man üblicherweise durchgeht
+const STORE_OF_SECTION = {
+  'Obst & Gemüse':'super','Brot & Backwaren':'super','Kühlregal':'super','Fleisch, Fisch & Tofu':'super',
+  'Vorrat':'super','Getränke':'super','Tiefkühl':'super',
+  'Haushalt':'dm','Drogerie':'dm','Baby & Fabi':'dm',
+  'Sonstiges':'sonst',
+};
+const storeOf = sec => STORE_OF_SECTION[sec] || 'super';
+// Einfache Stichwort-Zuordnung für neu eingetippte Artikel – keine KI, nur eine Wortliste
+const KEYWORDS = [
+  ['Obst & Gemüse', 'apfel äpfel banane birne trauben beeren orange mandarine zitrone melone obst gemüse salat tomate paradeiser gurke paprika zwiebel knoblauch kartoffel erdäpfel karotte zucchini brokkoli kürbis avocado pilz champignon spinat lauch kräuter ingwer'],
+  ['Brot & Backwaren', 'brot semmel gebäck weckerl toast croissant brezel kuchen'],
+  ['Kühlregal', 'milch joghurt käse butter topfen rahm sahne obers eier ei mozzarella frischkäse quark teig pudding aufstrich'],
+  ['Fleisch, Fisch & Tofu', 'schinken wurst fleisch huhn hendl pute rind schwein faschiertes fisch lachs thunfisch tofu speck'],
+  ['Vorrat', 'nudeln spaghetti reis mehl zucker salz öl essig kaffee tee müsli haferflocken konserve sauce soße passata linsen bohnen gewürz honig marmelade nutella'],
+  ['Getränke', 'wasser saft bier wein limo sirup cola getränk'],
+  ['Tiefkühl', 'tiefkühl tk eis fischstäbchen pizza'],
+  ['Haushalt', 'spülmittel tabs waschmittel müllsäcke küchenrolle schwamm reiniger putzmittel alufolie frischhalte backpapier'],
+  ['Drogerie', 'zahnpasta zahnbürste zahnseide shampoo duschgel seife deo creme klopapier taschentücher pflaster sonnencreme'],
+  ['Baby & Fabi', 'windel feuchttücher brei quetschi baby fläschchen schnuller'],
+];
+function guessSection(name){
+  const n = name.toLowerCase();
+  for(const [sec, words] of KEYWORDS) if(words.split(' ').some(w => n.includes(w))) return sec;
+  return 'Sonstiges';
+}
+
 function liveItems(){ return Object.values(data.items).filter(i=>!i.deleted); }
 const sections = () => data.meta.sections && data.meta.sections.length ? data.meta.sections : DEFAULT_SECTIONS;
-function grouped(items){
-  const secs = sections(), out = {};
-  items.forEach(i=>{ const s = secs.includes(i.section) ? i.section : 'Sonstiges'; (out[s] ||= []).push(i); });
-  return [...secs, 'Sonstiges'].filter(s=>out[s]).map(s=>[s, out[s].sort((a,b)=>a.name.localeCompare(b.name,'de'))]);
+// [ [store, [ [section, items] ] ] ] – nach Geschäft, dann Laufweg, dann Name
+function byStore(items){
+  const secs = [...sections(), 'Sonstiges'];
+  return STORES.map(st => {
+    const groups = secs.filter((s,i)=>secs.indexOf(s)===i && storeOf(s)===st.id)
+      .map(s => [s, items.filter(i => (secs.includes(i.section) ? i.section : 'Sonstiges') === s).sort((a,b)=>a.name.localeCompare(b.name,'de'))])
+      .filter(([,is]) => is.length);
+    return [st, groups];
+  }).filter(([,g]) => g.length);
 }
-function renderShop(){
-  const items = liveItems(), needed = items.filter(i=>i.need);
-  const head = `<div class="pagehead"><h2>Einkauf</h2></div>
-    <div class="seg">
-      <button class="${ui.shopView==='zettel'?'on':''}" onclick="ui.shopView='zettel';render()">Einkaufszettel${needed.length?` (${needed.length})`:''}</button>
-      <button class="${ui.shopView==='liste'?'on':''}" onclick="ui.shopView='liste';render()">Einkaufsliste</button></div>`;
-  let body;
-  if(ui.shopView==='zettel'){
-    if(!needed.length) body = `<div class="list"><div class="empty">Der Einkaufszettel ist leer.<br><span class="small">In der Einkaufsliste antippen, was fehlt.</span></div></div>`;
-    else body = `<div class="list shoplist zettel postit">${grouped(needed).map(([s,is])=>`<div class="zlabel"><i class="dot" style="background:${secColor(s)}"></i>${esc(s)}</div>${is.map(i=>
-        `<div class="shop" id="row-${i.id}" onclick="checkItem('${i.id}')"><div class="check">✓</div><div class="name">${esc(i.name)}</div></div>`).join('')}`).join('')}</div>`;
-  } else {
-    body = `<div class="list shoplist zettel">${grouped(items).map(([s,is])=>`<div class="zlabel"><i class="dot" style="background:${secColor(s)}"></i>${esc(s)}</div>${is.map(i=>
-        `<div class="shop ${i.need?'needed':''}" id="row-${i.id}" onclick="toggleNeed('${i.id}')" onpointerdown="lpStart('${i.id}')" onpointerup="lpEnd()" onpointerleave="lpEnd()" onpointercancel="lpEnd()" oncontextmenu="return false">
-          <div class="name">${esc(i.name)}</div><span class="addbtn">${i.need?ICON_CHECK:ICON_PLUS}</span></div>`).join('')}`).join('')}</div>`
-      + `<p class="hint" style="text-align:center;margin-top:14px">Antippen = auf den Einkaufszettel. Lange drücken = bearbeiten.</p>`;
-  }
-  return `<div class="fade-in">${head}${body}</div>`;
+const qtyLabel = i => i.qty > 1 ? `<b class="qty">${i.qty}×</b> ` : '';
+
+/* ---- Einkaufsliste (Erkennen) ---- */
+function renderListe(){
+  const items = liveItems().filter(i => i.standard !== false);
+  const n = liveItems().filter(i=>i.need).length;
+  const body = byStore(items).map(([st, groups]) => `
+    <section class="store store-${st.id}">
+      <h3 class="store-h">${esc(st.name)}</h3>
+      <div class="paper">${groups.map(([sec, is]) => `<div class="sec">${esc(sec)}</div>${is.map(listRow).join('')}`).join('')}</div>
+    </section>`).join('');
+  return `<div class="fade-in"><div class="pagehead"><h2>Einkaufsliste</h2><span class="muted">${n ? `${n} auf dem Zettel` : ''}</span></div>
+    <p class="hint lead">Antippen, was fehlt. Lange drücken zum Bearbeiten.</p>${body}</div>`;
 }
-function openAdd(){
-  openSheet(`<h2>Artikel hinzufügen</h2>
-    <input id="newItem" class="field" placeholder="Name" list="itemNames" maxlength="60" onkeydown="if(event.key==='Enter')addItem()" autocomplete="off">
-    <datalist id="itemNames">${liveItems().map(i=>`<option value="${esc(i.name)}">`).join('')}</datalist>
-    <label class="lbl">Kategorie</label><select id="newSec" class="field">${sections().map(s=>`<option>${esc(s)}</option>`).join('')}</select>
-    <p class="hint">Kommt in die Einkaufsliste${ui.shopView==='zettel'?' und gleich auf den Einkaufszettel':''}.</p>
-    <div class="actions"><button class="btn soft" onclick="closeSheet()">Fertig</button><button class="btn" onclick="addItem()">Hinzufügen</button></div>`, true);
-  setTimeout(()=>{ const n=$('#newItem'); n && n.focus(); }, 300);
-}
-function addItem(){
-  const name = $('#newItem').value.trim(); if(!name) return;
-  const onZettel = ui.shopView==='zettel';
-  const ex = liveItems().find(i=>i.name.toLowerCase()===name.toLowerCase());
-  if(ex){ if(onZettel) ex.need = true; ex.updatedAt = now(); toast(onZettel ? `${ex.name} steht auf dem Zettel` : `${ex.name} gibt es schon`); }
-  else {
-    const it = {id:uid(), name, section:$('#newSec').value, standard:true, need:onZettel, updatedAt:now()};
-    data.items[it.id] = it; toast(`${name} hinzugefügt`);
-  }
-  save(); render();
-  const n = $('#newItem'); if(n){ n.value=''; n.focus(); }
+function listRow(i){
+  return `<div class="row-i ${i.need?'on':''}" id="row-${i.id}" onclick="toggleNeed('${i.id}')" onpointerdown="lpStart('${i.id}')" onpointerup="lpEnd()" onpointerleave="lpEnd()" onpointercancel="lpEnd()" oncontextmenu="return false">
+    <span class="tick">${ICON_CHECK}</span><span class="name">${esc(i.name)}</span>
+    ${i.need ? `<span class="stepper" onclick="event.stopPropagation()"><button aria-label="weniger" onclick="setQty('${i.id}',-1)">−</button><span>${i.qty||1}</span><button aria-label="mehr" onclick="setQty('${i.id}',1)">+</button></span>` : ''}
+  </div>`;
 }
 let lpTimer = null, lpFired = false;
 function lpStart(id){ lpFired = false; clearTimeout(lpTimer); lpTimer = setTimeout(()=>{ lpFired = true; if(navigator.vibrate) navigator.vibrate(20); openItem(id); }, 550); }
 function lpEnd(){ clearTimeout(lpTimer); }
+function refreshRow(id){
+  const row = document.getElementById('row-'+id); if(!row) return render();
+  row.outerHTML = listRow(data.items[id]);
+  const n = liveItems().filter(i=>i.need).length;
+  const head = document.querySelector('.pagehead .muted'); if(head) head.textContent = n ? `${n} auf dem Zettel` : '';
+  updateNavBadge();
+}
 function toggleNeed(id){
   if(lpFired){ lpFired = false; return; }
-  const i = data.items[id]; i.need = !i.need; i.updatedAt = now(); save();
-  const row = document.getElementById('row-'+id);
-  if(row){ row.classList.toggle('needed', i.need); const b = row.querySelector('.addbtn'); b.innerHTML = i.need ? ICON_CHECK : ICON_PLUS; b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump'); }
-  const n = liveItems().filter(x=>x.need).length;
-  const s = document.querySelector('.seg button'); if(s) s.textContent = 'Einkaufszettel' + (n ? ` (${n})` : '');
+  const i = data.items[id]; i.need = !i.need; i.got = false; i.qty = i.need ? (i.qty||1) : 1; i.updatedAt = now(); save();
   if(navigator.vibrate) navigator.vibrate(10);
+  refreshRow(id);
 }
-function checkItem(id){
-  const i = data.items[id], row = document.getElementById('row-'+id);
-  if(!row || row.classList.contains('done')) return;
-  row.classList.add('done');
-  i.need = false; i.updatedAt = now(); save();
+function setQty(id, d){
+  const i = data.items[id]; i.qty = Math.max(1, Math.min(20, (i.qty||1) + d)); i.updatedAt = now(); save(); refreshRow(id);
+}
+
+/* ---- Neuer Artikel: einfach eintippen, landet auf dem Zettel ---- */
+function openAdd(){
+  openSheet(`<h2>Neuer Artikel</h2>
+    <input id="newItem" class="field big" placeholder="z. B. Christbaumspitze" maxlength="60" onkeydown="if(event.key==='Enter')addItem()" autocomplete="off" autocapitalize="sentences">
+    <label class="checkrow"><input type="checkbox" id="newStd"> Auch in die Einkaufsliste übernehmen</label>
+    <div class="actions"><button class="btn soft" onclick="closeSheet()">Fertig</button><button class="btn" onclick="addItem()">Auf den Zettel</button></div>`, true);
+  setTimeout(()=>{ const n=$('#newItem'); n && n.focus(); }, 300);
+}
+function addItem(){
+  const inp = $('#newItem'), name = inp.value.trim(); if(!name) return;
+  const keep = $('#newStd').checked;
+  const ex = liveItems().find(i=>i.name.toLowerCase()===name.toLowerCase());
+  if(ex){ ex.need = true; ex.got = false; ex.qty = ex.qty||1; if(keep) ex.standard = true; ex.updatedAt = now(); }
+  else { const it = {id:uid(), name, section:guessSection(name), standard:keep, need:true, qty:1, updatedAt:now()}; data.items[it.id] = it; }
+  save(); render(); toast(`${name} steht auf dem Zettel`);
+  inp.value = ''; inp.focus();
+}
+
+/* ---- Einkaufszettel (Ausführen + Abschließen) ---- */
+function renderZettel(){
+  const needed = liveItems().filter(i=>i.need);
+  if(!needed.length) return `<div class="fade-in"><div class="pagehead"><h2>Einkaufszettel</h2></div>
+    <div class="list"><div class="empty">Der Zettel ist leer.<br><span class="small">In der Einkaufsliste antippen, was fehlt – oder unten „+ Neuer Artikel“.</span></div></div></div>`;
+  const body = byStore(needed).map(([st, groups]) => {
+    const all = groups.flatMap(([,is])=>is), got = all.filter(i=>i.got).length;
+    return `<section class="store store-${st.id}">
+      <h3 class="store-h">${esc(st.name)} <span class="cnt">${got}/${all.length}</span></h3>
+      <div class="paper zet">${groups.map(([sec, is]) => `<div class="sec">${esc(sec)}</div>${is.map(i=>`
+        <div class="row-z ${i.got?'got':''}" id="row-${i.id}" onclick="toggleGot('${i.id}')"><span class="circle">${ICON_CHECK}</span><span class="name">${qtyLabel(i)}${esc(i.name)}</span></div>`).join('')}`).join('')}
+        ${got ? `<button class="done-btn" onclick="finishStore('${st.id}')">${esc(st.name)} erledigt</button>` : ''}
+      </div></section>`;
+  }).join('');
+  return `<div class="fade-in zettel-mode"><div class="pagehead"><h2>Einkaufszettel</h2><span class="muted">${needed.length} Artikel</span></div>${body}</div>`;
+}
+function toggleGot(id){
+  const i = data.items[id]; i.got = !i.got; i.updatedAt = now(); save();
   if(navigator.vibrate) navigator.vibrate(12);
-  setTimeout(()=>row.classList.add('leaving'), 450);
-  setTimeout(()=>{ render(); if(!liveItems().some(x=>x.need)) toast('Alles eingekauft'); }, 750);
+  render();
 }
+function finishStore(storeId){
+  const done = liveItems().filter(i=>i.need && i.got && storeOf(i.section)===storeId);
+  done.forEach(i=>{ if(i.standard === false) i.deleted = true; else { i.need = false; i.got = false; i.qty = 1; } i.updatedAt = now(); });
+  save(); render();
+  const st = STORES.find(s=>s.id===storeId);
+  openSheet(`<h2>${esc(st.name)} erledigt</h2>
+    <p class="hint" style="font-size:15px">${done.length} Artikel abgehakt und vom Zettel genommen.</p>
+    <div class="actions"><button class="btn soft" onclick="closeSheet()">Später</button><button class="btn" onclick="closeSheet();setTimeout(()=>{ui.tab='money';render();openExpense(null,'${esc(st.name)}')},250)">Ausgabe eintragen</button></div>`, true);
+}
+
+/* ---- Artikel bearbeiten ---- */
 function openItem(id){
   const i = data.items[id];
   openSheet(`<h2>Artikel</h2>
-    <input id="i-name" class="field" value="${esc(i.name)}" maxlength="60">
-    <label class="lbl">Kategorie</label><select id="i-sec" class="field">${sections().map(s=>`<option ${s===i.section?'selected':''}>${esc(s)}</option>`).join('')}</select>
+    <input id="i-name" class="field big" value="${esc(i.name)}" maxlength="60">
+    <label class="lbl">Kategorie</label><select id="i-sec" class="field">${[...new Set([...sections(),'Sonstiges'])].map(s=>`<option ${s===i.section?'selected':''}>${esc(s)}</option>`).join('')}</select>
     <div class="actions"><button class="btn danger" onclick="deleteItem('${id}',this)">Löschen</button><button class="btn" onclick="saveItem('${id}')">Speichern</button></div>`, true);
 }
 function saveItem(id){
@@ -348,15 +427,17 @@ function deleteItem(id, btn){
   const i = data.items[id]; i.deleted = true; i.updatedAt = now();
   save(); closeSheet(); render(); toast('Gelöscht');
 }
+
 // Bildschirm beim Einkaufen anlassen (wo das Handy es unterstützt)
 let wakeLock = null;
 async function syncWakeLock(){
-  const want = ui.tab==='shop' && ui.shopView==='list' && document.visibilityState==='visible' && liveItems().some(i=>i.need);
+  const want = ui.tab==='zettel' && document.visibilityState==='visible' && liveItems().some(i=>i.need);
   try{
     if(want && !wakeLock && 'wakeLock' in navigator){ wakeLock = await navigator.wakeLock.request('screen'); wakeLock.addEventListener('release',()=>{ wakeLock=null; }); }
     else if(!want && wakeLock){ await wakeLock.release(); wakeLock = null; }
   }catch(e){}
 }
+
 /* ============ Einstellungen ============ */
 function renderSettings(){
   const connected = isConfigured();

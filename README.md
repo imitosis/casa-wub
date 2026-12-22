@@ -1,27 +1,18 @@
 # 🏡 Casa WUB
 
-> ## 📍 Breadcrumb – hier weitermachen (Stand 16.12.2026)
-> **1. Design final entscheiden.** Noch 2–3 Apps anschauen, die gefallen (Screenshots), dann Schrift, Farben, Post-it-Zettel und Icon festlegen. Nur Design, sonst nichts.
-> **2. „Bereit für Werner“ definieren.** Was muss fertig sein, damit wir zu zweit testen? (Vorschlag: Design ✓ · Splitwise-Import · Dropbox auf beiden Handys)
-> **3. Diese Schritte abarbeiten** – nacheinander, nichts Neues dazwischen.
->
-> Erledigt: Einkauf (Zettel + Liste) und Ausgaben (Betrag, Name, WUB/Kind) laufen, Daten sicher in Dropbox mit täglicher Kopie.
-> Ideen für danach: Standards in der Einkaufsliste hervorheben, Haushalt-Aufgaben, Schwedi.
+> ## 📍 Breadcrumb – hier weitermachen (Stand 22.12.2026)
 
-*get it done, together.* Eure Haushalts-App für zwei: gemeinsame Ausgaben (wie Splitwise) und eine Einkaufsliste, die sich eure Standard-Einkäufe merkt.
+**Vorgemerkt (Babsi, 22.12.):** Herausfinden, wie Claude und Miro gut zusammenarbeiten – welche Verbindungen sinnvoll sind und in welcher Form die Ergebnisse aus Miro an Claude übergeben werden. → *Beim nächsten Gespräch daran erinnern!*
 
-**Aufbau:** Eine App mit vier Eingängen, die jeweils ein eigenes Icon am Homescreen bekommen:
+**Neu gebaut am 22.12. (Einkauf nach Briefing):**
+- Liste (Erkennen): Standards antippen, Menge nur bei Bedarf über [−] n [+]; lange drücken = bearbeiten
+- „+ Neuer Artikel“: nur eintippen → landet auf dem Zettel. Häkchen „auch in die Liste“ ist optional. Einmal-Artikel verschwinden nach dem Einkauf.
+- Automatische Zuordnung ohne KI (Wortliste) → Supermarkt (gelb) / Drogerie (rosa) / Sonstiges (blau), sortiert nach Laufweg
+- Zettel (Ausführen): ein Zettel pro Geschäft, große Schrift, nur abhaken, Bildschirm bleibt an
+- „Supermarkt erledigt“ → „Ausgabe eintragen“ (Titel vorausgefüllt)
+- Zwei Apps nach außen: WUB Groceries (Zettel + Liste) und WUB Money (nur Ausgaben); die Gesamt-App zeigt beides
 
-| Seite | Icon | Öffnet |
-|---|---|---|
-| `money.html` | 💶 WUB Money | direkt „Neue Ausgabe“ |
-| `groceries.html` | 🛒 WUB Groceries | direkt die Einkaufsliste |
-| `chores.html` | 🧺 WUB Chores | direkt die Haushaltsaufgaben von heute |
-| `index.html` | 🏡 Casa WUB | alles |
-
-Alle drei teilen denselben Code (`app.js`, `app.css`) und dieselben Daten. Die gemeinsamen Daten liegen in eurer Dropbox (eigener App-Ordner). Zusätzlich speichert jedes Handy alles lokal, sodass die App auch offline funktioniert.
-
----
+**Nächste Schritte:** 1. Auf dem Handy ausprobieren und Feedback geben 2. „Bereit für Werner“ festlegen 3. Splitwise-CSV importieren
 
 ## Einrichtung (ca. 10 Minuten, einmalig)
 

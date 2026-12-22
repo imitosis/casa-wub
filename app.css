@@ -362,3 +362,45 @@ h1,h2,h3,.amount-in{letter-spacing:0}
 /* Tabs bleiben beim Scrollen oben */
 main .seg{position:sticky;top:calc(58px + env(safe-area-inset-top,0px));z-index:18;box-shadow:0 -12px 0 var(--bg),0 6px 10px -8px rgba(42,38,64,.18)}
 header{z-index:20}
+
+/* ===== Einkauf v2 (Briefing 22.12.): Geschäfte als farbige Zettel, große Touch-Flächen ===== */
+.store-super{--st:#f5c21b;--paper:#fff7d1}
+.store-dm{--st:#f2709c;--paper:#ffecf2}
+.store-sonst{--st:#5aa7f2;--paper:#e9f3ff}
+.store{margin:18px 0 6px}
+.store-h{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:700;letter-spacing:.01em;margin:0 4px 8px;color:var(--ink)}
+.store-h::before{content:"";width:14px;height:14px;border-radius:4px;background:var(--st)}
+.store-h .cnt{margin-left:auto;font-weight:500;color:var(--muted);font-size:14px}
+.paper{background:var(--card);border-radius:14px;border:1px solid var(--line);border-top:4px solid var(--st);overflow:hidden}
+.paper .sec{font-size:13px;font-weight:600;color:var(--muted);padding:14px 18px 4px}
+.lead{margin:-4px 2px 4px}
+/* Liste: ganze Zeile tippen, min. 52px hoch */
+.row-i{display:flex;align-items:center;gap:14px;min-height:52px;padding:6px 14px 6px 18px;cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;position:relative}
+.row-i + .row-i::after,.row-z + .row-z::after{content:"";position:absolute;top:0;left:56px;right:0;border-top:1px solid var(--line)}
+.row-i .name,.row-z .name{flex:1;min-width:0;font-size:17px}
+.tick,.circle{flex:none;width:26px;height:26px;border-radius:50%;border:2px solid #c9c3d1;display:grid;place-items:center;color:transparent;transition:background .15s,border-color .15s}
+.tick .ic,.circle .ic{width:15px;height:15px}
+.row-i.on .tick{background:var(--st);border-color:var(--st);color:var(--ink)}
+.row-i.on .name{font-weight:600}
+.stepper{display:flex;align-items:center;gap:2px;background:var(--chip);border-radius:12px;padding:3px}
+.stepper button{width:38px;height:38px;border-radius:10px;font-size:20px;line-height:1;color:var(--ink)}
+.stepper button:active{background:var(--card)}
+.stepper span{min-width:22px;text-align:center;font-weight:600}
+/* Zettel = Einkaufsmodus: getöntes Papier, größere Schrift, nur abhaken */
+.zet{background:var(--paper);border-color:transparent}
+.row-z{display:flex;align-items:center;gap:16px;min-height:58px;padding:8px 18px;cursor:pointer;position:relative;user-select:none;-webkit-user-select:none}
+.row-z .name{font-size:19px}
+.row-z::after{border-color:rgba(60,45,0,.1)!important}
+.zet .circle{width:30px;height:30px;border-color:rgba(42,38,64,.35);background:rgba(255,255,255,.6)}
+.row-z.got .circle{background:var(--ink);border-color:var(--ink);color:#fff}
+.row-z.got .name{text-decoration:line-through;color:var(--muted)}
+.qty{font-weight:700}
+.done-btn{display:block;width:calc(100% - 28px);margin:10px 14px 14px;min-height:50px;border-radius:12px;background:var(--ink);color:#fff;font-weight:600;font-size:16px}
+/* Navigation mit Zähler, Neu-Feld */
+nav button .i{position:relative}
+.badge{position:absolute;top:-4px;right:-10px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#e5484d;color:#fff;font-size:11px;font-weight:700;line-height:18px;text-align:center}
+.field.big{font-size:19px;padding:15px 16px}
+.checkrow{display:flex;align-items:center;gap:12px;min-height:48px;margin-top:10px;font-size:15px}
+.checkrow input{width:24px;height:24px;accent-color:var(--ink)}
+body.nonav{padding-bottom:40px}
+body.nonav .newbtn{bottom:calc(24px + var(--safe-b))}
