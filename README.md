@@ -3,7 +3,8 @@
 > ## 📍 Breadcrumb – hier weitermachen (Stand 22.12.2026)
 
 **Nächstes Mal: Design testen.**
-- **Sortiment überarbeiten:** Die Kacheln sind zu ausladend (zu groß, zu viel Platz) → kompakter machen. Einkauf im Alltag ausprobieren und notieren:
+- **Sortiment überarbeiten:** Die Kacheln sind zu ausladend (zu groß, zu viel Platz) → kompakter machen.
+- Einkauf im Alltag ausprobieren und notieren:
 - Braucht es irgendwo Trennlinien?
 - Muss etwas anders sortiert werden?
 - Was stört beim Abhaken oder im Einkaufsmodus?
