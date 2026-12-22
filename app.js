@@ -3,7 +3,7 @@
    Grundgerüst (für alle Einstiegsseiten gleich) */
 document.body.insertAdjacentHTML('afterbegin', `<header><div class="wrap">
   <button class="hback" id="hback" onclick="go(ENTRIES[ENTRY].tab)" aria-label="Zurück"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
-  <span class="grow"></span>
+  <h1 class="htitle grow" id="htitle"></h1>
   <div class="hpill">
     <button id="syncPill" class="pill" onclick="onSyncPill()">lokal</button>
     <button class="gear" onclick="go('settings')" aria-label="Einstellungen"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg></button>
@@ -154,7 +154,10 @@ function render(){
   else if(ui.tab==='liste') m.innerHTML = renderListe();
   else m.innerHTML = renderSettings();
   $('.gear').classList.toggle('on', ui.tab==='settings');
-  $('#hback').style.visibility = ui.tab==='settings' ? 'visible' : 'hidden';
+  $('#hback').style.display = ui.tab==='settings' ? '' : 'none';
+  // Seitentitel in die Kopfzeile neben ••• holen (spart Platz)
+  const ph = m.querySelector('.pagehead h2');
+  $('#htitle').textContent = ph ? ph.textContent : (ui.tab==='settings' ? 'Einstellungen' : '');
   renderSyncPill();
   syncWakeLock();
   const vk = ui.tab;

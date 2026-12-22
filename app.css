@@ -253,3 +253,9 @@ header{background:var(--bg)}
 .emojigrid button{height:44px;border-radius:10px;font-size:24px;line-height:1}
 .emojigrid button:active,.emojigrid button.on{background:rgba(0,0,0,.08)}
 .emojigrid button.on{box-shadow:inset 0 0 0 2px var(--blue)}
+/* Titel und ••• auf einer Ebene */
+.pagehead{display:none}
+.htitle{margin:0;font-family:Fraunces,Georgia,serif;font-weight:500;font-optical-sizing:auto;font-variation-settings:'SOFT' 100,'WONK' 1;letter-spacing:-.015em;font-size:28px;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hback{visibility:visible}
+header{padding-bottom:8px}
+.jump{top:calc(56px + var(--safe-t))}
