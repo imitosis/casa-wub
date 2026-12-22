@@ -2,22 +2,19 @@
 
 > ## 📍 Breadcrumb – hier weitermachen (Stand 22.12.2026)
 
-**Vorgemerkt (Babsi, 22.12.):** Herausfinden, wie Claude und Miro gut zusammenarbeiten – welche Verbindungen sinnvoll sind und in welcher Form die Ergebnisse aus Miro an Claude übergeben werden. → *Beim nächsten Gespräch daran erinnern!*
+**Nächstes Mal: Design testen.** Einkauf im Alltag ausprobieren und notieren:
+- Braucht es irgendwo Trennlinien?
+- Muss etwas anders sortiert werden?
+- Was stört beim Abhaken oder im Einkaufsmodus?
 
-**Neu gebaut am 22.12. (Einkauf nach Briefing):**
-- Liste (Erkennen): Standards antippen, Menge nur bei Bedarf über [−] n [+]; lange drücken = bearbeiten
-- „+ Neuer Artikel“: nur eintippen → landet auf dem Zettel. Häkchen „auch in die Liste“ ist optional. Einmal-Artikel verschwinden nach dem Einkauf.
-- Automatische Zuordnung ohne KI (Wortliste) → Supermarkt (gelb) / Drogerie (rosa) / Sonstiges (blau), sortiert nach Laufweg
-- Zettel (Ausführen): ein Zettel pro Geschäft, große Schrift, nur abhaken, Bildschirm bleibt an
-- „Supermarkt erledigt“ → „Ausgabe eintragen“ (Titel vorausgefüllt)
-- Zwei getrennte Apps: WUB Einkauf (groceries.html) und WUB Money (money.html). Startseite index.html zeigt nur die zwei Apps zum Installieren.
-- „Ausgabe eintragen“ in WUB Einkauf öffnet das Ausgaben-Formular direkt dort; über Dropbox erscheint die Ausgabe in WUB Money.
-- Einkaufsmodus („Einkaufen starten“): keine Menüs, Bildschirm bleibt an, Abhaken ohne Neuladen.
-- 22.12. nachmittags: Flimmern behoben, Größen auf normales Maß (wie Apple Erinnerungen).
+**Nicht vergessen (Babsi, vorgemerkt 22.12.):** Herausfinden, wie Claude und Miro gut zusammenarbeiten – welche Verbindungen sinnvoll sind und in welcher Form die Ergebnisse aus Miro an Claude übergeben werden. → *Beim nächsten Gespräch daran erinnern!*
 
-- 22.12. mittags: Neues Design nach Vorbild Craft (Systemschrift, blaue Aktionsfarbe #3b82f6, eckige Häkchen-Kästchen, schwebende Leisten, Popups als schwebende Karte mit abgedunkeltem Hintergrund). Geschäfte: Supermarkt orange, Drogerie blau, Sonstiges grün.
+**Stand 22.12.:**
+- Zwei getrennte Apps: WUB Einkauf (groceries.html) und WUB Money (money.html), Startseite index.html zum Installieren
+- Einkauf: Liste (antippen, Menge [−] n [+]), „＋“ für neue Artikel (automatisch Supermarkt/Drogerie/Sonstiges, Laufweg-Sortierung), Zettel pro Geschäft, Einkaufsmodus ohne Menüs, „Supermarkt erledigt“ → Ausgabe eintragen
+- Design nach Vorbild Craft: Systemschrift, Blau #3b82f6 für Aktionen, eckige Kästchen, schwebende Leisten, Popups mit abgedunkeltem Hintergrund. Geschäfte: Supermarkt orange, Drogerie blau, Sonstiges grün. Kein roter Zähler mehr am Zettel.
 
-**Nächste Schritte:** 1. Auf dem Handy ausprobieren und Feedback geben 2. „Bereit für Werner“ festlegen 3. Splitwise-CSV importieren
+**Danach:** „Bereit für Werner“ festlegen · Dropbox auf beiden Handys · Splitwise-CSV importieren
 
 ## Einrichtung (ca. 10 Minuten, einmalig)
 

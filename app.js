@@ -140,7 +140,7 @@ function updateNavBadge(){ const b = document.querySelector('nav [data-tab=zette
 
 function render(){
   const tabs = NAV_TABS[ENTRY];
-  $('#navwrap').innerHTML = tabs.map(t=>`<button data-tab="${t}" class="${ui.tab===t?'on':''}" onclick="go('${t}')"><span class="i">${NAV[t].icon}${t==='zettel'?'<b class="badge"></b>':''}</span><span class="lb">${NAV[t].label}</span></button>`).join('');
+  $('#navwrap').innerHTML = tabs.map(t=>`<button data-tab="${t}" class="${ui.tab===t?'on':''}" onclick="go('${t}')"><span class="i">${NAV[t].icon}</span><span class="lb">${NAV[t].label}</span></button>`).join('');
   document.querySelector('nav').style.display = tabs.length ? '' : 'none';
   document.body.classList.toggle('nonav', !tabs.length);
   document.body.classList.toggle('shopping', ui.shopping && ui.tab==='zettel');
