@@ -419,11 +419,12 @@ function decItem(id){
 /* Liste bearbeiten: Artikel aus der Standardliste nehmen oder neue aufnehmen */
 function openEditList(storeId, keep){
   const st = STORES.find(s=>s.id===storeId);
-  const items = liveItems().filter(i=>i.standard!==false && storeOf(i.section)===storeId).sort((a,b)=>a.name.localeCompare(b.name,'de'));
+  const entry = byStore(liveItems().filter(i=>i.standard!==false)).find(([s])=>s.id===storeId);
+  const groups = entry ? entry[1] : [];
   openSheet(`<h2>${esc(st.name)} – Liste bearbeiten</h2>
-    <div class="editlist">${items.map(i=>`<div class="erow"><button class="ticon sm editable" onclick="openEmojiPick('${i.id}','${storeId}')" aria-label="Icon ändern">${itemEmoji(i)}</button><input class="ename grow" value="${esc(i.name)}" maxlength="60" autocapitalize="sentences" enterkeyhint="done" aria-label="Name" onkeydown="if(event.key==='Enter')this.blur()" onchange="renameItem('${i.id}',this)">
-      <button class="tbtn del" onclick="removeStd('${i.id}','${storeId}')" aria-label="aus der Liste nehmen">${ICON_MINUS}</button></div>`).join('') || '<p class="hint">Noch keine Artikel.</p>'}</div>
-    <div class="addrow boxed"><span class="addic">${ICON_PLUS}</span><input id="edit-add" placeholder="Neuer Artikel" maxlength="60" autocomplete="off" autocapitalize="sentences" enterkeyhint="done" onkeydown="if(event.key==='Enter'){event.preventDefault();addStd('${storeId}',this)}"></div>`, !keep);
+    <div class="editlist">${groups.map(([sec,is])=>`${sec?`<div class="esec">${esc(sec)}</div>`:''}${is.map(i=>`<div class="erow"><button class="ticon sm editable" onclick="openEmojiPick('${i.id}','${storeId}')" aria-label="Icon ändern">${itemEmoji(i)}</button><input class="ename grow" value="${esc(i.name)}" maxlength="60" autocapitalize="sentences" enterkeyhint="done" aria-label="Name" onkeydown="if(event.key==='Enter')this.blur()" onchange="renameItem('${i.id}',this)">
+      <button class="tbtn del" onclick="removeStd('${i.id}','${storeId}')" aria-label="aus der Liste nehmen">${ICON_MINUS}</button></div>`).join('')}`).join('') || '<p class="hint">Noch keine Artikel.</p>'}</div>
+    <form class="addrow boxed" onsubmit="event.preventDefault();addStd('${storeId}',this.elements.n)"><span class="addic">${ICON_PLUS}</span><input name="n" id="edit-add" placeholder="Neuer Artikel" maxlength="60" autocomplete="off" autocapitalize="sentences" enterkeyhint="send"><button type="submit" class="addgo" aria-label="Hinzufügen">Hinzufügen</button></form>`, !keep);
 }
 // Icon wählen: Auswahl gängiger Symbole oder eigenes Emoji über die Tastatur
 function openEmojiPick(id, storeId){
@@ -451,7 +452,7 @@ function removeStd(id, storeId){
   i.updatedAt = now(); save(); render(); openEditList(storeId, true);
 }
 function addStd(storeId, inp){
-  const name = inp.value.trim(); if(!name) return;
+  const name = inp.value.trim(); if(!name) return; inp.value = '';
   const ex = liveItems().find(i=>i.name.toLowerCase()===name.toLowerCase());
   if(ex){ ex.standard = true; ex.section = storeOf(ex.section)===storeId ? ex.section : sectionFor(storeId, name); ex.updatedAt = now(); }
   else { const it = {id:uid(), name, section:sectionFor(storeId, name), standard:true, need:false, qty:1, updatedAt:now()}; data.items[it.id] = it; }
@@ -521,12 +522,12 @@ function renderZettel(){
 }
 // Hinzufügen direkt auf dem Zettel (wie „Listeneintrag“ bei Google Keep)
 function addRow(storeId, ph){
-  return `<div class="addrow" onclick="event.stopPropagation();this.querySelector('input').focus()"><span class="addic">${ICON_PLUS}</span><input id="add-${storeId}" placeholder="${ph}" maxlength="60" autocomplete="off" autocapitalize="sentences" enterkeyhint="done" onkeydown="if(event.key==='Enter'){event.preventDefault();addInline('${storeId}',this)}"></div>`;
+  return `<form class="addrow" onclick="event.stopPropagation()" onsubmit="event.preventDefault();addInline('${storeId}',this.elements.n)"><span class="addic">${ICON_PLUS}</span><input name="n" id="add-${storeId}" placeholder="${ph}" maxlength="60" autocomplete="off" autocapitalize="sentences" enterkeyhint="send"><button type="submit" class="addgo" aria-label="Hinzufügen">Hinzufügen</button></form>`;
 }
 const STORE_DEFAULT_SEC = {super:'Vorrat', dm:'Drogerie', sonst:'Sonstiges'};
 function sectionFor(storeId, name){ const g = guessSection(name); return storeOf(g)===storeId ? g : STORE_DEFAULT_SEC[storeId]; }
 function addInline(storeId, inp){
-  const name = inp.value.trim(); if(!name) return;
+  const name = inp.value.trim(); if(!name) return; inp.value = '';
   const toList = ui.tab==='zettel';
   const ex = liveItems().find(i=>i.name.toLowerCase()===name.toLowerCase());
   if(ex){ if(toList){ ex.need = true; ex.got = false; ex.qty = ex.qty||1; } else ex.standard = true; ex.updatedAt = now(); }
