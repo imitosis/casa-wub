@@ -20,6 +20,8 @@
 
 **22.12. 17:15:** Kein „Einkauf abschließen“-Button mehr: Abgehaktes verschwindet beim Verlassen der Ladenansicht (mit Hinweis „Ausgabe eintragen“) bzw. automatisch nach 2 Stunden. Öffnen-Symbol (↗↙) statt Pfeil. Überschriften gleich groß wie Artikel. Sortiment wieder als Liste pro Kategorie (eine Kachel pro Zeile, Menge direkt an der Kachel). Aktiv/abgehakt in Geschäftsfarbe statt Blau, Schatten neutral.
 
+**22.12. 17:25:** Gesicherter Stand davor: Branch `design-v1-2212` (zum Zurückgehen). Danach: alle drei Zettel bleiben sichtbar (auch leer), „＋ Hinzufügen“ direkt auf jedem Zettel (Einkaufsliste: Einmal-Artikel; Sortiment: neuer Standard), allgemeines ＋ weg. Überschriften ohne Farbe, nicht mehr eingerückt. Kleinere Kästchen (18px), Text näher dran, durchgezogene Linien wie liniertes Papier. Supermarkt = Blau.
+
 **Merken:** App-Icon WUB Einkauf → wahrscheinlich Einkaufswagen.
 
 **Danach:** „Bereit für Werner“ festlegen · Dropbox auf beiden Handys · Splitwise-CSV importieren

@@ -145,7 +145,7 @@ function render(){
   document.body.classList.toggle('nonav', !tabs.length);
   document.body.classList.toggle('shopping', !!ui.full && ui.tab==='zettel');
   updateNavBadge();
-  $('#fab').style.display = ui.tab==='settings' ? 'none' : '';
+  $('#fab').style.display = ui.tab==='money' ? '' : 'none';
   $('#fabLabel').textContent = ui.tab==='money' ? 'Neue Ausgabe' : 'Neuer Artikel';
   document.body.dataset.area = ui.tab==='money' ? 'money' : ui.tab==='settings' ? 'settings' : 'shop';
   const m = $('#main');
@@ -343,11 +343,13 @@ const groupsHtml = (groups, row) => groups.map(([sec, is]) => `${sec?`<div class
    Oben eine Sprungleiste zu den Geschäften. Lange drücken = bearbeiten (Name, Kategorie, Menge). */
 function renderListe(){
   const items = liveItems().filter(i => i.standard !== false);
-  const stores = byStore(items);
+  const have = Object.fromEntries(byStore(items).map(([st,g])=>[st.id,g]));
+  const stores = STORES.map(st=>[st, have[st.id]||[]]);
   const jump = `<div class="jump">${stores.map(([st])=>`<button class="store-${st.id}" data-st="${st.id}" onclick="jumpTo('${st.id}')"><span class="stile">${STORE_ICON[st.id]}</span>${esc(st.name)}</button>`).join('')}</div>`;
   const body = stores.map(([st, groups]) => `
     <section class="store store-${st.id}" id="sort-${st.id}"><div class="card zcard">${storeHead(st)}
       ${groups.map(([sec, is]) => `${sec?`<div class="sec">${esc(sec)}</div>`:''}<div class="tiles">${is.map(listRow).join('')}</div>`).join('')}
+      ${addRow(st.id, 'Neuer Artikel')}
     </div></section>`).join('');
   return `<div class="${render.lastView==='liste'?'':'fade-in'}"><div class="pagehead"><h2>Sortiment</h2></div>${jump}
     <p class="hint lead">Antippen, was fehlt. Lange drücken zum Bearbeiten.</p>${body}</div>`;
@@ -417,17 +419,33 @@ function renderZettel(){
   if(ui.full) return renderFull();
   clearGot(null, 2*3600*1000);
   const needed = liveItems().filter(i=>i.need);
+  const filled = Object.fromEntries(byStore(needed).map(([st,g])=>[st.id,g]));
   const head = `<div class="pagehead"><h2>Einkaufsliste</h2></div>`;
-  if(!needed.length) return `<div class="fade-in">${head}<div class="card empty">Gerade nichts zu kaufen.<br><span class="small">Im Sortiment antippen, was fehlt – oder unten auf ＋.</span></div></div>`;
-  const body = byStore(needed).map(([st, groups]) => {
-    const got = groups.flatMap(([,is])=>is).filter(i=>i.got).length;
+  const body = STORES.map(st => {
+    const groups = filled[st.id] || [];
     return `<section class="store store-${st.id}" id="st-${st.id}">
-      <div class="card zcard tappable" onclick="openFull('${st.id}')">
-        ${storeHead(st, ICON_OPEN)}
-        ${groupsHtml(groups, zRow)}
+      <div class="card zcard ${groups.length?'tappable':''}" ${groups.length?`onclick="openFull('${st.id}')"`:''}>
+        ${storeHead(st, groups.length ? ICON_OPEN : '')}
+        ${groups.length ? groupsHtml(groups, zRow) : `<div class="zempty">Nichts zu kaufen</div>`}
+        ${addRow(st.id, 'Hinzufügen')}
       </div></section>`;
   }).join('');
   return `<div class="${render.lastView==='zettel'?'':'fade-in'}">${head}${body}</div>`;
+}
+// Hinzufügen direkt auf dem Zettel (wie „Listeneintrag“ bei Google Keep)
+function addRow(storeId, ph){
+  return `<div class="addrow" onclick="event.stopPropagation();this.querySelector('input').focus()"><span class="addic">${ICON_PLUS}</span><input id="add-${storeId}" placeholder="${ph}" maxlength="60" autocomplete="off" autocapitalize="sentences" enterkeyhint="done" onkeydown="if(event.key==='Enter'){event.preventDefault();addInline('${storeId}',this)}"></div>`;
+}
+const STORE_DEFAULT_SEC = {super:'Vorrat', dm:'Drogerie', sonst:'Sonstiges'};
+function sectionFor(storeId, name){ const g = guessSection(name); return storeOf(g)===storeId ? g : STORE_DEFAULT_SEC[storeId]; }
+function addInline(storeId, inp){
+  const name = inp.value.trim(); if(!name) return;
+  const toList = ui.tab==='zettel';
+  const ex = liveItems().find(i=>i.name.toLowerCase()===name.toLowerCase());
+  if(ex){ if(toList){ ex.need = true; ex.got = false; ex.qty = ex.qty||1; } else ex.standard = true; ex.updatedAt = now(); }
+  else { const it = {id:uid(), name, section:sectionFor(storeId, name), standard:!toList, need:toList, qty:1, updatedAt:now()}; data.items[it.id] = it; }
+  save(); render();
+  const again = document.getElementById('add-'+storeId); if(again) again.focus();
 }
 function renderFull(){
   const st = STORES.find(s=>s.id===ui.full);
