@@ -3,7 +3,8 @@
 > ## 📍 Breadcrumb – hier weitermachen (Stand 22.12.2026)
 
 **Nächstes Mal: Design testen.**
-- **Sortiment überarbeiten:** Die Kacheln sind zu ausladend (zu groß, zu viel Platz) → kompakter machen.
+- **Sortiment nach Wireframe (22.12. abends) gebaut – testen:** Wochen-Standardliste wie Gurkerl, nur Supermarkt + Drogerie. Kachel = Icon (Emoji) + Name + ＋; auf dem Zettel Anzahl am Icon, links Mülleimer (bei 1) bzw. − (ab 2). Stift im Kopf = „Liste bearbeiten“ (Artikel raus, neue rein). Besonderes kommt per Hand auf die Einkaufsliste.
+- Offen: Titel „Sortiment“ oder „Standardlisten“ (so im Wireframe)? Standardliste ausmisten auf das wirklich Wöchentliche.
 - Einkauf im Alltag ausprobieren und notieren:
 - Braucht es irgendwo Trennlinien?
 - Muss etwas anders sortiert werden?

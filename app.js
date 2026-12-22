@@ -341,18 +341,46 @@ const groupsHtml = (groups, row) => groups.map(([sec, is]) => `${sec?`<div class
 
 /* ---- Sortiment (Erkennen): unsere Auswahl als Kacheln, antippen was fehlt ----
    Oben eine Sprungleiste zu den Geschäften. Lange drücken = bearbeiten (Name, Kategorie, Menge). */
+// Icons für schnelles Finden (Emoji, ohne KI: Stichwort → Symbol, sonst Symbol der Kategorie)
+const ITEM_EMOJI = [
+  ['apfel äpfel','🍎'],['banane','🍌'],['avocado','🥑'],['beere heidelbeer himbeer','🫐'],['erdbeer','🍓'],['brokkoli','🥦'],['gurke','🥒'],['karotte','🥕'],
+  ['kartoffel erdäpfel','🥔'],['kürbis','🎃'],['tomate paradeiser','🍅'],['zwiebel','🧅'],['knoblauch','🧄'],['paprika','🫑'],['zitrone','🍋'],['salat spinat','🥬'],
+  ['pilz champignon','🍄'],['traube','🍇'],['birne','🍐'],['orange mandarine','🍊'],['mais','🌽'],['ingwer','🫚'],['melone','🍉'],
+  ['toast','🍞'],['brot','🍞'],['semmel gebäck croissant weckerl','🥐'],['brezel','🥨'],
+  ['milch hafermilch','🥛'],['joghurt','🥛'],['käse mozzarella','🧀'],['butter','🧈'],['ei','🥚'],['schinken speck','🥓'],['wurst','🌭'],['huhn hendl pute','🍗'],
+  ['fleisch faschiert rind schwein','🥩'],['fisch lachs dorsch thunfisch','🐟'],['tofu','🫘'],
+  ['nudel spaghetti pasta','🍝'],['reis','🍚'],['mehl','🌾'],['zucker','🍬'],['öl','🫒'],['kaffee','☕'],['tee','🍵'],['müsli haferflocken','🥣'],['honig','🍯'],
+  ['marmelade nutella aufstrich','🍯'],['salz gewürz','🧂'],['konserve passata sauce','🥫'],['bohne linse kichererbs','🫘'],['backpulver','🧁'],
+  ['wasser','💧'],['saft','🧃'],['bier','🍺'],['wein','🍷'],['eis','🍦'],['pizza','🍕'],['tiefkühl','❄️'],
+  ['spülmittel reiniger essig putz','🧴'],['waschmittel','🧺'],['müll','🗑️'],['küchenrolle klopapier toilettenpapier','🧻'],['schwamm','🧽'],['handschuh','🧤'],
+  ['zahn','🪥'],['shampoo duschgel creme','🧴'],['seife','🧼'],['windel','👶'],['feuchttücher taschentücher','🧻'],['pflaster','🩹'],['natron','🧂'],
+];
+const SECTION_EMOJI = {'Obst & Gemüse':'🥬','Brot & Backwaren':'🥖','Kühlregal':'🥛','Fleisch, Fisch & Tofu':'🥩','Vorrat':'🥫','Getränke':'🧃','Tiefkühl':'❄️','Haushalt':'🧽','Drogerie':'🧴','Baby & Fabi':'👶','Sonstiges':'📦'};
+function itemEmoji(i){
+  if(i.emoji) return i.emoji;
+  const n = i.name.toLowerCase();
+  for(const [w,e] of ITEM_EMOJI) if(w.split(' ').some(x => x.length<3 ? n.split(/[\s,]+/).includes(x) : n.includes(x))) return e;
+  return SECTION_EMOJI[i.section] || '🛒';
+}
+const ICON_TRASH = '<svg class="ic" viewBox="0 0 24 24"><path d="M5 7h14M10 7V5h4v2M7 7l1 12a1.5 1.5 0 0 0 1.5 1.4h5A1.5 1.5 0 0 0 16 19l1-12M10.5 11v5M13.5 11v5"/></svg>';
+const ICON_MINUS = '<svg class="ic" viewBox="0 0 24 24"><path d="M5 12h14"/></svg>';
+const ICON_PEN = '<svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>';
+const SORT_STORES = ['super','dm'];   // Standardlisten: nur, was wir jede Woche kaufen
+
+/* ---- Sortiment (Erkennen): Wochen-Standardliste wie bei Gurkerl ----
+   Kachel = Icon + Name + ＋. Auf dem Zettel: Anzahl am Icon, links Mülleimer (bei 1) bzw. − (ab 2).
+   Stift im Kopf = Liste bearbeiten (Artikel raus, neue rein). Besonderes kommt direkt auf die Einkaufsliste. */
 function renderListe(){
   const items = liveItems().filter(i => i.standard !== false);
   const have = Object.fromEntries(byStore(items).map(([st,g])=>[st.id,g]));
-  const stores = STORES.map(st=>[st, have[st.id]||[]]);
+  const stores = STORES.filter(st=>SORT_STORES.includes(st.id)).map(st=>[st, have[st.id]||[]]);
   const jump = `<div class="jump">${stores.map(([st])=>`<button class="store-${st.id}" data-st="${st.id}" onclick="jumpTo('${st.id}')"><span class="stile">${STORE_ICON[st.id]}</span>${esc(st.name)}</button>`).join('')}</div>`;
   const body = stores.map(([st, groups]) => `
-    <section class="store store-${st.id}" id="sort-${st.id}"><div class="card zcard">${storeHead(st)}
-      ${groups.map(([sec, is]) => `${sec?`<div class="sec">${esc(sec)}</div>`:''}<div class="tiles">${is.map(listRow).join('')}</div>`).join('')}
-      ${addRow(st.id, 'Neuer Artikel')}
+    <section class="store store-${st.id}" id="sort-${st.id}"><div class="card zcard">
+      ${storeHead(st, `<button class="openbtn" onclick="openEditList('${st.id}')" aria-label="Liste bearbeiten">${ICON_PEN}</button>`)}
+      ${groups.length ? groups.map(([sec, is]) => `${sec?`<div class="sec">${esc(sec)}</div>`:''}<div class="tiles">${is.map(listRow).join('')}</div>`).join('') : `<div class="zempty">Noch leer – über den Stift Artikel hinzufügen</div>`}
     </div></section>`).join('');
-  return `<div class="${render.lastView==='liste'?'':'fade-in'}"><div class="pagehead"><h2>Sortiment</h2></div>${jump}
-    <p class="hint lead">Antippen, was fehlt. Lange drücken zum Bearbeiten.</p>${body}</div>`;
+  return `<div class="${render.lastView==='liste'?'':'fade-in'}"><div class="pagehead"><h2>Sortiment</h2></div>${jump}${body}</div>`;
 }
 function jumpTo(id){
   const el = document.getElementById('sort-'+id); if(!el) return;
@@ -361,15 +389,51 @@ function jumpTo(id){
 function markJump(){
   if(ui.tab!=='liste') return;
   let cur = null;
-  document.querySelectorAll('section[id^=sort-]').forEach(sec=>{ if(sec.getBoundingClientRect().top < 140) cur = sec.id.slice(5); });
+  document.querySelectorAll('section[id^=sort-]').forEach(sec=>{ if(sec.getBoundingClientRect().top < 260) cur = sec.id.slice(5); });
   cur = cur || (document.querySelector('section[id^=sort-]')||{id:'sort-'}).id.slice(5);
   document.querySelectorAll('.jump button').forEach(b=>b.classList.toggle('on', b.dataset.st===cur));
 }
 window.addEventListener('scroll', ()=>requestAnimationFrame(markJump), {passive:true});
 function listRow(i){
-  return `<button class="tile ${i.need?'on':''}" id="row-${i.id}" onclick="toggleNeed('${i.id}')" onpointerdown="lpStart('${i.id}')" onpointerup="lpEnd()" onpointerleave="lpEnd()" onpointercancel="lpEnd()" oncontextmenu="return false">
-    <span class="tmark">${ICON_CHECK}</span><span class="tname">${esc(i.name)}</span>
-    ${i.need ? `<span class="stepper sm" onclick="event.stopPropagation()" onpointerdown="event.stopPropagation()"><span role="button" aria-label="weniger" onclick="setQty('${i.id}',-1)">−</span><b>${i.qty||1}</b><span role="button" aria-label="mehr" onclick="setQty('${i.id}',1)">+</span></span>` : ''}</button>`;
+  const q = i.qty||1;
+  return `<div class="tile ${i.need?'on':''}" id="row-${i.id}" onclick="incItem('${i.id}')">
+    ${i.need ? `<button class="tbtn del" onclick="event.stopPropagation();decItem('${i.id}')" aria-label="${q>1?'eins weniger':'vom Zettel nehmen'}">${q>1?ICON_MINUS:ICON_TRASH}</button>` : ''}
+    <span class="ticon">${itemEmoji(i)}${i.need?`<b class="tcount">${q}</b>`:''}</span>
+    <span class="tname">${esc(i.name)}</span>
+    <button class="tbtn add" onclick="event.stopPropagation();incItem('${i.id}')" aria-label="dazu">${ICON_PLUS}</button>
+  </div>`;
+}
+function incItem(id){
+  const i = data.items[id];
+  if(!i.need){ i.need = true; i.got = false; i.qty = 1; } else i.qty = Math.min(20, (i.qty||1) + 1);
+  i.updatedAt = now(); save(); if(navigator.vibrate) navigator.vibrate(10); refreshRow(id);
+}
+function decItem(id){
+  const i = data.items[id];
+  if((i.qty||1) > 1) i.qty--; else { i.need = false; i.got = false; i.qty = 1; }
+  i.updatedAt = now(); save(); if(navigator.vibrate) navigator.vibrate(10); refreshRow(id);
+}
+/* Liste bearbeiten: Artikel aus der Standardliste nehmen oder neue aufnehmen */
+function openEditList(storeId, keep){
+  const st = STORES.find(s=>s.id===storeId);
+  const items = liveItems().filter(i=>i.standard!==false && storeOf(i.section)===storeId).sort((a,b)=>a.name.localeCompare(b.name,'de'));
+  openSheet(`<h2>${esc(st.name)} – Liste bearbeiten</h2>
+    <div class="editlist">${items.map(i=>`<div class="erow"><span class="ticon sm">${itemEmoji(i)}</span><span class="grow">${esc(i.name)}</span>
+      <button class="tbtn del" onclick="removeStd('${i.id}','${storeId}')" aria-label="aus der Liste nehmen">${ICON_MINUS}</button></div>`).join('') || '<p class="hint">Noch keine Artikel.</p>'}</div>
+    <div class="addrow boxed"><span class="addic">${ICON_PLUS}</span><input id="edit-add" placeholder="Neuer Artikel" maxlength="60" autocomplete="off" autocapitalize="sentences" enterkeyhint="done" onkeydown="if(event.key==='Enter'){event.preventDefault();addStd('${storeId}',this)}"></div>`, !keep);
+}
+function removeStd(id, storeId){
+  const i = data.items[id];
+  if(i.need) i.standard = false; else i.deleted = true;   // steht es gerade am Zettel, bleibt es dort als Einmal-Artikel
+  i.updatedAt = now(); save(); render(); openEditList(storeId, true);
+}
+function addStd(storeId, inp){
+  const name = inp.value.trim(); if(!name) return;
+  const ex = liveItems().find(i=>i.name.toLowerCase()===name.toLowerCase());
+  if(ex){ ex.standard = true; ex.section = storeOf(ex.section)===storeId ? ex.section : sectionFor(storeId, name); ex.updatedAt = now(); }
+  else { const it = {id:uid(), name, section:sectionFor(storeId, name), standard:true, need:false, qty:1, updatedAt:now()}; data.items[it.id] = it; }
+  save(); render(); openEditList(storeId, true);
+  setTimeout(()=>{ const n = $('#edit-add'); n && n.focus(); }, 50);
 }
 let lpTimer = null, lpFired = false;
 function lpStart(id){ lpFired = false; clearTimeout(lpTimer); lpTimer = setTimeout(()=>{ lpFired = true; if(navigator.vibrate) navigator.vibrate(20); openItem(id); }, 550); }
