@@ -28,7 +28,7 @@ const ENTRIES = { hub:{tab:'zettel'}, money:{tab:'money'}, groceries:{tab:'zette
 // Zwei Apps nach außen: WUB Groceries (Zettel + Liste) und WUB Money (Ausgaben). Die Gesamt-App zeigt alles.
 const NAV = {
   zettel:{label:'Einkaufsliste', icon:'<svg viewBox="0 0 24 24"><path d="M6 3h9l3 3v15H6z"/><path d="M9 9h6M9 13h6M9 17h4"/></svg>'},
-  liste: {label:'Sortiment',  icon:'<svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.2"/><circle cx="4.5" cy="12" r="1.2"/><circle cx="4.5" cy="18" r="1.2"/></svg>'},
+  liste: {label:'Standardlisten',  icon:'<svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.2"/><circle cx="4.5" cy="12" r="1.2"/><circle cx="4.5" cy="18" r="1.2"/></svg>'},
   money: {label:'Ausgaben', icon:'<svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M16 14.5h2"/></svg>'},
 };
 const NAV_TABS = {hub:['zettel','liste'], groceries:['zettel','liste'], money:[]};
@@ -380,7 +380,7 @@ function renderListe(){
       ${storeHead(st, `<button class="openbtn" onclick="openEditList('${st.id}')" aria-label="Liste bearbeiten">${ICON_PEN}</button>`)}
       ${groups.length ? groups.map(([sec, is]) => `${sec?`<div class="sec">${esc(sec)}</div>`:''}<div class="tiles">${is.map(listRow).join('')}</div>`).join('') : `<div class="zempty">Noch leer – über den Stift Artikel hinzufügen</div>`}
     </div></section>`).join('');
-  return `<div class="${render.lastView==='liste'?'':'fade-in'}"><div class="pagehead"><h2>Sortiment</h2></div>${jump}${body}</div>`;
+  return `<div class="${render.lastView==='liste'?'':'fade-in'}"><div class="pagehead"><h2>Standardlisten</h2></div>${jump}${body}</div>`;
 }
 function jumpTo(id){
   const el = document.getElementById('sort-'+id); if(!el) return;
@@ -397,9 +397,9 @@ window.addEventListener('scroll', ()=>requestAnimationFrame(markJump), {passive:
 function listRow(i){
   const q = i.qty||1;
   return `<div class="tile ${i.need?'on':''}" id="row-${i.id}" onclick="incItem('${i.id}')">
-    ${i.need ? `<button class="tbtn del" onclick="event.stopPropagation();decItem('${i.id}')" aria-label="${q>1?'eins weniger':'vom Zettel nehmen'}">${q>1?ICON_MINUS:ICON_TRASH}</button>` : ''}
-    <span class="ticon">${itemEmoji(i)}${i.need?`<b class="tcount">${q}</b>`:''}</span>
+    <span class="ticon">${itemEmoji(i)}</span>
     <span class="tname">${esc(i.name)}</span>
+    ${i.need ? `<button class="tbtn del" onclick="event.stopPropagation();decItem('${i.id}')" aria-label="${q>1?'eins weniger':'vom Zettel nehmen'}">${q>1?ICON_MINUS:ICON_TRASH}</button><b class="tcount">${q}</b>` : ''}
     <button class="tbtn add" onclick="event.stopPropagation();incItem('${i.id}')" aria-label="dazu">${ICON_PLUS}</button>
   </div>`;
 }
@@ -458,7 +458,7 @@ function setQty(id, d){
 function openAdd(){
   openSheet(`<h2>Neuer Artikel</h2>
     <input id="newItem" class="field big" placeholder="z. B. Christbaumspitze" maxlength="60" onkeydown="if(event.key==='Enter')addItem()" autocomplete="off" autocapitalize="sentences">
-    <label class="checkrow"><input type="checkbox" id="newStd"> Auch ins Sortiment übernehmen</label>
+    <label class="checkrow"><input type="checkbox" id="newStd"> Auch in die Standardliste übernehmen</label>
     <div class="actions"><button class="btn" onclick="addItem()">Hinzufügen</button></div>`, true);
   setTimeout(()=>{ const n=$('#newItem'); n && n.focus(); }, 300);
 }

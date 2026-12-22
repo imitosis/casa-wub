@@ -4,7 +4,7 @@
 
 **Nächstes Mal: Design testen.**
 - **Sortiment nach Wireframe (22.12. abends) gebaut – testen:** Wochen-Standardliste wie Gurkerl, nur Supermarkt + Drogerie. Kachel = Icon (Emoji) + Name + ＋; auf dem Zettel Anzahl am Icon, links Mülleimer (bei 1) bzw. − (ab 2). Stift im Kopf = „Liste bearbeiten“ (Artikel raus, neue rein). Besonderes kommt per Hand auf die Einkaufsliste.
-- Offen: Titel „Sortiment“ oder „Standardlisten“ (so im Wireframe)? Standardliste ausmisten auf das wirklich Wöchentliche.
+- Name jetzt „Standardlisten“. Offen: Standardliste ausmisten auf das wirklich Wöchentliche.
 - Einkauf im Alltag ausprobieren und notieren:
 - Braucht es irgendwo Trennlinien?
 - Muss etwas anders sortiert werden?
