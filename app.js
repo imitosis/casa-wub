@@ -299,7 +299,7 @@ const STORE_ICON = {
   dm:'<svg viewBox="0 0 24 24"><path d="M9.5 3.5h3v3M12.5 4.5h3.5"/><rect x="9.5" y="6.5" width="3" height="2.5" rx=".6"/><rect x="6" y="9" width="10" height="11.5" rx="2.6"/><path d="M18.6 7.6c.7.9 1.1 1.5 1.1 2a1.1 1.1 0 0 1-2.2 0c0-.5.4-1.1 1.1-2z" fill="currentColor"/></svg>',
   sonst:'<svg viewBox="0 0 24 24"><path d="M4 8l8-4 8 4v8l-8 4-8-4z"/><path d="M4 8l8 4 8-4M12 12v8"/></svg>',
 };
-const ICON_CHEV = '<svg class="chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>';
+const ICON_OPEN = '<span class="openbtn" aria-label="Ladenansicht öffnen"><svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg></span>';
 const storeHead = (st, right='') => `<div class="store-h"><span class="stile">${STORE_ICON[st.id]}</span><span class="grow">${esc(st.name)}</span>${right}</div>`;
 
 // Einfache Stichwort-Zuordnung für neu eingetippte Artikel – keine KI, nur eine Wortliste
@@ -350,7 +350,7 @@ function renderListe(){
       ${groups.map(([sec, is]) => `${sec?`<div class="sec">${esc(sec)}</div>`:''}<div class="tiles">${is.map(listRow).join('')}</div>`).join('')}
     </div></section>`).join('');
   return `<div class="${render.lastView==='liste'?'':'fade-in'}"><div class="pagehead"><h2>Sortiment</h2></div>${jump}
-    <p class="hint lead">Antippen, was fehlt. Lange drücken für Menge und Bearbeiten.</p>${body}</div>`;
+    <p class="hint lead">Antippen, was fehlt. Lange drücken zum Bearbeiten.</p>${body}</div>`;
 }
 function jumpTo(id){
   const el = document.getElementById('sort-'+id); if(!el) return;
@@ -366,7 +366,8 @@ function markJump(){
 window.addEventListener('scroll', ()=>requestAnimationFrame(markJump), {passive:true});
 function listRow(i){
   return `<button class="tile ${i.need?'on':''}" id="row-${i.id}" onclick="toggleNeed('${i.id}')" onpointerdown="lpStart('${i.id}')" onpointerup="lpEnd()" onpointerleave="lpEnd()" onpointercancel="lpEnd()" oncontextmenu="return false">
-    <span class="tname">${esc(i.name)}</span>${i.need?`<span class="tmark">${i.qty>1?i.qty+'×':ICON_CHECK}</span>`:''}</button>`;
+    <span class="tmark">${ICON_CHECK}</span><span class="tname">${esc(i.name)}</span>
+    ${i.need ? `<span class="stepper sm" onclick="event.stopPropagation()" onpointerdown="event.stopPropagation()"><span role="button" aria-label="weniger" onclick="setQty('${i.id}',-1)">−</span><b>${i.qty||1}</b><span role="button" aria-label="mehr" onclick="setQty('${i.id}',1)">+</span></span>` : ''}</button>`;
 }
 let lpTimer = null, lpFired = false;
 function lpStart(id){ lpFired = false; clearTimeout(lpTimer); lpTimer = setTimeout(()=>{ lpFired = true; if(navigator.vibrate) navigator.vibrate(20); openItem(id); }, 550); }
@@ -414,6 +415,7 @@ function zRow(i){
 }
 function renderZettel(){
   if(ui.full) return renderFull();
+  clearGot(null, 2*3600*1000);
   const needed = liveItems().filter(i=>i.need);
   const head = `<div class="pagehead"><h2>Einkaufsliste</h2></div>`;
   if(!needed.length) return `<div class="fade-in">${head}<div class="card empty">Gerade nichts zu kaufen.<br><span class="small">Im Sortiment antippen, was fehlt – oder unten auf ＋.</span></div></div>`;
@@ -421,9 +423,8 @@ function renderZettel(){
     const got = groups.flatMap(([,is])=>is).filter(i=>i.got).length;
     return `<section class="store store-${st.id}" id="st-${st.id}">
       <div class="card zcard tappable" onclick="openFull('${st.id}')">
-        ${storeHead(st, ICON_CHEV)}
+        ${storeHead(st, ICON_OPEN)}
         ${groupsHtml(groups, zRow)}
-        <button class="btn block done-btn ${got?'':'hide'}" onclick="event.stopPropagation();finishStore('${st.id}')">Einkauf abschließen</button>
       </div></section>`;
   }).join('');
   return `<div class="${render.lastView==='zettel'?'':'fade-in'}">${head}${body}</div>`;
@@ -441,20 +442,30 @@ function renderFull(){
     </div>
     <div class="progress"><i id="fullbar" style="width:${all.length?got/all.length*100:0}%"></i></div>
     <div class="card zcard">${groupsHtml(entry[1], zRow)}</div>
-    <div class="fullfoot"><button class="btn block done-btn ${got?'':'hide'}" onclick="finishStore('${st.id}')">Einkauf abschließen</button></div>
   </div>`;
 }
 function openFull(id){ ui.full = id; render(); window.scrollTo(0,0); }
-function closeFull(){ ui.full = null; render(); window.scrollTo(0,0); }
+function closeFull(){ const id = ui.full; ui.full = null; clearGot(id); render(); window.scrollTo(0,0); }
+// Abgehaktes vom Zettel nehmen: Standards zurück ins Sortiment, Einmal-Artikel löschen
+function clearGot(storeId, olderThan){
+  const t = now(), done = liveItems().filter(i=>i.need && i.got && (!storeId || storeOf(i.section)===storeId) && (!olderThan || t-(i.gotAt||0) > olderThan));
+  done.forEach(i=>{ if(i.standard === false) i.deleted = true; else { i.need = false; i.got = false; i.qty = 1; } i.updatedAt = t; });
+  if(done.length){ save(); if(storeId) offerExpense(storeId, done.length); }
+  return done.length;
+}
+function offerExpense(storeId, n){
+  const st = STORES.find(s=>s.id===storeId), t = $('#toast');
+  t.innerHTML = `${n} erledigt · <button onclick="openExpense(null,'${esc(st.name)}')">Ausgabe eintragen</button>`;
+  t.classList.add('show','act'); clearTimeout(toastT); toastT = setTimeout(()=>t.classList.remove('show','act'), 6000);
+}
 // Abhaken ändert nur die eine Zeile – kein Neuaufbau, kein Flimmern
 function toggleGot(id){
-  const i = data.items[id]; i.got = !i.got; i.updatedAt = now(); save();
+  const i = data.items[id]; i.got = !i.got; i.gotAt = now(); i.updatedAt = now(); save();
   if(navigator.vibrate) navigator.vibrate(12);
   const row = document.getElementById('row-'+id); if(!row) return render();
   row.classList.toggle('got', i.got);
   const st = storeOf(i.section), mine = liveItems().filter(x=>x.need && storeOf(x.section)===st), got = mine.filter(x=>x.got).length;
   const box = document.getElementById('st-'+st);
-  box.querySelectorAll('.done-btn').forEach(b=>b.classList.toggle('hide', !got));
   const c = document.getElementById('fullcnt'); if(c) c.textContent = `${got} / ${mine.length}`;
   const bar = document.getElementById('fullbar'); if(bar) bar.style.width = (got/mine.length*100)+'%';
 }
@@ -758,7 +769,7 @@ function openSheet(html, fresh){
 let sheetOpenedAt = 0;
 function closeSheet(ev){ if(ev && now()-sheetOpenedAt < 450) return; $('#sheet').classList.remove('open'); $('#overlay').classList.remove('open'); }
 let toastT;
-function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('show'),2000); }
+function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.remove('act'); t.classList.add('show'); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('show'),2000); }
 
 const CONF_COLORS = ['#24213a','#5f8a76','#c9b99a','#8d8999','#e6eee9'];
 function burst(x, y, {n=12, emoji=null, spread=1}={}){
