@@ -16,6 +16,8 @@
 
 **22.12. Design-Review umgesetzt:** Namen „Einkauf“ (was wir kaufen) und „Sortiment“ (unsere Auswahl). Sync-Anzeige, Artikelzahl und „Einkaufen starten“ entfernt – oben nur noch •••. Schrift wieder Plus Jakarta Sans, kleiner. Jedes Geschäft ist eine weiße Karte mit Überschrift innen; Farbe nur am Symbol (Wagen orange, Seifenspender blau, Paket grün). Gruppen nur im Supermarkt, mit Trennlinie. Tipp auf Überschrift oder freie Fläche → Ladenansicht (nur dieses Geschäft, große Zeilen, Fortschrittsbalken, Bildschirm bleibt an, unten „Einkauf abschließen“). Designsystem: Raster 16px, alle Buttons 48px hoch.
 
+**22.12. abends:** „Einkaufsliste“ (zum Abhaken) und „Sortiment“ (Auswahl). Schrift kleiner und kräftiger (15.5/500, wie Google Keep), Artikel im Supermarkt unter ihrer Gruppe eingerückt, feine Linien zwischen den Zeilen (zum Ausprobieren). Karten mit farbigem Kopf und Schatten in Geschäftsfarbe. ＋ jetzt blau. Sortiment als Kacheln (2 Spalten) mit Sprungleiste zu den Geschäften; lange drücken = Menge, Name, Kategorie.
+
 **Merken:** App-Icon WUB Einkauf → wahrscheinlich Einkaufswagen.
 
 **Danach:** „Bereit für Werner“ festlegen · Dropbox auf beiden Handys · Splitwise-CSV importieren

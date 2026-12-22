@@ -27,7 +27,7 @@ const ICON_CHECK = '<svg class="ic" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5
 const ENTRIES = { hub:{tab:'zettel'}, money:{tab:'money'}, groceries:{tab:'zettel'} };
 // Zwei Apps nach außen: WUB Groceries (Zettel + Liste) und WUB Money (Ausgaben). Die Gesamt-App zeigt alles.
 const NAV = {
-  zettel:{label:'Einkauf', icon:'<svg viewBox="0 0 24 24"><path d="M6 3h9l3 3v15H6z"/><path d="M9 9h6M9 13h6M9 17h4"/></svg>'},
+  zettel:{label:'Einkaufsliste', icon:'<svg viewBox="0 0 24 24"><path d="M6 3h9l3 3v15H6z"/><path d="M9 9h6M9 13h6M9 17h4"/></svg>'},
   liste: {label:'Sortiment',  icon:'<svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.2"/><circle cx="4.5" cy="12" r="1.2"/><circle cx="4.5" cy="18" r="1.2"/></svg>'},
   money: {label:'Ausgaben', icon:'<svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M16 14.5h2"/></svg>'},
 };
@@ -339,25 +339,41 @@ function byStore(items){
 const qtyLabel = i => i.qty > 1 ? `<b class="qty">${i.qty}×</b> ` : '';
 const groupsHtml = (groups, row) => groups.map(([sec, is]) => `${sec?`<div class="sec">${esc(sec)}</div>`:''}<div class="rows">${is.map(row).join('')}</div>`).join('');
 
-/* ---- Sortiment (Erkennen): unsere Auswahl, antippen was fehlt ---- */
+/* ---- Sortiment (Erkennen): unsere Auswahl als Kacheln, antippen was fehlt ----
+   Oben eine Sprungleiste zu den Geschäften. Lange drücken = bearbeiten (Name, Kategorie, Menge). */
 function renderListe(){
   const items = liveItems().filter(i => i.standard !== false);
-  const body = byStore(items).map(([st, groups]) => `
-    <section class="store store-${st.id}"><div class="card zcard">${storeHead(st)}${groupsHtml(groups, listRow)}</div></section>`).join('');
-  return `<div class="${render.lastView==='liste'?'':'fade-in'}"><div class="pagehead"><h2>Sortiment</h2></div>
-    <p class="hint lead">Antippen, was fehlt. Lange drücken zum Bearbeiten.</p>${body}</div>`;
+  const stores = byStore(items);
+  const jump = `<div class="jump">${stores.map(([st])=>`<button class="store-${st.id}" data-st="${st.id}" onclick="jumpTo('${st.id}')"><span class="stile">${STORE_ICON[st.id]}</span>${esc(st.name)}</button>`).join('')}</div>`;
+  const body = stores.map(([st, groups]) => `
+    <section class="store store-${st.id}" id="sort-${st.id}"><div class="card zcard">${storeHead(st)}
+      ${groups.map(([sec, is]) => `${sec?`<div class="sec">${esc(sec)}</div>`:''}<div class="tiles">${is.map(listRow).join('')}</div>`).join('')}
+    </div></section>`).join('');
+  return `<div class="${render.lastView==='liste'?'':'fade-in'}"><div class="pagehead"><h2>Sortiment</h2></div>${jump}
+    <p class="hint lead">Antippen, was fehlt. Lange drücken für Menge und Bearbeiten.</p>${body}</div>`;
 }
+function jumpTo(id){
+  const el = document.getElementById('sort-'+id); if(!el) return;
+  window.scrollTo({top: el.getBoundingClientRect().top + window.scrollY - 118, behavior:'smooth'});
+}
+function markJump(){
+  if(ui.tab!=='liste') return;
+  let cur = null;
+  document.querySelectorAll('section[id^=sort-]').forEach(sec=>{ if(sec.getBoundingClientRect().top < 140) cur = sec.id.slice(5); });
+  cur = cur || (document.querySelector('section[id^=sort-]')||{id:'sort-'}).id.slice(5);
+  document.querySelectorAll('.jump button').forEach(b=>b.classList.toggle('on', b.dataset.st===cur));
+}
+window.addEventListener('scroll', ()=>requestAnimationFrame(markJump), {passive:true});
 function listRow(i){
-  return `<div class="row-i ${i.need?'on':''}" id="row-${i.id}" onclick="toggleNeed('${i.id}')" onpointerdown="lpStart('${i.id}')" onpointerup="lpEnd()" onpointerleave="lpEnd()" onpointercancel="lpEnd()" oncontextmenu="return false">
-    <span class="tick">${ICON_CHECK}</span><span class="name">${esc(i.name)}</span>
-    ${i.need ? `<span class="stepper" onclick="event.stopPropagation()"><button aria-label="weniger" onclick="setQty('${i.id}',-1)">−</button><span>${i.qty||1}</span><button aria-label="mehr" onclick="setQty('${i.id}',1)">+</button></span>` : ''}
-  </div>`;
+  return `<button class="tile ${i.need?'on':''}" id="row-${i.id}" onclick="toggleNeed('${i.id}')" onpointerdown="lpStart('${i.id}')" onpointerup="lpEnd()" onpointerleave="lpEnd()" onpointercancel="lpEnd()" oncontextmenu="return false">
+    <span class="tname">${esc(i.name)}</span>${i.need?`<span class="tmark">${i.qty>1?i.qty+'×':ICON_CHECK}</span>`:''}</button>`;
 }
 let lpTimer = null, lpFired = false;
 function lpStart(id){ lpFired = false; clearTimeout(lpTimer); lpTimer = setTimeout(()=>{ lpFired = true; if(navigator.vibrate) navigator.vibrate(20); openItem(id); }, 550); }
 function lpEnd(){ clearTimeout(lpTimer); }
 function refreshRow(id){
-  const row = document.getElementById('row-'+id); if(!row) return render();
+  const row = document.getElementById('row-'+id);
+  if(!row || ui.tab!=='liste') return render();
   row.outerHTML = listRow(data.items[id]);
 }
 function toggleNeed(id){
@@ -368,6 +384,7 @@ function toggleNeed(id){
 }
 function setQty(id, d){
   const i = data.items[id]; i.qty = Math.max(1, Math.min(20, (i.qty||1) + d)); i.updatedAt = now(); save(); refreshRow(id);
+  const q = document.getElementById('i-qty'); if(q) q.textContent = i.qty;
 }
 
 /* ---- Neuer Artikel: einfach eintippen, landet auf dem Zettel ---- */
@@ -384,7 +401,7 @@ function addItem(){
   const ex = liveItems().find(i=>i.name.toLowerCase()===name.toLowerCase());
   if(ex){ ex.need = true; ex.got = false; ex.qty = ex.qty||1; if(keep) ex.standard = true; ex.updatedAt = now(); }
   else { const it = {id:uid(), name, section:guessSection(name), standard:keep, need:true, qty:1, updatedAt:now()}; data.items[it.id] = it; }
-  save(); render(); toast(`${name} ist im Einkauf`);
+  save(); render(); toast(`${name} steht auf der Einkaufsliste`);
   inp.value = ''; inp.focus();
 }
 
@@ -393,12 +410,12 @@ function addItem(){
    Ladenansicht: nur dieses Geschäft, große Zeilen, keine Menüs, Bildschirm bleibt an,
    Fortschrittsbalken, unten „Einkauf abschließen“ → Ausgabe eintragen. */
 function zRow(i){
-  return `<div class="row-z ${i.got?'got':''}" id="row-${i.id}" onclick="event.stopPropagation();toggleGot('${i.id}')"><span class="tick">${ICON_CHECK}</span><span class="name">${qtyLabel(i)}${esc(i.name)}</span></div>`;
+  return `<div class="row-z ${i.got?'got':''}" id="row-${i.id}" onclick="event.stopPropagation();if(lpFired){lpFired=false;return}toggleGot('${i.id}')" onpointerdown="lpStart('${i.id}')" onpointerup="lpEnd()" onpointerleave="lpEnd()" onpointercancel="lpEnd()" oncontextmenu="return false"><span class="tick">${ICON_CHECK}</span><span class="name">${qtyLabel(i)}${esc(i.name)}</span></div>`;
 }
 function renderZettel(){
   if(ui.full) return renderFull();
   const needed = liveItems().filter(i=>i.need);
-  const head = `<div class="pagehead"><h2>Einkauf</h2></div>`;
+  const head = `<div class="pagehead"><h2>Einkaufsliste</h2></div>`;
   if(!needed.length) return `<div class="fade-in">${head}<div class="card empty">Gerade nichts zu kaufen.<br><span class="small">Im Sortiment antippen, was fehlt – oder unten auf ＋.</span></div></div>`;
   const body = byStore(needed).map(([st, groups]) => {
     const got = groups.flatMap(([,is])=>is).filter(i=>i.got).length;
@@ -456,6 +473,7 @@ function openItem(id){
   const i = data.items[id];
   openSheet(`<h2>Artikel</h2>
     <input id="i-name" class="field big" value="${esc(i.name)}" maxlength="60">
+    ${i.need?`<label class="lbl">Menge</label><div class="stepper big"><button aria-label="weniger" onclick="setQty('${id}',-1)">−</button><span id="i-qty">${i.qty||1}</span><button aria-label="mehr" onclick="setQty('${id}',1)">+</button></div>`:''}
     <label class="lbl">Kategorie</label><select id="i-sec" class="field">${[...new Set([...sections(),'Sonstiges'])].map(s=>`<option ${s===i.section?'selected':''}>${esc(s)}</option>`).join('')}</select>
     <div class="actions"><button class="btn danger" onclick="deleteItem('${id}',this)">Löschen</button><button class="btn" onclick="saveItem('${id}')">Speichern</button></div>`, true);
 }
