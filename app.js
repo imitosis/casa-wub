@@ -28,7 +28,7 @@ const NAV = {
   liste: {label:'Liste',  icon:'<svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.2"/><circle cx="4.5" cy="12" r="1.2"/><circle cx="4.5" cy="18" r="1.2"/></svg>'},
   money: {label:'Ausgaben', icon:'<svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M16 14.5h2"/></svg>'},
 };
-const NAV_TABS = {hub:['zettel','liste','money'], groceries:['zettel','liste'], money:[]};
+const NAV_TABS = {hub:['zettel','liste'], groceries:['zettel','liste'], money:[]};
 const ENTRY = ENTRIES[window.WUB_ENTRY] ? window.WUB_ENTRY : 'hub';
 const START = new URLSearchParams(location.search).get('start');
 const LS_DATA = 'casawub.data.v1';
@@ -130,9 +130,9 @@ const nm = k => P(k).name;
 const who = k => conf.me===k ? 'Du' : nm(k);
 
 /* ============ Ansicht ============ */
-let ui = {tab:ENTRIES[ENTRY].tab, cat:'all'};
+let ui = {tab:ENTRIES[ENTRY].tab, cat:'all', shopping:false};
 
-function go(tab){ ui.tab = tab; render(); }
+function go(tab){ ui.tab = tab; ui.shopping = false; render(); }
 function updateNavBadge(){ const b = document.querySelector('nav [data-tab=zettel] .badge'); if(!b) return; const n = liveItems().filter(i=>i.need && !i.got).length; b.textContent = n || ''; b.style.display = n ? '' : 'none'; }
 
 function render(){
@@ -140,6 +140,7 @@ function render(){
   $('#navwrap').innerHTML = tabs.map(t=>`<button data-tab="${t}" class="${ui.tab===t?'on':''}" onclick="go('${t}')"><span class="i">${NAV[t].icon}${t==='zettel'?'<b class="badge"></b>':''}</span>${NAV[t].label}</button>`).join('');
   document.querySelector('nav').style.display = tabs.length ? '' : 'none';
   document.body.classList.toggle('nonav', !tabs.length);
+  document.body.classList.toggle('shopping', ui.shopping && ui.tab==='zettel');
   updateNavBadge();
   $('#fab').style.display = ui.tab==='settings' ? 'none' : '';
   $('#fabLabel').textContent = ui.tab==='money' ? 'Neue Ausgabe' : 'Neuer Artikel';
@@ -241,7 +242,7 @@ function saveExpense(){
   };
   delete e.amountStr;
   data.expenses[e.id] = e; save();
-  closeSheet(); render(); toast(isNew ? 'Eingetragen' : 'Gespeichert');
+  closeSheet(); render(); toast(isNew ? (ui.tab==='money' ? 'Eingetragen' : 'Eingetragen – erscheint in WUB Money') : 'Gespeichert');
 }
 function sure(btn, txt){
   if(btn.dataset.sure) return true;
@@ -378,26 +379,45 @@ function addItem(){
   inp.value = ''; inp.focus();
 }
 
-/* ---- Einkaufszettel (Ausführen + Abschließen) ---- */
+/* ---- Einkaufszettel (Ausführen + Abschließen) ----
+   Normal: Zettel ansehen, Button „Einkaufen starten“.
+   Einkaufsmodus: nur noch die Zettel, keine Menüs, Bildschirm bleibt an, nur abhaken. */
+function storeBlock(st, groups){
+  const all = groups.flatMap(([,is])=>is), got = all.filter(i=>i.got).length;
+  return `<section class="store store-${st.id}" id="st-${st.id}">
+    <h3 class="store-h">${esc(st.name)} <span class="cnt">${got}/${all.length}</span></h3>
+    <div class="paper zet">${groups.map(([sec, is]) => `<div class="sec">${esc(sec)}</div>${is.map(i=>`
+      <div class="row-z ${i.got?'got':''}" id="row-${i.id}" onclick="toggleGot('${i.id}')"><span class="circle">${ICON_CHECK}</span><span class="name">${qtyLabel(i)}${esc(i.name)}</span></div>`).join('')}`).join('')}
+      <button class="done-btn ${got?'':'hide'}" onclick="finishStore('${st.id}')">${esc(st.name)} erledigt</button>
+    </div></section>`;
+}
 function renderZettel(){
   const needed = liveItems().filter(i=>i.need);
-  if(!needed.length) return `<div class="fade-in"><div class="pagehead"><h2>Einkaufszettel</h2></div>
-    <div class="list"><div class="empty">Der Zettel ist leer.<br><span class="small">In der Einkaufsliste antippen, was fehlt – oder unten „+ Neuer Artikel“.</span></div></div></div>`;
-  const body = byStore(needed).map(([st, groups]) => {
-    const all = groups.flatMap(([,is])=>is), got = all.filter(i=>i.got).length;
-    return `<section class="store store-${st.id}">
-      <h3 class="store-h">${esc(st.name)} <span class="cnt">${got}/${all.length}</span></h3>
-      <div class="paper zet">${groups.map(([sec, is]) => `<div class="sec">${esc(sec)}</div>${is.map(i=>`
-        <div class="row-z ${i.got?'got':''}" id="row-${i.id}" onclick="toggleGot('${i.id}')"><span class="circle">${ICON_CHECK}</span><span class="name">${qtyLabel(i)}${esc(i.name)}</span></div>`).join('')}`).join('')}
-        ${got ? `<button class="done-btn" onclick="finishStore('${st.id}')">${esc(st.name)} erledigt</button>` : ''}
-      </div></section>`;
-  }).join('');
-  return `<div class="fade-in zettel-mode"><div class="pagehead"><h2>Einkaufszettel</h2><span class="muted">${needed.length} Artikel</span></div>${body}</div>`;
+  if(!needed.length){ ui.shopping = false; document.body.classList.remove('shopping');
+    return `<div class="fade-in"><div class="pagehead"><h2>Einkaufszettel</h2></div>
+    <div class="list"><div class="empty">Der Zettel ist leer.<br><span class="small">In der Liste antippen, was fehlt – oder unten „+ Neuer Artikel“.</span></div></div></div>`; }
+  const open = needed.filter(i=>!i.got).length;
+  const head = ui.shopping
+    ? `<div class="shopbar"><span id="shopleft">${open ? `Noch ${open}` : 'Alles im Korb'}</span><button onclick="stopShopping()">Fertig</button></div>`
+    : `<div class="pagehead"><h2>Einkaufszettel</h2><span class="muted">${needed.length} Artikel</span></div>
+       <button class="start-btn" onclick="startShopping()"><svg class="ic" viewBox="0 0 24 24"><path d="M5 9h14l-1.3 9.1a2 2 0 0 1-2 1.9H8.3a2 2 0 0 1-2-1.9L5 9z"/><path d="M9 9V7a3 3 0 0 1 6 0v2"/></svg>Einkaufen starten</button>`;
+  return `<div class="${render.lastView==='zettel'?'':'fade-in'}">${head}${byStore(needed).map(([st,g])=>storeBlock(st,g)).join('')}</div>`;
 }
+function startShopping(){ ui.shopping = true; render(); window.scrollTo(0,0); }
+function stopShopping(){ ui.shopping = false; render(); window.scrollTo(0,0); }
+// Abhaken ändert nur die eine Zeile – kein Neuaufbau, kein Flimmern
 function toggleGot(id){
   const i = data.items[id]; i.got = !i.got; i.updatedAt = now(); save();
   if(navigator.vibrate) navigator.vibrate(12);
-  render();
+  const row = document.getElementById('row-'+id); if(!row) return render();
+  row.classList.toggle('got', i.got);
+  const st = storeOf(i.section), mine = liveItems().filter(x=>x.need && storeOf(x.section)===st), got = mine.filter(x=>x.got).length;
+  const box = document.getElementById('st-'+st);
+  box.querySelector('.cnt').textContent = `${got}/${mine.length}`;
+  box.querySelector('.done-btn').classList.toggle('hide', !got);
+  const open = liveItems().filter(x=>x.need && !x.got).length;
+  const left = document.getElementById('shopleft'); if(left) left.textContent = open ? `Noch ${open}` : 'Alles im Korb';
+  updateNavBadge();
 }
 function finishStore(storeId){
   const done = liveItems().filter(i=>i.need && i.got && storeOf(i.section)===storeId);
@@ -405,8 +425,8 @@ function finishStore(storeId){
   save(); render();
   const st = STORES.find(s=>s.id===storeId);
   openSheet(`<h2>${esc(st.name)} erledigt</h2>
-    <p class="hint" style="font-size:15px">${done.length} Artikel abgehakt und vom Zettel genommen.</p>
-    <div class="actions"><button class="btn soft" onclick="closeSheet()">Später</button><button class="btn" onclick="closeSheet();setTimeout(()=>{ui.tab='money';render();openExpense(null,'${esc(st.name)}')},250)">Ausgabe eintragen</button></div>`, true);
+    <p class="hint" style="font-size:15px">${done.length} Artikel abgehakt und vom Zettel genommen. Gleich die Ausgabe eintragen?</p>
+    <div class="actions"><button class="btn soft" onclick="closeSheet()">Später</button><button class="btn" onclick="closeSheet();setTimeout(()=>openExpense(null,'${esc(st.name)}'),250)">Ausgabe eintragen</button></div>`, true);
 }
 
 /* ---- Artikel bearbeiten ---- */
@@ -431,7 +451,7 @@ function deleteItem(id, btn){
 // Bildschirm beim Einkaufen anlassen (wo das Handy es unterstützt)
 let wakeLock = null;
 async function syncWakeLock(){
-  const want = ui.tab==='zettel' && document.visibilityState==='visible' && liveItems().some(i=>i.need);
+  const want = ui.tab==='zettel' && ui.shopping && document.visibilityState==='visible' && liveItems().some(i=>i.need);
   try{
     if(want && !wakeLock && 'wakeLock' in navigator){ wakeLock = await navigator.wakeLock.request('screen'); wakeLock.addEventListener('release',()=>{ wakeLock=null; }); }
     else if(!want && wakeLock){ await wakeLock.release(); wakeLock = null; }

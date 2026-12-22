@@ -1,7 +1,7 @@
 {
   "id": "./groceries.html",
-  "name": "WUB Groceries",
-  "short_name": "WUB Groceries",
+  "name": "WUB Einkauf",
+  "short_name": "WUB Einkauf",
   "start_url": "./groceries.html",
   "scope": "./groceries.html",
   "display": "standalone",
@@ -29,18 +29,6 @@
     }
   ],
   "shortcuts": [
-    {
-      "name": "Neue Ausgabe",
-      "short_name": "Ausgabe",
-      "url": "./money.html?start=add",
-      "icons": [
-        {
-          "src": "icons/money-192.png",
-          "sizes": "192x192",
-          "type": "image/png"
-        }
-      ]
-    },
     {
       "name": "Einkaufsliste",
       "short_name": "Einkauf",

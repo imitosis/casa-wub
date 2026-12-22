@@ -404,3 +404,37 @@ nav button .i{position:relative}
 .checkrow input{width:24px;height:24px;accent-color:var(--ink)}
 body.nonav{padding-bottom:40px}
 body.nonav .newbtn{bottom:calc(24px + var(--safe-b))}
+
+/* ===== 22.12. Feedback: normale Größen (Apple-Erinnerungen ≈ 17pt, 44pt Zeilen), Einkaufsmodus ===== */
+.store{margin:16px 0 4px}
+.store-h{font-size:14px;margin:0 4px 6px;gap:8px}
+.store-h::before{width:10px;height:10px;border-radius:3px}
+.store-h .cnt{font-size:13px}
+.paper{border-radius:12px;border-top-width:3px}
+.paper .sec{font-size:12px;padding:10px 16px 2px;letter-spacing:.01em}
+.row-i{min-height:44px;gap:12px;padding:4px 10px 4px 16px}
+.row-i .name,.row-z .name{font-size:16px}
+.row-i + .row-i::after,.row-z + .row-z::after{left:50px}
+.tick{width:22px;height:22px;border-width:1.6px}
+.tick .ic{width:13px;height:13px}
+.stepper{padding:2px;border-radius:10px}
+.stepper button{width:36px;height:32px;font-size:18px}
+.stepper span{min-width:18px;font-size:15px}
+.row-z{min-height:48px;gap:12px;padding:6px 16px}
+.zet .circle{width:24px;height:24px;border-width:1.6px}
+.zet .circle .ic{width:14px;height:14px}
+.done-btn{min-height:44px;font-size:15px;margin:8px 12px 12px;width:calc(100% - 24px);border-radius:10px}
+.done-btn.hide{display:none}
+.pagehead h2{font-size:26px}
+.field.big{font-size:17px;padding:13px 14px}
+.start-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:46px;border-radius:12px;background:var(--ink);color:#fff;font-weight:600;font-size:15px;margin:2px 0 4px}
+.start-btn .ic{width:18px;height:18px;stroke:#fff;fill:none;stroke-width:1.8}
+.row-z{transition:none}
+/* Einkaufsmodus: keine Menüs, etwas größere Schrift zum Ablesen im Gehen */
+body.shopping header,body.shopping nav,body.shopping .newbtn{display:none!important}
+body.shopping main{padding-top:calc(8px + env(safe-area-inset-top));padding-bottom:40px}
+body.shopping .row-z{min-height:52px}
+body.shopping .row-z .name{font-size:18px}
+body.shopping .zet .circle{width:26px;height:26px}
+.shopbar{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;padding:calc(6px + env(safe-area-inset-top)) 2px 8px;margin-top:calc(-8px - env(safe-area-inset-top));background:var(--bg);font-weight:600;font-size:15px}
+.shopbar button{min-height:40px;padding:0 16px;border-radius:20px;background:var(--chip);font-weight:600;font-size:15px;color:var(--ink)}

@@ -10,7 +10,10 @@
 - Automatische Zuordnung ohne KI (Wortliste) → Supermarkt (gelb) / Drogerie (rosa) / Sonstiges (blau), sortiert nach Laufweg
 - Zettel (Ausführen): ein Zettel pro Geschäft, große Schrift, nur abhaken, Bildschirm bleibt an
 - „Supermarkt erledigt“ → „Ausgabe eintragen“ (Titel vorausgefüllt)
-- Zwei Apps nach außen: WUB Groceries (Zettel + Liste) und WUB Money (nur Ausgaben); die Gesamt-App zeigt beides
+- Zwei getrennte Apps: WUB Einkauf (groceries.html) und WUB Money (money.html). Startseite index.html zeigt nur die zwei Apps zum Installieren.
+- „Ausgabe eintragen“ in WUB Einkauf öffnet das Ausgaben-Formular direkt dort; über Dropbox erscheint die Ausgabe in WUB Money.
+- Einkaufsmodus („Einkaufen starten“): keine Menüs, Bildschirm bleibt an, Abhaken ohne Neuladen.
+- 22.12. nachmittags: Flimmern behoben, Größen auf normales Maß (wie Apple Erinnerungen).
 
 **Nächste Schritte:** 1. Auf dem Handy ausprobieren und Feedback geben 2. „Bereit für Werner“ festlegen 3. Splitwise-CSV importieren
 
