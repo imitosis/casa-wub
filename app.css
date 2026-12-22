@@ -259,3 +259,5 @@ header{background:var(--bg)}
 .hback{visibility:visible}
 header{padding-bottom:8px}
 .jump{top:calc(56px + var(--safe-t))}
+.ename{min-width:0;height:44px;border:0;background:transparent;font:inherit;font-size:15px;font-weight:500;color:var(--ink);padding:0 8px;margin:0 -8px;border-radius:8px;outline:none}
+.ename:focus{background:rgba(255,255,255,.9);box-shadow:0 0 0 2px var(--blue-soft)}

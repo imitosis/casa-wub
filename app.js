@@ -421,7 +421,7 @@ function openEditList(storeId, keep){
   const st = STORES.find(s=>s.id===storeId);
   const items = liveItems().filter(i=>i.standard!==false && storeOf(i.section)===storeId).sort((a,b)=>a.name.localeCompare(b.name,'de'));
   openSheet(`<h2>${esc(st.name)} – Liste bearbeiten</h2>
-    <div class="editlist">${items.map(i=>`<div class="erow"><button class="ticon sm editable" onclick="openEmojiPick('${i.id}','${storeId}')" aria-label="Icon ändern">${itemEmoji(i)}</button><span class="grow">${esc(i.name)}</span>
+    <div class="editlist">${items.map(i=>`<div class="erow"><button class="ticon sm editable" onclick="openEmojiPick('${i.id}','${storeId}')" aria-label="Icon ändern">${itemEmoji(i)}</button><input class="ename grow" value="${esc(i.name)}" maxlength="60" autocapitalize="sentences" enterkeyhint="done" aria-label="Name" onkeydown="if(event.key==='Enter')this.blur()" onchange="renameItem('${i.id}',this)">
       <button class="tbtn del" onclick="removeStd('${i.id}','${storeId}')" aria-label="aus der Liste nehmen">${ICON_MINUS}</button></div>`).join('') || '<p class="hint">Noch keine Artikel.</p>'}</div>
     <div class="addrow boxed"><span class="addic">${ICON_PLUS}</span><input id="edit-add" placeholder="Neuer Artikel" maxlength="60" autocomplete="off" autocapitalize="sentences" enterkeyhint="done" onkeydown="if(event.key==='Enter'){event.preventDefault();addStd('${storeId}',this)}"></div>`, !keep);
 }
@@ -438,6 +438,12 @@ function openEmojiPick(id, storeId){
 function setEmoji(id, storeId, e){
   const i = data.items[id]; if(e) i.emoji = e; else delete i.emoji; i.updatedAt = now();
   save(); render(); openEditList(storeId);
+}
+function renameItem(id, inp){
+  const i = data.items[id], v = inp.value.trim();
+  if(!v){ inp.value = i.name; return; }
+  if(v===i.name) return;
+  i.name = v; i.updatedAt = now(); save(); render(); toast('Gespeichert');
 }
 function removeStd(id, storeId){
   const i = data.items[id];
