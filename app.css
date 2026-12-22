@@ -281,3 +281,7 @@ header{padding-bottom:8px}
 .erow.former{color:var(--ink-2)}
 .erow.former .ticon{opacity:.7}
 .erow .tbtn.back{background:rgba(0,0,0,.07);color:var(--blue);width:34px;height:34px;border-radius:17px}
+/* iPhone zoomt in Felder unter 16px – deshalb alle Eingabefelder mindestens 16px */
+input,select,textarea,.addrow input,.ename{font-size:16px}
+.sheet .field.big,.sheet #f-title{font-size:19px}
+.sheet .amount-in{font-size:32px}
