@@ -418,9 +418,23 @@ function openEditList(storeId, keep){
   const st = STORES.find(s=>s.id===storeId);
   const items = liveItems().filter(i=>i.standard!==false && storeOf(i.section)===storeId).sort((a,b)=>a.name.localeCompare(b.name,'de'));
   openSheet(`<h2>${esc(st.name)} – Liste bearbeiten</h2>
-    <div class="editlist">${items.map(i=>`<div class="erow"><span class="ticon sm">${itemEmoji(i)}</span><span class="grow">${esc(i.name)}</span>
+    <div class="editlist">${items.map(i=>`<div class="erow"><button class="ticon sm editable" onclick="openEmojiPick('${i.id}','${storeId}')" aria-label="Icon ändern">${itemEmoji(i)}</button><span class="grow">${esc(i.name)}</span>
       <button class="tbtn del" onclick="removeStd('${i.id}','${storeId}')" aria-label="aus der Liste nehmen">${ICON_MINUS}</button></div>`).join('') || '<p class="hint">Noch keine Artikel.</p>'}</div>
     <div class="addrow boxed"><span class="addic">${ICON_PLUS}</span><input id="edit-add" placeholder="Neuer Artikel" maxlength="60" autocomplete="off" autocapitalize="sentences" enterkeyhint="done" onkeydown="if(event.key==='Enter'){event.preventDefault();addStd('${storeId}',this)}"></div>`, !keep);
+}
+// Icon wählen: Auswahl gängiger Symbole oder eigenes Emoji über die Tastatur
+function openEmojiPick(id, storeId){
+  const i = data.items[id];
+  const pool = [...new Set([...ITEM_EMOJI.map(x=>x[1]), ...Object.values(SECTION_EMOJI), '🥗','🌶️','🥜','🍫','🍪','🧃','🥤','🧋','🍼','🧸','💊','🧹','🪣','🕯️','🎁','🌲'])];
+  openSheet(`<h2>Icon für ${esc(i.name)}</h2>
+    <div class="emojigrid">${pool.map(e=>`<button class="${itemEmoji(i)===e?'on':''}" onclick="setEmoji('${id}','${storeId}','${e}')">${e}</button>`).join('')}</div>
+    <label class="lbl">Eigenes Emoji</label>
+    <div class="row"><input id="emo-own" class="field" maxlength="8" placeholder="😀" style="font-size:22px"><button class="btn" style="flex:none" onclick="const v=$('#emo-own').value.trim(); if(v) setEmoji('${id}','${storeId}',v)">Übernehmen</button></div>
+    <div class="actions"><button class="btn soft" onclick="openEditList('${storeId}')">Zurück zur Liste</button>${i.emoji?`<button class="btn soft" onclick="setEmoji('${id}','${storeId}','')">Automatisch</button>`:''}</div>`, true);
+}
+function setEmoji(id, storeId, e){
+  const i = data.items[id]; if(e) i.emoji = e; else delete i.emoji; i.updatedAt = now();
+  save(); render(); openEditList(storeId);
 }
 function removeStd(id, storeId){
   const i = data.items[id];
