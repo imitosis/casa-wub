@@ -646,6 +646,8 @@ function editRow(id){
   const main = row.querySelector('.zmain');
   main.innerHTML = `<input class="zname" value="${i.qty>1?i.qty+'× ':''}${esc(i.name)}${i.tag?' @'+esc(i.tag):''}" maxlength="80" autocapitalize="sentences" enterkeyhint="done" aria-label="Name" onkeydown="if(event.key==='Enter')this.blur()">`;
   main.onclick = null;
+  // Wie in Google Keep: beim Bearbeiten ein × zum Entfernen
+  row.querySelector('.zline').insertAdjacentHTML('beforeend', `<button class="zdel" onpointerdown="event.preventDefault()" onclick="removeRow('${id}')" aria-label="${esc(i.name)} entfernen">${ICON_X}</button>`);
   main.addEventListener('focusout', ()=>setTimeout(()=>{ if(!main.contains(document.activeElement)) commitRow(id); }, 30));
   const n = main.querySelector('.zname'); n.focus(); const L = n.value.length; try{ n.setSelectionRange(L, L); }catch(e){}
 }
@@ -654,6 +656,7 @@ function commitRow(id){
   const pq = parseQty(row.querySelector('.zname')?.value || ''), txt = pq.name, qv = pq.qty;
   const at = txt.indexOf(' @'), nm = (at >= 0 ? txt.slice(0, at) : txt.replace(/^@/, '')).trim(), tag = at >= 0 ? txt.slice(at+2).trim() : '';
   const q0 = Math.max(1, Math.min(99, isNaN(qv) ? 1 : qv));
+  if(!nm){ removeRow(id); return; }  // Text gelöscht = Artikel weg
   if(nm && nm !== i.name && i.standard !== false){
     // Standard-Artikel bleibt unverändert; die geänderte Fassung kommt als Einmal-Artikel auf die Liste
     const it = {id:uid(), name:nm, section:i.section, standard:false, need:true, qty:q0, order:i.order, updatedAt:now()}; if(tag) it.tag = tag;
@@ -1081,6 +1084,23 @@ function toggleGot(id){
   const t = $('#toast'), stName = findStore(st).name;
   t.innerHTML = `<span>${left ? esc(i.name)+' erledigt' : esc(stName)+' erledigt'}</span><button class="undo" onclick="undoGot('${id}')">Rückgängig</button>${left?'':`<button onclick="openExpense(null,'${esc(stName)}')">Ausgabe</button>`}`;
   t.classList.add('show','act'); clearTimeout(toastT); toastT = setTimeout(()=>t.classList.remove('show','act'), left ? 5000 : 8000);
+}
+// Von der Einkaufsliste nehmen (z. B. falsch verstanden). Einmal-Artikel weg, Standard bleibt in der Standardliste.
+function removeRow(id){
+  const i = data.items[id]; if(!i || i._rm) return;
+  const prev = {deleted:!!i.deleted, need:i.need, got:!!i.got, qty:i.qty||1};
+  if(i.standard === false && !i.former) i.deleted = true; else { i.need = false; i.got = false; i.qty = 1; }
+  i.updatedAt = now(); save(); render();
+  lastRemoved = {id, prev};
+  const t = $('#toast');
+  t.innerHTML = `<span>${esc(i.name)} entfernt</span><button class="undo" onclick="undoRemove()">Rückgängig</button>`;
+  t.classList.add('show','act'); clearTimeout(toastT); toastT = setTimeout(()=>t.classList.remove('show','act'), 5000);
+}
+let lastRemoved = null;
+function undoRemove(){
+  if(!lastRemoved) return; const i = data.items[lastRemoved.id]; if(!i) return;
+  Object.assign(i, lastRemoved.prev); if(!i.deleted) delete i.deleted; i.updatedAt = now(); lastRemoved = null; save(); render();
+  $('#toast').classList.remove('show','act');
 }
 function undoGot(id){
   const i = data.items[id]; if(!i) return; i.got = false; i.updatedAt = now(); save(); render();

@@ -93,6 +93,8 @@ Ausgangspunkt ist die Version vom 22.12. abends (siehe unten). Dabei beachten / 
 
 **23.12. 16:58:** Neue Standardliste mit gleichem Namen wie eine bestehende Liste (z. B. „Apotheke“, groß/klein egal) wird mit dieser verknüpft statt doppelt angelegt. Feste Listen (Sonstiges/Apotheke) lassen sich im Bearbeiten-Modus „aus den Standardlisten entfernen“ (bleiben auf der Einkaufsliste); eigene Listen „löschen“.
 
+**23.12. 17:20:** Entfernen auf der Einkaufsliste: Tippen auf den Text, dann × rechts (wie Google Keep), oder Text leeren + Enter. Toast „X entfernt · Rückgängig“. Einmal-Artikel werden gelöscht, Standards nur von der Liste genommen.
+
 **23.12. 17:15:** Revision abgeschlossen. Gleichzeitig einkaufen: Auf der Einkaufsliste wird alle 10 s abgeglichen, sonst alle 45 s. Kein Neuzeichnen während Abhaken oder Ziehen. Einstellungen im Einkauf ohne Money-Teil und ohne Feld „Kategorien“. Entschieden: Der neue Nutzer startet mit der gemeinsamen Liste, nicht leer. Keine Accounts nötig, weil nur wir zwei die App nutzen. Ausgaben bleiben vorerst unberührt.
 
 **23.12. 17:05:** Einkaufsliste: „Suchen oder hinzufügen“ oben (klebt beim Scrollen). Vorschläge aus allen Standardlisten mit Listen-Etikett; sonst „„X“ hinzufügen“ mit automatisch erkanntem Zettel; „2 Milch“ = Menge 2; Enter = passender Standard oder neu.

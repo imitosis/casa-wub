@@ -666,3 +666,9 @@ header .wrap{min-height:52px}
 .zres.new .ic{width:18px;height:18px;margin:0 6px 0 6px;stroke-width:2.4}
 .zst{flex:none;font-size:12px;font-weight:600;color:var(--st-ink);background:var(--paper);padding:3px 8px;border-radius:10px}
 .zon{flex:none;font-size:12px;color:var(--muted)}
+
+/* × beim Bearbeiten einer Zeile (Einkaufsliste) */
+.row-z .zdel{display:none}
+.row-z.editing .zdel{display:flex;align-items:center;justify-content:center;width:44px;height:44px;margin-right:10px;flex:0 0 auto;border:0;background:none;color:#8a8d9a;border-radius:50%;cursor:pointer}
+.row-z.editing .zdel .ic{width:20px;height:20px;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round}
+.row-z.editing .ck{display:none}
