@@ -57,6 +57,8 @@ Ausgangspunkt ist die Version vom 22.12. abends (siehe unten). Dabei beachten / 
 
 **23.12. 16:35:** Standardlisten: Suchfeld „Suchen oder hinzufügen“ oben (filtert Kacheln; ohne Treffer „„X“ auf die Einkaufsliste“ als Einmal-Artikel auf den gewählten Zettel; Enter = passender Standard oder neu). Bugfix: Umbenennen eines Standard-Artikels auf der Einkaufsliste ändert den Standard nicht mehr – die neue Fassung kommt als Einmal-Artikel. Zahl auf der Kachel ohne Funktion.
 
+**23.12. 16:38:** Zugeklappte Zettel ohne Artikel-Vorschau. Orientierung: Zettel-Kopf ganz zart in der Listenfarbe (7 %), Rahmen im Hauch der Farbe, Liste selbst weiß.
+
 **Morgen auch: kleine Analyse & Recherche (Babsi, 22.12. 22:30):** Am Handy wird oft viel kleinere Schrift genutzt, und Icons sind teils echt klein – trotzdem gut klickbar. Wie machen das gute Apps (Schriftgrößen, Icon-Größen vs. Tippfläche)? Ergebnis in die Typografie des Einkaufszettel-Wireframes einfließen lassen.
 
 **Danach: Design testen.**
