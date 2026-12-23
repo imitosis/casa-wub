@@ -55,6 +55,8 @@ Ausgangspunkt ist die Version vom 22.12. abends (siehe unten). Dabei beachten / 
 
 **23.12. 16:30 – Konzept Babsi:** Text antippen = bearbeiten (links Mengenfeld, Standard 1); Kreis = abhaken; lange drücken = ziehen (Reihenfolge ändern, auf andere Liste schieben, auch auf zugeklappte Zettel; rastet ein). Hinweis/Tag mit @ im Text („Avocado @Billa Plus“). Aufklappende Zeile von 16:25 wieder entfernt. Statusleiste oben weiß.
 
+**23.12. 16:35:** Standardlisten: Suchfeld „Suchen oder hinzufügen“ oben (filtert Kacheln; ohne Treffer „„X“ auf die Einkaufsliste“ als Einmal-Artikel auf den gewählten Zettel; Enter = passender Standard oder neu). Bugfix: Umbenennen eines Standard-Artikels auf der Einkaufsliste ändert den Standard nicht mehr – die neue Fassung kommt als Einmal-Artikel. Zahl auf der Kachel ohne Funktion.
+
 **Morgen auch: kleine Analyse & Recherche (Babsi, 22.12. 22:30):** Am Handy wird oft viel kleinere Schrift genutzt, und Icons sind teils echt klein – trotzdem gut klickbar. Wie machen das gute Apps (Schriftgrößen, Icon-Größen vs. Tippfläche)? Ergebnis in die Typografie des Einkaufszettel-Wireframes einfließen lassen.
 
 **Danach: Design testen.**

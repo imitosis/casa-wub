@@ -582,3 +582,16 @@ body.dragging{-webkit-user-select:none;user-select:none;overflow:hidden}
 .tile.on{cursor:default}
 .tile.on .tbtn.del{margin-right:6px}
 .tile.on .tcount{min-width:24px;margin-right:6px;pointer-events:none}
+/* Suchen oder hinzufügen (Standardlisten) */
+.sortsearch{position:relative;display:flex;align-items:center;height:42px;margin:0 0 10px;border-radius:21px;background:#fff;box-shadow:inset 0 0 0 1px #dcdce4}
+.sortsearch:focus-within{box-shadow:inset 0 0 0 1.5px var(--blue)}
+.sicon{width:40px;display:grid;place-items:center;color:var(--muted)}
+.sicon svg{width:18px;height:18px;stroke-width:2}
+.sortsearch input{flex:1;min-width:0;height:40px;border:0;background:transparent;outline:none;font:inherit;font-size:16px;color:var(--ink)}
+.sclear{width:40px;height:40px;display:none;place-items:center;color:var(--muted)}
+.sortsearch.has .sclear{display:grid}
+.sclear .ic{width:16px;height:16px;stroke-width:2.4}
+#sort-new:empty{display:none}
+#sort-new{margin:10px 12px 2px}
+.sortnew{display:flex;align-items:center;gap:10px;width:100%;min-height:50px;padding:0 14px;border-radius:12px;background:var(--blue-soft);color:var(--blue);font-size:15px;font-weight:600;text-align:left}
+.sortnew .ic{width:18px;height:18px;stroke-width:2.4;flex:none}

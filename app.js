@@ -408,10 +408,12 @@ function renderListe(){
   const body = stores.filter(([st])=>st.id===cur).map(([st, groups]) => `
     <section class="store store-${st.id}" id="sort-${st.id}"><div class="card zcard">
       ${storeHead(st, `<button class="pillbtn ${ui.sortEdit?'on':''}" onclick="toggleSortEdit()" aria-label="${ui.sortEdit?'Fertig':'Liste bearbeiten'}">${ui.sortEdit?ICON_CHECK:ICON_PEN}</button>`)}
+      <div id="sort-new"></div>
       ${ui.sortEdit ? editBody(st.id, groups) : (groups.length ? groups.map(([sec, is]) => `${sec?`<div class="sec">${esc(sec)}</div>`:''}<div class="tiles">${is.map(listRow).join('')}</div>`).join('') : `<div class="zempty">Noch leer – über den Stift Artikel hinzufügen</div>`)}
     </div></section>`).join('');
+  const search = ui.sortEdit ? '' : `<div class="sortsearch"><span class="sicon"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg></span><input id="sort-q" placeholder="Suchen oder hinzufügen" maxlength="60" autocomplete="off" autocapitalize="sentences" enterkeyhint="done" oninput="filterSort(this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();sortEnter()}"><button class="sclear" onpointerdown="event.preventDefault()" onclick="clearSort()" aria-label="Leeren">${ICON_X}</button></div>`;
   const editAdd = ui.sortEdit ? `<div class="editadd"><form class="addrow boxed" onsubmit="event.preventDefault();addStd('${cur}',this.elements.n)"><span class="addic">${ICON_PLUS}</span><input name="n" id="edit-add" placeholder="Neuer Artikel für ${esc(findStore(cur).name)}" maxlength="60" autocomplete="off" autocapitalize="sentences" enterkeyhint="send" oninput="suggest(this,'edit','${cur}')"></form><div class="sugg" id="sugg-edit"></div></div>` : '';
-  return `<div class="${render.lastView==='liste'?'':'fade-in'}"><div class="pagehead"><h2>Standardlisten</h2></div><div class="sticktop">${jump}${editAdd}</div><div class="sortpage ${ui.sortAnim||''}" ontouchstart="swStart(event)" ontouchend="swEnd(event)">${body}</div></div>`;
+  return `<div class="${render.lastView==='liste'?'':'fade-in'}"><div class="pagehead"><h2>Standardlisten</h2></div><div class="sticktop">${jump}${search}${editAdd}</div><div class="sortpage ${ui.sortAnim||''}" ontouchstart="swStart(event)" ontouchend="swEnd(event)">${body}</div></div>`;
 }
 // Seite wechseln: Umschalter oben oder nach links/rechts wischen
 function showSort(id, dir){
@@ -464,6 +466,34 @@ function decItem(id){
 /* Liste bearbeiten direkt in der Ansicht (kein Popup): Stift schaltet um, Häkchen beendet.
    Kacheln werden zu Bearbeiten-Zeilen: Icon antippen = Icon wählen, Name direkt ändern, − nimmt raus.
    Darunter „Früher dabei“ und das Eingabefeld für neue Artikel. */
+/* Suchen oder hinzufügen: filtert die Kacheln; gibt es den Artikel nicht, kann man ihn als
+   Einmal-Artikel direkt auf die Einkaufsliste setzen (die Standardliste bleibt sauber). */
+const ICON_X = '<svg class="ic" viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></svg>';
+function filterSort(q){
+  q = (q||'').trim().toLowerCase();
+  const page = document.querySelector('.sortpage'); if(!page) return;
+  document.querySelector('.sortsearch')?.classList.toggle('has', !!q);
+  page.querySelectorAll('.tile').forEach(t=>{ const n = (t.querySelector('.tname')?.textContent||'').toLowerCase(); t.style.display = !q || n.includes(q) ? '' : 'none'; });
+  page.querySelectorAll('.tiles').forEach(ts=>{ const any = [...ts.children].some(c=>c.style.display!=='none'); ts.style.display = any ? '' : 'none'; const sec = ts.previousElementSibling; if(sec && sec.classList.contains('sec')) sec.style.display = any ? '' : 'none'; });
+  const box = document.getElementById('sort-new'); if(!box) return;
+  const raw = document.getElementById('sort-q').value.trim();
+  const exact = liveItems().some(i=>i.standard!==false && i.name.toLowerCase()===q && storeOf(i.section)===(ui.sortStore||SORT_STORES[0]));
+  box.innerHTML = q && !exact ? `<button class="sortnew" onclick="addOneOff()">${ICON_PLUS}<span>„${esc(raw)}“ auf die Einkaufsliste</span></button>` : '';
+}
+function addOneOff(){
+  const inp = document.getElementById('sort-q'), name = (inp.value||'').trim(); if(!name) return;
+  const cur = ui.sortStore || SORT_STORES[0], nm = name.charAt(0).toUpperCase()+name.slice(1);
+  const ex = liveItems().find(i=>i.name.toLowerCase()===nm.toLowerCase());
+  if(ex){ ex.need = true; ex.got = false; ex.qty = ex.qty||1; ex.updatedAt = now(); }
+  else { const it = {id:uid(), name:nm, section:sectionFor(cur, nm), standard:false, need:true, qty:1, updatedAt:now()}; data.items[it.id] = it; }
+  save(); toast(`${nm} steht auf der Einkaufsliste`); clearSort();
+}
+function sortEnter(){
+  const q = (document.getElementById('sort-q').value||'').trim().toLowerCase(); if(!q) return;
+  const hit = liveItems().find(i=>i.standard!==false && i.name.toLowerCase()===q && storeOf(i.section)===(ui.sortStore||SORT_STORES[0]));
+  if(hit){ incItem(hit.id); clearSort(); } else addOneOff();
+}
+function clearSort(){ const inp = document.getElementById('sort-q'); if(inp){ inp.value = ''; filterSort(''); } }
 function toggleSortEdit(){ ui.sortEdit = !ui.sortEdit; render(); }
 function refreshEdit(storeId){ if(ui.tab==='liste' && ui.sortEdit) render(); else openEditList(storeId, true); }
 function editBody(storeId, groups){
@@ -601,6 +631,12 @@ function commitRow(id){
   const i = data.items[id], row = document.getElementById('row-'+id); if(!i || !row) return;
   const qv = parseInt(row.querySelector('.zqty')?.value, 10), txt = (row.querySelector('.zname')?.value || '').trim();
   const at = txt.indexOf(' @'), nm = (at >= 0 ? txt.slice(0, at) : txt.replace(/^@/, '')).trim(), tag = at >= 0 ? txt.slice(at+2).trim() : '';
+  const q0 = Math.max(1, Math.min(99, isNaN(qv) ? 1 : qv));
+  if(nm && nm !== i.name && i.standard !== false){
+    // Standard-Artikel bleibt unverändert; die geänderte Fassung kommt als Einmal-Artikel auf die Liste
+    const it = {id:uid(), name:nm, section:i.section, standard:false, need:true, qty:q0, order:i.order, updatedAt:now()}; if(tag) it.tag = tag;
+    data.items[it.id] = it; i.need = false; i.got = false; i.qty = 1; i.updatedAt = now(); save(); render(); return;
+  }
   let changed = false;
   if(nm && nm !== i.name){ i.name = nm; changed = true; }
   if((i.tag||'') !== tag){ if(tag) i.tag = tag; else delete i.tag; changed = true; }
