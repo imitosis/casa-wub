@@ -676,3 +676,7 @@ header .wrap{min-height:52px}
 /* ＋-Chip: Icon absolut mittig (iOS-Safari verschob es um ~2pt) */
 .segctl .addchip{position:relative;padding:0 !important;gap:0 !important;min-width:0;flex:0 0 auto;-webkit-appearance:none;appearance:none}
 .segctl .addchip .ic{position:absolute;left:50%;top:50%;width:18px;height:18px;transform:translate(-50%,-50%);margin:0}
+
+/* Wischen zum Löschen */
+.row-z .zline{position:relative;z-index:1;background:#fff;will-change:transform}
+.row-z .zswipe{position:absolute;right:0;top:0;bottom:0;width:100%;display:flex;align-items:center;justify-content:flex-end;padding:0 18px;border:0;background:#e5484d;color:#fff;font:inherit;font-size:15px;font-weight:600;z-index:0;cursor:pointer}

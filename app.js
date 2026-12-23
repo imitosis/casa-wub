@@ -687,6 +687,41 @@ function dragUp(){ if(pend){ clearTimeout(pend.t); pend = null; } if(drag) endDr
 document.addEventListener('touchstart', e=>{ const t = e.touches[0]; dragDown(e.target, t.clientX, t.clientY); }, {passive:true});
 document.addEventListener('touchmove', e=>{ const t = e.touches[0]; dragMove(t.clientX, t.clientY, e); }, {passive:false});
 document.addEventListener('touchend', dragUp); document.addEventListener('touchcancel', dragUp);
+/* Nach links wischen = Entfernen (wie in Erinnerungen/Mail). Kurz wischen zeigt „Löschen“, weit wischen löscht sofort. */
+let sw = null, swOpen = null;
+function swClose(except){ if(swOpen && swOpen!==except){ const l = swOpen.querySelector('.zline'); if(l){ l.style.transition='transform .2s'; l.style.transform=''; } swOpen = null; } }
+function swDown(target, x, y){
+  if(ui.tab!=='zettel') return;
+  const row = target.closest && target.closest('.row-z');
+  if(!(target.closest && target.closest('.zswipe'))) swClose(row);
+  if(!row || row.classList.contains('editing')) return;
+  sw = {row, x, y, on:false, base: swOpen===row ? -88 : 0};
+}
+function swMove(x, y, ev){
+  if(!sw || drag) return;
+  const dx = x - sw.x, dy = y - sw.y;
+  if(!sw.on){
+    if(Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)){ sw = null; return; }
+    if(Math.abs(dx) < 12 || Math.abs(dx) < Math.abs(dy)*1.5) return;
+    sw.on = true; if(pend){ clearTimeout(pend.t); pend = null; }
+    if(!sw.row.querySelector('.zswipe')) sw.row.insertAdjacentHTML('afterbegin', `<button class="zswipe" onclick="removeRow('${sw.row.dataset.id}')">Löschen</button>`);
+  }
+  if(ev && ev.cancelable) ev.preventDefault();
+  const l = sw.row.querySelector('.zline'); l.style.transition = 'none';
+  l.style.transform = `translateX(${Math.min(0, sw.base + dx)}px)`;
+}
+function swUp(ev){
+  if(!sw) return; const s0 = sw; sw = null; if(!s0.on) return;
+  const l = s0.row.querySelector('.zline'), m = (l.style.transform.match(/-?[\d.]+/)||[0])[0]*1, w = s0.row.offsetWidth;
+  l.style.transition = 'transform .2s';
+  if(m < -w*0.45){ l.style.transform = `translateX(${-w}px)`; swOpen = null; setTimeout(()=>removeRow(s0.row.dataset.id), 180); }
+  else if(m < -60){ l.style.transform = 'translateX(-88px)'; swOpen = s0.row; }
+  else { l.style.transform = ''; if(swOpen===s0.row) swOpen = null; }
+  dragJustEnded = true; setTimeout(()=>dragJustEnded=false, 300);  // kein Bearbeiten nach dem Wischen
+}
+document.addEventListener('touchstart', e=>{ const t = e.touches[0]; swDown(e.target, t.clientX, t.clientY); }, {passive:true});
+document.addEventListener('touchmove', e=>{ const t = e.touches[0]; swMove(t.clientX, t.clientY, e); }, {passive:false});
+document.addEventListener('touchend', swUp); document.addEventListener('touchcancel', swUp);
 document.addEventListener('mousedown', e=>{ if(e.button===0) dragDown(e.target, e.clientX, e.clientY); });
 document.addEventListener('mousemove', e=>dragMove(e.clientX, e.clientY, e));
 document.addEventListener('mouseup', dragUp);
