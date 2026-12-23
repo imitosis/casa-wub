@@ -139,7 +139,7 @@ const who = k => conf.me===k ? 'Du' : nm(k);
 /* ============ Ansicht ============ */
 let ui = {tab:ENTRIES[ENTRY].tab, cat:'all', full:null};
 
-function go(tab){ ui.tab = tab; ui.full = null; render(); }
+function go(tab){ ui.tab = tab; ui.full = null; ui.sortEdit = false; render(); }
 function updateNavBadge(){ const b = document.querySelector('nav [data-tab=zettel] .badge'); if(!b) return; const n = liveItems().filter(i=>i.need && !i.got).length; b.textContent = n || ''; b.style.display = n ? '' : 'none'; }
 
 function render(){
@@ -371,7 +371,7 @@ const groupsHtml = (groups, row) => groups.map(([sec, is]) => `${sec?`<div class
    Oben eine Sprungleiste zu den Geschäften. Lange drücken = bearbeiten (Name, Kategorie, Menge). */
 // Icons für schnelles Finden (Emoji, ohne KI: Stichwort → Symbol, sonst Symbol der Kategorie)
 const ITEM_EMOJI = [
-  ['apfel äpfel','🍎'],['banane','🍌'],['avocado','🥑'],['beere heidelbeer himbeer','🫐'],['erdbeer','🍓'],['brokkoli','🥦'],['gurke','🥒'],['karotte','🥕'],
+  ['zahn','🪥'],['apfel äpfel','🍎'],['banane','🍌'],['avocado','🥑'],['beere heidelbeer himbeer','🫐'],['erdbeer','🍓'],['brokkoli','🥦'],['gurke','🥒'],['karotte','🥕'],
   ['kartoffel erdäpfel','🥔'],['kürbis','🎃'],['tomate paradeiser','🍅'],['zwiebel','🧅'],['knoblauch','🧄'],['paprika','🫑'],['zitrone','🍋'],['salat spinat','🥬'],
   ['pilz champignon','🍄'],['traube','🍇'],['birne','🍐'],['orange mandarine','🍊'],['mais','🌽'],['ingwer','🫚'],['melone','🍉'],
   ['toast','🍞'],['brot','🍞'],['semmel gebäck croissant weckerl','🥐'],['brezel','🥨'],
@@ -403,10 +403,10 @@ function renderListe(){
   const have = Object.fromEntries(byStore(items).map(([st,g])=>[st.id,g]));
   const stores = BASE_STORES.filter(st=>SORT_STORES.includes(st.id)).map(st=>[st, have[st.id]||[]]);
   const cur = SORT_STORES.includes(ui.sortStore) ? ui.sortStore : SORT_STORES[0];
-  const jump = `<div class="segrow"><div class="segctl">${stores.map(([st])=>`<button class="store-${st.id} ${st.id===cur?'on':''}" onclick="showSort('${st.id}')"><span class="stile">${STORE_ICON[st.id]}</span>${esc(st.name)}</button>`).join('')}</div><button class="pillbtn" onclick="openEditList('${cur}')" aria-label="Liste bearbeiten">${ICON_PEN}</button></div>`;
+  const jump = `<div class="segrow"><div class="segctl">${stores.map(([st])=>`<button class="store-${st.id} ${st.id===cur?'on':''}" onclick="showSort('${st.id}')"><span class="stile">${STORE_ICON[st.id]}</span>${esc(st.name)}</button>`).join('')}</div><button class="pillbtn ${ui.sortEdit?'on':''}" onclick="toggleSortEdit()" aria-label="${ui.sortEdit?'Fertig':'Liste bearbeiten'}">${ui.sortEdit?ICON_CHECK:ICON_PEN}</button></div>`;
   const body = stores.filter(([st])=>st.id===cur).map(([st, groups]) => `
     <section class="store store-${st.id}" id="sort-${st.id}"><div class="card zcard">
-      ${groups.length ? groups.map(([sec, is]) => `${sec?`<div class="sec">${esc(sec)}</div>`:''}<div class="tiles">${is.map(listRow).join('')}</div>`).join('') : `<div class="zempty">Noch leer – über den Stift Artikel hinzufügen</div>`}
+      ${ui.sortEdit ? editBody(st.id, groups) : (groups.length ? groups.map(([sec, is]) => `${sec?`<div class="sec">${esc(sec)}</div>`:''}<div class="tiles">${is.map(listRow).join('')}</div>`).join('') : `<div class="zempty">Noch leer – über den Stift Artikel hinzufügen</div>`)}
     </div></section>`).join('');
   return `<div class="${render.lastView==='liste'?'':'fade-in'}"><div class="pagehead"><h2>Standardlisten</h2></div>${jump}<div class="sortpage ${ui.sortAnim||''}" ontouchstart="swStart(event)" ontouchend="swEnd(event)">${body}</div></div>`;
 }
@@ -458,6 +458,20 @@ function decItem(id){
   i.updatedAt = now(); save(); if(navigator.vibrate) navigator.vibrate(10); refreshRow(id);
 }
 /* Liste bearbeiten: Artikel aus der Standardliste nehmen oder neue aufnehmen */
+/* Liste bearbeiten direkt in der Ansicht (kein Popup): Stift schaltet um, Häkchen beendet.
+   Kacheln werden zu Bearbeiten-Zeilen: Icon antippen = Icon wählen, Name direkt ändern, − nimmt raus.
+   Darunter „Früher dabei“ und das Eingabefeld für neue Artikel. */
+function toggleSortEdit(){ ui.sortEdit = !ui.sortEdit; render(); }
+function refreshEdit(storeId){ if(ui.tab==='liste' && ui.sortEdit) render(); else openEditList(storeId, true); }
+function editBody(storeId, groups){
+  const former = liveItems().filter(i=>i.former && i.standard===false && storeOf(i.section)===storeId).sort((a,b)=>a.name.localeCompare(b.name,'de'));
+  const row = i => `<div class="tile editrow"><button class="ticon editable" onclick="openEmojiPick('${i.id}','${storeId}')" aria-label="Icon ändern">${itemEmoji(i)}</button><input class="ename grow" value="${esc(i.name)}" maxlength="60" autocapitalize="sentences" enterkeyhint="done" aria-label="Name" onkeydown="if(event.key==='Enter')this.blur()" onchange="renameItem('${i.id}',this)"><button class="tbtn rm" onclick="removeStd('${i.id}','${storeId}')" aria-label="aus der Liste nehmen">${ICON_MINUS}</button></div>`;
+  return `${groups.map(([sec,is])=>`${sec?`<div class="sec">${esc(sec)}</div>`:''}<div class="tiles">${is.map(row).join('')}</div>`).join('')}
+    <div class="editadd"><div class="sugg up" id="sugg-edit"></div>
+      <form class="addrow boxed" onsubmit="event.preventDefault();addStd('${storeId}',this.elements.n)"><span class="addic">${ICON_PLUS}</span><input name="n" id="edit-add" placeholder="Neuer Artikel" maxlength="60" autocomplete="off" autocapitalize="sentences" enterkeyhint="send" oninput="suggest(this,'edit','${storeId}')"></form></div>
+    ${former.length ? `<button class="formerhead" onclick="toggleFormer('${storeId}')"><span class="grow">Früher dabei (${former.length})</span><svg class="ic ${ui.formerOpen?'up':''}" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
+      ${ui.formerOpen ? `<div class="tiles">${former.map(i=>`<div class="tile editrow former"><span class="ticon">${itemEmoji(i)}</span><span class="grow tname">${esc(i.name)}</span><button class="tbtn back" onclick="restoreStd('${i.id}','${storeId}')" aria-label="zurück in die Liste">${ICON_PLUS}</button></div>`).join('')}</div>` : ''}` : ''}`;
+}
 function openEditList(storeId, keep){
   const st = findStore(storeId);
   const oldList = document.querySelector('.editlist'), oldTop = keep && oldList ? oldList.scrollTop : 0;
@@ -482,11 +496,11 @@ function openEmojiPick(id, storeId){
     <div class="emojigrid">${pool.map(e=>`<button class="${itemEmoji(i)===e?'on':''}" onclick="setEmoji('${id}','${storeId}','${e}')">${e}</button>`).join('')}</div>
     <label class="lbl">Eigenes Emoji</label>
     <div class="row"><input id="emo-own" class="field" maxlength="8" placeholder="😀" style="font-size:22px"><button class="btn" style="flex:none" onclick="const v=$('#emo-own').value.trim(); if(v) setEmoji('${id}','${storeId}',v)">Übernehmen</button></div>
-    <div class="actions"><button class="btn soft" onclick="openEditList('${storeId}')">Zurück zur Liste</button>${i.emoji?`<button class="btn soft" onclick="setEmoji('${id}','${storeId}','')">Automatisch</button>`:''}</div>`, true);
+    <div class="actions"><button class="btn soft" onclick="closeSheet()">Zurück</button>${i.emoji?`<button class="btn soft" onclick="setEmoji('${id}','${storeId}','')">Automatisch</button>`:''}</div>`, true);
 }
 function setEmoji(id, storeId, e){
   const i = data.items[id]; if(e) i.emoji = e; else delete i.emoji; i.updatedAt = now();
-  save(); render(); openEditList(storeId);
+  save(); closeSheet(); refreshEdit(storeId);
 }
 function renameItem(id, inp){
   const i = data.items[id], v = inp.value.trim();
@@ -496,25 +510,25 @@ function renameItem(id, inp){
 }
 // „Früher dabei“ auf-/zuklappen, ohne dass die Liste springt; beim Aufklappen sanft hinscrollen
 function toggleFormer(storeId){
-  ui.formerOpen = !ui.formerOpen; openEditList(storeId, true);
+  ui.formerOpen = !ui.formerOpen; refreshEdit(storeId);
   if(ui.formerOpen){ const h = document.querySelector('.formerhead'), l = document.querySelector('.editlist');
     if(h && l) l.scrollTo({top: h.offsetTop - 8, behavior:'smooth'}); }
 }
 function restoreStd(id, storeId){
   const i = data.items[id]; i.standard = true; i.former = false; i.updatedAt = now();
-  save(); render(); openEditList(storeId, true); toast(`${i.name} ist wieder in der Liste`);
+  save(); render(); refreshEdit(storeId); toast(`${i.name} ist wieder in der Liste`);
 }
 function removeStd(id, storeId){
   const i = data.items[id];
   i.standard = false; i.former = true;   // wird aufgehoben unter „Früher dabei“; steht es gerade am Zettel, bleibt es dort
-  i.updatedAt = now(); save(); render(); openEditList(storeId, true);
+  i.updatedAt = now(); save(); render(); refreshEdit(storeId);
 }
 function addStd(storeId, inp){
   const name = inp.value.trim(); if(!name) return; inp.value = '';
   const ex = liveItems().find(i=>i.name.toLowerCase()===name.toLowerCase());
   if(ex){ ex.standard = true; ex.former = false; ex.section = storeOf(ex.section)===storeId ? ex.section : sectionFor(storeId, name); ex.updatedAt = now(); }
   else { const it = {id:uid(), name, section:sectionFor(storeId, name), standard:true, need:false, qty:1, updatedAt:now()}; data.items[it.id] = it; }
-  save(); render(); openEditList(storeId, true);
+  save(); render(); refreshEdit(storeId);
   setTimeout(()=>{ const n = $('#edit-add'); n && n.focus(); }, 50);
 }
 let lpTimer = null, lpFired = false;

@@ -505,3 +505,19 @@ body.navsettings header{position:relative}
 .sortpage .zcard .tiles{margin:0 12px;padding:6px 0 4px}
 .sortpage .zcard .sec{margin:0 12px;padding-left:4px}
 .sortpage .zcard .zempty{margin:0 16px}
+/* Bearbeiten direkt in der Ansicht */
+.pillbtn.on{background:var(--blue);color:#fff;box-shadow:none}
+.pillbtn.on .ic{width:18px;height:18px;stroke-width:2.6}
+.tile.editrow{cursor:default;gap:10px;padding-right:6px}
+.tile.editrow:active{background:#fff}
+.tile.editrow .ename{flex:1;margin:0;padding:0 6px;height:40px;font-size:16px;font-weight:500;border-radius:8px}
+.tile.editrow .ename:focus{background:var(--chip);box-shadow:none}
+.tbtn.rm{width:32px;height:32px;border-radius:16px;background:#fdecec;color:var(--danger)}
+.tbtn.rm .ic{width:16px;height:16px;stroke-width:2.4}
+.tile.editrow.former{background:transparent;border-style:dashed}
+.tile.editrow.former .tname{color:var(--ink-2)}
+.tbtn.back{width:32px;height:32px;border-radius:16px;background:var(--blue-soft);color:var(--blue)}
+.tbtn.back .ic{width:16px;height:16px}
+.sortpage .editadd{margin:10px 12px 0}
+.sortpage .editadd .addrow.boxed{margin-top:0}
+.sortpage .formerhead{margin:8px 12px 0;width:calc(100% - 24px)}
