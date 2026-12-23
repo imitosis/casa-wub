@@ -465,3 +465,10 @@ header .wrap{min-height:60px}
 .segctl{display:flex;padding:3px;border-radius:22px;margin:2px 0 12px}
 .segctl button{flex:1;justify-content:center;height:38px;padding:0 10px;border-radius:19px;font-size:14px}
 .segctl button .stile,.segctl button .stile svg{width:17px;height:17px}
+/* Standardlisten: kein doppelter Kartenkopf, Stift neben dem Umschalter */
+.segrow{display:flex;gap:8px;align-items:center;margin:2px 0 12px}
+.segrow .segctl{flex:1;margin:0}
+.pillbtn{flex:none;width:44px;height:44px;border-radius:22px;display:grid;place-items:center;color:var(--ink-2);background:var(--pill-bg);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:var(--pill-shadow)}
+.pillbtn svg{width:19px;height:19px;stroke-width:1.9}
+.sortpage .zcard{padding-top:2px}
+.sortpage .zcard > .sec:first-child{padding-top:10px}

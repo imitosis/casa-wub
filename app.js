@@ -403,10 +403,9 @@ function renderListe(){
   const have = Object.fromEntries(byStore(items).map(([st,g])=>[st.id,g]));
   const stores = BASE_STORES.filter(st=>SORT_STORES.includes(st.id)).map(st=>[st, have[st.id]||[]]);
   const cur = SORT_STORES.includes(ui.sortStore) ? ui.sortStore : SORT_STORES[0];
-  const jump = `<div class="segctl">${stores.map(([st])=>`<button class="store-${st.id} ${st.id===cur?'on':''}" onclick="showSort('${st.id}')"><span class="stile">${STORE_ICON[st.id]}</span>${esc(st.name)}</button>`).join('')}</div>`;
+  const jump = `<div class="segrow"><div class="segctl">${stores.map(([st])=>`<button class="store-${st.id} ${st.id===cur?'on':''}" onclick="showSort('${st.id}')"><span class="stile">${STORE_ICON[st.id]}</span>${esc(st.name)}</button>`).join('')}</div><button class="pillbtn" onclick="openEditList('${cur}')" aria-label="Liste bearbeiten">${ICON_PEN}</button></div>`;
   const body = stores.filter(([st])=>st.id===cur).map(([st, groups]) => `
     <section class="store store-${st.id}" id="sort-${st.id}"><div class="card zcard">
-      ${storeHead(st, `<button class="openbtn" onclick="openEditList('${st.id}')" aria-label="Liste bearbeiten">${ICON_PEN}</button>`)}
       ${groups.length ? groups.map(([sec, is]) => `${sec?`<div class="sec">${esc(sec)}</div>`:''}<div class="tiles">${is.map(listRow).join('')}</div>`).join('') : `<div class="zempty">Noch leer – über den Stift Artikel hinzufügen</div>`}
     </div></section>`).join('');
   return `<div class="${render.lastView==='liste'?'':'fade-in'}"><div class="pagehead"><h2>Standardlisten</h2></div>${jump}<div class="sortpage ${ui.sortAnim||''}" ontouchstart="swStart(event)" ontouchend="swEnd(event)">${body}</div></div>`;

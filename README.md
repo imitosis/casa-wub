@@ -37,6 +37,8 @@ Ausgangspunkt ist die Version vom 22.12. abends (siehe unten). Dabei beachten / 
 
 **23.12. 16:00 – Designsystem für schwebende Bedienelemente:** Menü unten, ••• oben und Umschalter Supermarkt|Drogerie sind dieselbe Pille (weiß, durchscheinend, gleicher Schatten, 48px hoch + 4px Rand, aktiv = Hellblau).
 
+**23.12. 16:05:** Standardlisten: Umschalter volle Breite + flach (38px), Kartenkopf weg (nicht doppelt), Stift als runde Pille rechts neben dem Umschalter.
+
 **Morgen auch: kleine Analyse & Recherche (Babsi, 22.12. 22:30):** Am Handy wird oft viel kleinere Schrift genutzt, und Icons sind teils echt klein – trotzdem gut klickbar. Wie machen das gute Apps (Schriftgrößen, Icon-Größen vs. Tippfläche)? Ergebnis in die Typografie des Einkaufszettel-Wireframes einfließen lassen.
 
 **Danach: Design testen.**
