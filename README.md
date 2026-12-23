@@ -2,6 +2,15 @@
 
 > ## 📍 Breadcrumb – hier weitermachen (Stand 22.12.2026)
 
+**🧪 Usability-Test durch Claude (23.12. 17:00) – als Babsi (iPhone) und Werner (Android, Erststart)**
+Behoben: Abhaken ging auf Android nicht (Fokus blendete Kreis aus); ••• oben kleiner; ＋-Chip zentriert.
+Vor dem Werner-Test lösen:
+1. Namen-Vertauschung: Erststart fragt Namen vor Dropbox → beide Handys „Person 1“ → Namen/Zahler vertauscht. Einstieg umbauen (Dropbox zuerst, dann „Wer bin ich?“).
+2. Dropbox-Verbindung (Code kopieren) für Werner zu kompliziert → gemeinsam machen oder Anleitung vereinfachen.
+3. Erststart zeigt Artikel aus dem Import (Tiefkühlmais, Küchenreiniger) → leer starten.
+Beobachten: Wort antippen öffnet Tastatur statt Abhaken; inaktiver Reiter nur Symbol; Ziehen/@-Tags versteckt; keine Live-Synchronisierung beim gleichzeitigen Einkaufen; „Ausgabe eintragen“ nur 8 s sichtbar.
+Kleinigkeiten: Einstellungen in WUB Einkauf enthalten Money-Abschnitt und altes Feld „Kategorien“; Spracheingabe am iPhone ungetestet.
+
 **📍 Breadcrumb – Stand 23.12. 16:46 (Session-Ende)**
 Heute: Design stark weiterentwickelt (siehe Einträge 23.12. unten). Aktueller Stand gefällt Babsi grundsätzlich.
 Nächstes Mal:
