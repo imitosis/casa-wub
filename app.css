@@ -642,3 +642,5 @@ body.dragging{-webkit-user-select:none;user-select:none;overflow:hidden}
 /* ＋ bei „Hinzufügen“ grau wie der Platzhaltertext (wie Google Keep) */
 .zcard .addic,.addic{color:var(--muted)!important}
 .addrow.listening input::placeholder{color:var(--muted)}
+.listdanger{margin:18px 12px 4px;padding-top:12px;border-top:1px solid var(--line);display:flex;justify-content:center}
+.listdanger .btn.danger{height:40px;font-size:14px}

@@ -522,7 +522,8 @@ function editBody(storeId, groups){
   const row = i => `<div class="tile editrow"><button class="ticon editable" onclick="openEmojiPick('${i.id}','${storeId}')" aria-label="Icon ändern">${itemEmoji(i)}</button><input class="ename grow" value="${esc(i.name)}" maxlength="60" autocapitalize="sentences" enterkeyhint="done" aria-label="Name" onkeydown="if(event.key==='Enter')this.blur()" onchange="renameItem('${i.id}',this)"><button class="tbtn rm" onclick="removeStd('${i.id}','${storeId}')" aria-label="aus der Liste nehmen">${ICON_MINUS}</button></div>`;
   return `${groups.map(([sec,is])=>`${sec?`<div class="sec">${esc(sec)}</div>`:''}<div class="tiles">${is.map(row).join('')}</div>`).join('')}
     ${former.length ? `<button class="formerhead" onclick="toggleFormer('${storeId}')"><span class="grow">Früher dabei (${former.length})</span><svg class="ic ${ui.formerOpen?'up':''}" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
-      ${ui.formerOpen ? `<div class="tiles">${former.map(i=>`<div class="tile editrow former"><span class="ticon">${itemEmoji(i)}</span><span class="grow tname">${esc(i.name)}</span><button class="tbtn back" onclick="restoreStd('${i.id}','${storeId}')" aria-label="zurück in die Liste">${ICON_PLUS}</button></div>`).join('')}</div>` : ''}` : ''}`;
+      ${ui.formerOpen ? `<div class="tiles">${former.map(i=>`<div class="tile editrow former"><span class="ticon">${itemEmoji(i)}</span><span class="grow tname">${esc(i.name)}</span><button class="tbtn back" onclick="restoreStd('${i.id}','${storeId}')" aria-label="zurück in die Liste">${ICON_PLUS}</button></div>`).join('')}</div>` : ''}` : ''}
+    ${findStore(storeId).custom ? `<div class="listdanger"><button class="btn danger" data-orig="Liste „${esc(findStore(storeId).name)}“ löschen" onclick="deleteListInline('${storeId}',this)">Liste „${esc(findStore(storeId).name)}“ löschen</button></div>` : ''}`;
 }
 function openEditList(storeId, keep){
   const st = findStore(storeId);
@@ -820,6 +821,13 @@ function openListMenu(id){
     <div class="actions"><button class="btn danger" type="button" onclick="deleteList('${id}',this)">Löschen</button><button class="btn" type="submit">Speichern</button></div></form>`, true);
 }
 function renameList(id, name){ const l = data.meta.lists.find(x=>x.id===id); name=(name||'').trim(); if(!name) return; l.name = name; data.meta.updatedAt = now(); save(); closeSheet(); render(); }
+function deleteListInline(id, btn){
+  if(!sure(btn, 'Wirklich löschen? Nochmal tippen')) return;
+  const l = data.meta.lists.find(x=>x.id===id); if(!l) return; l.deleted = true;
+  liveItems().filter(i=>i.section==='list:'+id).forEach(i=>{ i.deleted = true; i.updatedAt = now(); });
+  ui.sortStore = 'super'; ui.sortEdit = false;
+  data.meta.updatedAt = now(); save(); render(); toast(`Liste „${l.name}“ gelöscht`);
+}
 function deleteList(id, btn){
   if(!sure(btn)) return;
   const l = data.meta.lists.find(x=>x.id===id); l.deleted = true;

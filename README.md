@@ -80,6 +80,8 @@ Ausgangspunkt ist die Version vom 22.12. abends (siehe unten). Dabei beachten / 
 
 **Deploy-Regel:** Bei jeder Änderung `?v=` in groceries.html/money.html UND version.txt auf denselben Zeitstempel setzen – die Apps laden sich dann beim Öffnen selbst neu.
 
+**23.12. 16:55:** Eigene Liste löschen: Standardlisten → Liste wählen → Stift → unten „Liste „X“ löschen“ (zweimal tippen zur Sicherheit). Auf der Einkaufsliste weiterhin über ••• im Zettel-Kopf.
+
 **Morgen auch: kleine Analyse & Recherche (Babsi, 22.12. 22:30):** Am Handy wird oft viel kleinere Schrift genutzt, und Icons sind teils echt klein – trotzdem gut klickbar. Wie machen das gute Apps (Schriftgrößen, Icon-Größen vs. Tippfläche)? Ergebnis in die Typografie des Einkaufszettel-Wireframes einfließen lassen.
 
 **Danach: Design testen.**
