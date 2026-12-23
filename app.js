@@ -882,29 +882,58 @@ function micInto(storeId){
   micStore = storeId; micRestarts = 0; startRecog();
   markMic();
 }
-// iPhone-Safari kommt mit „durchgehend zuhören“ nicht zuverlässig klar. Deshalb: ein Satz pro Durchgang,
-// am Ende eintragen und sofort wieder zuhören – fühlt sich an wie durchgehend.
-let micHeard = '';
+// Durchgehend zuhören, ohne neu zu starten (das mag das iPhone nicht): Das Gesagte sammelt sich;
+// nach einer kurzen Pause (1,2 s) wird der neue Teil eingetragen. Endet die Erkennung von selbst, startet sie neu.
+let micHeard = '', micDone = 0, micTimer = null;
 function startRecog(){
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition; if(!SR || !micStore) return;
-  micHeard = '';
-  recog = new SR(); recog.lang = 'de-AT'; recog.interimResults = true; recog.continuous = false;
+  micHeard = ''; micDone = 0;
+  recog = new SR(); recog.lang = 'de-AT'; recog.interimResults = true; recog.continuous = true;
   recog.onresult = ev => {
-    micHeard = [...ev.results].map(r=>r[0].transcript).join(' ').trim();
-    const inp = document.getElementById('add-'+micStore); if(inp) inp.value = micHeard;
+    micHeard = [...ev.results].map(r=>r[0].transcript).join(' ').replace(/\s+/g,' ');
+    const fresh = micHeard.slice(micDone).trim();
+    const inp = document.getElementById('add-'+micStore); if(inp) inp.value = fresh;
+    clearTimeout(micTimer); micTimer = setTimeout(commitHeard, 1200);
   };
   recog.onend = () => {
-    const id = micStore, txt = micHeard; micHeard = '';
-    if(id && txt) addSpokenTo(id, txt);
-    if(micStore && micRestarts++ < 60) setTimeout(()=>{ if(micStore) startRecog(); }, 250); else stopMic();
+    clearTimeout(micTimer); commitHeard();
+    if(micStore && micRestarts++ < 30) setTimeout(()=>{ if(micStore) startRecog(); }, 300); else if(micStore) stopMic();
   };
   recog.onerror = e => { if(e.error === 'not-allowed' || e.error === 'service-not-allowed'){ const id = micStore; stopMic(); const inp = document.getElementById('add-'+id); if(inp) inp.focus(); toast('Tipp auf das 🎤 der Tastatur und sprich'); } };
   try{ recog.start(); }catch(e){}
 }
+function commitHeard(){
+  if(!micStore) return;
+  const fresh = micHeard.slice(micDone).trim(); micDone = micHeard.length;
+  if(fresh) addSpokenTo(micStore, fresh);
+  const inp = document.getElementById('add-'+micStore); if(inp) inp.value = '';
+}
+// Ein einzelnes Wort ist „bekannt“, wenn es ein Lebensmittel-/Drogerie-Stichwort enthält (z. B. Schlag-obers, Hafer-milch)
+function isGroceryWord(w){
+  w = (w||'').toLowerCase(); if(w.length < 3) return false;
+  const roots = KEYWORDS.flatMap(([,ws])=>ws.split(' ')).concat(ITEM_EMOJI.flatMap(([ws])=>ws.split(' '))).filter(r=>r.length>=4);
+  return roots.some(r=>w.includes(r));
+}
+// Schnell gesprochen ohne „und“ („Schlagobers Milch“): in bekannte Artikel aufteilen, wenn alles aus bekannten Namen besteht
+function splitKnown(phrase){
+  const known = [...new Set(liveItems().map(i=>i.name.toLowerCase()))].sort((a,b)=>b.split(' ').length - a.split(' ').length);
+  const words = phrase.split(/\s+/).filter(Boolean); if(words.length < 2) return [phrase];
+  const out = []; let k = 0;
+  while(k < words.length){
+    let qty = '';
+    if(/^\d{1,2}$/.test(words[k]) && k+1 < words.length){ qty = words[k]+' '; k++; }
+    let hit = null;
+    for(const n of known){ const nw = n.split(' '); if(words.slice(k, k+nw.length).join(' ').toLowerCase() === n){ hit = nw.length; break; } }
+    if(!hit && isGroceryWord(words[k])) hit = 1;
+    if(!hit) return [phrase];        // nicht alles bekannt → als ein Artikel lassen
+    out.push(qty + words.slice(k, k+hit).join(' ')); k += hit;
+  }
+  return out.length > 1 ? out : [phrase];
+}
 // Füllwörter wie „äh“, „ähm“, „hm“ nicht eintragen
 function dropFillers(t){ return t.split(/\s+/).filter(w=>!/^(ä+h*m*|ö+h*m*|e+h+m*|h+m+|m+h+|äh+m+|öh+m+)[,.!?]*$/i.test(w)).join(' ').trim(); }
 function addSpokenTo(storeId, text){
-  const parts = dropFillers(text).split(/\s*(?:,|;|\n|\bund\b)\s*/i).map(x=>dropFillers(x.trim())).filter(Boolean);
+  const parts = dropFillers(text).split(/\s*(?:,|;|\n|\.|\bund\b)\s*/i).map(x=>dropFillers(x.trim())).filter(Boolean).flatMap(splitKnown);
   parts.forEach(p=>{
     const pq = parseQty(p); if(!pq.name) return;
     const name = pq.name.charAt(0).toUpperCase() + pq.name.slice(1);
@@ -920,7 +949,7 @@ function markMic(){
   const inp = document.getElementById('add-'+micStore); if(!inp) return;
   inp.closest('.addrow').classList.add('listening'); inp.placeholder = 'Ich höre zu … (nochmal tippen = fertig)';
 }
-function stopMic(){ const r = recog; micStore = null; try{ r && r.stop(); }catch(e){} markMic(); }
+function stopMic(){ const r = recog; clearTimeout(micTimer); if(micStore) commitHeard(); micStore = null; try{ r && r.stop(); }catch(e){} markMic(); }
 function addSpoken(text){
   try{ recog && recog.abort(); }catch(e){}
   const added = addParsed(text);

@@ -76,7 +76,7 @@ Ausgangspunkt ist die Version vom 22.12. abends (siehe unten). Dabei beachten / 
 
 **23.12. 16:46:** Standardlisten-Häkchen ausgewählt = zarter Kreis in Listenfarbe mit Häkchen (statt schwarz/blau); − bei Menge 1 ausgegraut (bleibt so); Listen-Chips in einer Zeile, seitlich wischbar.
 
-**23.12. 16:50:** Mikro bleibt an: ein Satz pro Durchgang (iPhone-tauglich), wird am Ende eingetragen und hört sofort wieder zu, bis man nochmal aufs Mikro tippt. Füllwörter (äh, ähm, hm) werden ignoriert. Hinweistext grau. Auf echtem iPhone testen!
+**23.12. 16:50:** Mikro bleibt an: hört durchgehend zu (ohne Neustart), nach 1,2 s Pause wird das Neue eingetragen; schnell gesprochene bekannte Artikel („Schlagobers Milch“) werden getrennt. Füllwörter (äh, ähm, hm) werden ignoriert. Hinweistext grau. Auf echtem iPhone testen!
 
 **Deploy-Regel:** Bei jeder Änderung `?v=` in groceries.html/money.html UND version.txt auf denselben Zeitstempel setzen – die Apps laden sich dann beim Öffnen selbst neu.
 
