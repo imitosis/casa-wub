@@ -687,7 +687,7 @@ function dragUp(){ if(pend){ clearTimeout(pend.t); pend = null; } if(drag) endDr
 document.addEventListener('touchstart', e=>{ const t = e.touches[0]; dragDown(e.target, t.clientX, t.clientY); }, {passive:true});
 document.addEventListener('touchmove', e=>{ const t = e.touches[0]; dragMove(t.clientX, t.clientY, e); }, {passive:false});
 document.addEventListener('touchend', dragUp); document.addEventListener('touchcancel', dragUp);
-/* Nach links wischen = Entfernen (wie in Erinnerungen/Mail). Kurz wischen zeigt „Löschen“, weit wischen löscht sofort. */
+/* Nach links wischen = Entfernen (wie in Erinnerungen/Mail). Wischen zeigt die Pille „Löschen“; gelöscht wird nur durch Tippen darauf. */
 let sw = null, swOpen = null;
 function swClose(except){ if(swOpen && swOpen!==except){ const l = swOpen.querySelector('.zline'); if(l){ l.style.transition='margin-right .2s'; l.style.marginRight=''; } swOpen = null; } }
 function swDown(target, x, y){
@@ -709,14 +709,13 @@ function swMove(x, y, ev){
   if(ev && ev.cancelable) ev.preventDefault();
   // Zeile wird von rechts schmäler statt verschoben: das Wort bleibt lesbar
   const l = sw.row.querySelector('.zline'); l.style.transition = 'none';
-  l.style.marginRight = Math.max(0, -(sw.base + dx)) + 'px';
+  l.style.marginRight = Math.min(130, Math.max(0, -(sw.base + dx))) + 'px';  // nie weiter als bis knapp über die Pille
 }
 function swUp(ev){
   if(!sw) return; const s0 = sw; sw = null; if(!s0.on) return;
   const l = s0.row.querySelector('.zline'), m = -(parseFloat(l.style.marginRight)||0), w = s0.row.offsetWidth;
   l.style.transition = 'margin-right .2s';
-  if(m < -w*0.45){ l.style.marginRight = w+'px'; swOpen = null; setTimeout(()=>removeRow(s0.row.dataset.id), 180); }
-  else if(m < -60){ l.style.marginRight = '96px'; swOpen = s0.row; }
+  if(m < -60){ l.style.marginRight = '96px'; swOpen = s0.row; }
   else { l.style.marginRight = ''; if(swOpen===s0.row) swOpen = null; }
   dragJustEnded = true; setTimeout(()=>dragJustEnded=false, 300);  // kein Bearbeiten nach dem Wischen
 }
