@@ -15,6 +15,8 @@ Ausgangspunkt ist die Version vom 22.12. abends (siehe unten). Dabei beachten / 
 
 **Gebaut am 22.12. abends als Grundlage:** Zettel einklappbar (zugeklappt: Vorschau „Milch · Brot +3“, Zahl offener Artikel), Haken rechts, ganze Zeile tippbar, keine Extra-Einkaufsansicht mehr (Bildschirm bleibt an, solange etwas offen ist), „＋ Neue Liste“ (eigene Listen mit eigener Farbe, ••• zum Umbenennen/Löschen), blaues 🎤 unten rechts: „Was fehlt?“ – sprechen oder tippen, „Milch, 2 Semmeln und Zahnpasta“ wird aufgeteilt und einsortiert. Wenn ein Zettel komplett abgehakt ist → „Supermarkt erledigt · Ausgabe eintragen“. Kurzbefehl/Widget: groceries.html?add=Milch,Brot fügt direkt hinzu; groceries.html?start=voice öffnet die Eingabe; Android: lange aufs Icon drücken → „Etwas hinzufügen“.
 
+**23.12. umgesetzt (nach Skizze):** Einkaufsliste wie Apple Erinnerungen: Systemschrift, Zettel-Titel in Listenfarbe, Kategorie mit Linie, Artikel 17px, feine Linien über die ganze Zeile, Kreis rechts in 64px breiter Abhak-Zone. Text antippen = direkt bearbeiten (rechts erscheint ⓘ für Details: Menge, Hinweis-Tag, Kategorie). Abgehakt verschwindet → unten „Rückgängig“ (bei letztem Artikel zusätzlich „Ausgabe“). Keine Anzahl mehr. Tags (z. B. „Billa Plus“) unter dem Artikel.
+
 **Morgen auch: kleine Analyse & Recherche (Babsi, 22.12. 22:30):** Am Handy wird oft viel kleinere Schrift genutzt, und Icons sind teils echt klein – trotzdem gut klickbar. Wie machen das gute Apps (Schriftgrößen, Icon-Größen vs. Tippfläche)? Ergebnis in die Typografie des Einkaufszettel-Wireframes einfließen lassen.
 
 **Danach: Design testen.**

@@ -12,7 +12,7 @@
   --dm:#d6588c; --dm-bg:#fcebf2; --dm-ink:#962a58;
   --sonst:#8b6ad8; --sonst-bg:#f1ecfb; --sonst-ink:#55399e;
   --money:#3b82f6;
-  --font:Figtree,"Plus Jakarta Sans",-apple-system,BlinkMacSystemFont,system-ui,Roboto,"Segoe UI",sans-serif;
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,"Segoe UI",Roboto,-apple-system,BlinkMacSystemFont,system-ui,Roboto,"Segoe UI",sans-serif;
   --safe-b:env(safe-area-inset-bottom,0px); --safe-t:env(safe-area-inset-top,0px);
   --shadow:0 0 0 1px rgba(0,0,0,.045),0 1px 2px rgba(0,0,0,.04),0 8px 20px -10px rgba(0,0,0,.12);
   --shadow-float:0 0 0 1px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.08);
@@ -303,3 +303,43 @@ input,select,textarea,.addrow input,.ename{font-size:16px}
 .fabwrap.voice .fab svg{width:24px;height:24px;stroke-width:2}
 .voicefield{font-size:19px;line-height:1.35;min-height:84px;resize:none}
 .actions .btn .ic,.actions .btn svg{width:18px;height:18px}
+
+/* ===== Einkaufsliste wie Apple Erinnerungen (23.12.) =====
+   Systemschrift (SF Pro am iPhone, Roboto an Android): kompakt und sauber.
+   Stufen: Zettel-Titel 20/700 in Listenfarbe · Kategorie 15/600 mit Linie · Artikel 17/400 · Tag 13
+   Zeile 44px, feine Linie über die ganze Breite verbindet Wort und Kreis. Rechts 64px Abhak-Zone. */
+.zcard{padding:0;border-radius:14px}
+.zcard > :not(.store-h){margin-left:0;margin-right:0}
+.store-h.tap{min-height:52px;padding:0 6px 0 16px;margin:0;background:var(--card);border-bottom:0;gap:10px}
+.store-h .htxt > span{font-size:20px;font-weight:700;letter-spacing:-.01em;color:var(--st)}
+.htxt small{font-size:14px;font-weight:400;color:var(--muted);opacity:1}
+.store-h .stile{display:none}
+.hbtn{color:var(--muted)}
+.zcard .sec{display:block;min-height:0;font-size:15px;font-weight:600;color:var(--ink);letter-spacing:-.005em;margin:0 0 0 16px;padding:14px 16px 6px 0;border-bottom:1px solid #d1d1d6}
+.zcard .store-h + .sec{padding-top:4px}
+.zcard .rows{padding:0}
+.row-z{display:flex;align-items:stretch;min-height:44px;padding:0;gap:0;margin-left:16px;border-bottom:.5px solid #dcdce0;position:relative;transition:opacity .3s,max-height .35s,min-height .35s;max-height:120px;overflow:hidden}
+.row-z::before{content:none!important}
+.zcard .rows:last-child .row-z:last-child{border-bottom:0}
+.zmain{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:center;column-gap:6px;padding:6px 0}
+.zname{flex:1;min-width:40%;border:0;background:transparent;outline:none;padding:4px 0;margin:0;font:inherit;font-size:17px;font-weight:400;color:var(--ink);letter-spacing:-.01em;border-radius:0}
+.row-z .qty{font-size:17px;font-weight:600;color:var(--st-ink)}
+.ztag{flex-basis:100%;font-size:13px;color:var(--muted);margin-top:-2px}
+.ztag::before{content:"";display:inline-block;width:7px;height:7px;border-radius:2px;background:var(--st);opacity:.6;margin-right:6px;vertical-align:1px}
+.ck{flex:none;width:64px;display:grid;place-items:center;align-self:stretch}
+.circle{width:22px;height:22px;border-radius:50%;border:1.5px solid #c7c7cc;transition:background .15s,border-color .15s}
+.ck:active .circle{border-color:var(--st);background:color-mix(in srgb,var(--st) 15%,transparent)}
+.row-z.done .circle{background:var(--st);border-color:var(--st)}
+.row-z.done{opacity:0;max-height:0;min-height:0;border-bottom-width:0}
+.info{display:none;flex:none;width:64px;place-items:center;color:var(--blue)}
+.info svg{width:22px;height:22px;stroke-width:1.7}
+.row-z.editing .ck{display:none}
+.row-z.editing .info{display:grid}
+.zcard .addrow{margin-left:16px;padding-right:16px;min-height:44px}
+.zcard .addrow input{font-size:17px;font-weight:400}
+.zcard .addic{color:var(--st)}
+.zcard .sugg{margin:0 16px}
+.zcard.shut .store-h{min-height:56px}
+.toast.act{gap:4px;padding:6px 6px 6px 16px}
+.toast.act button{background:transparent;color:#8ab4ff;padding:0 10px}
+.toast.act button:last-child:not(.undo){background:var(--blue);color:#fff}

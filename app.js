@@ -530,8 +530,20 @@ function addItem(){
    Übersicht: ein Zettel pro Geschäft. Tipp auf die Überschrift oder freie Fläche → Ladenansicht.
    Ladenansicht: nur dieses Geschäft, große Zeilen, keine Menüs, Bildschirm bleibt an,
    Fortschrittsbalken, unten „Einkauf abschließen“ → Ausgabe eintragen. */
+const ICON_INFO = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6v.2"/></svg>';
 function zRow(i){
-  return `<div class="row-z ${i.got?'got':''}" id="row-${i.id}" onclick="event.stopPropagation();if(lpFired){lpFired=false;return}toggleGot('${i.id}')" onpointerdown="lpStart('${i.id}')" onpointerup="lpEnd()" onpointerleave="lpEnd()" onpointercancel="lpEnd()" oncontextmenu="return false"><span class="name">${qtyLabel(i)}${esc(i.name)}</span><span class="tick">${ICON_CHECK}</span></div>`;
+  return `<div class="row-z" id="row-${i.id}">
+    <div class="zmain">${i.qty>1?`<b class="qty">${i.qty}×</b>`:''}<input class="zname" value="${esc(i.name)}" maxlength="60" autocapitalize="sentences" enterkeyhint="done" aria-label="${esc(i.name)} bearbeiten"
+      onfocus="this.closest('.row-z').classList.add('editing')" onblur="const r=this.closest('.row-z'); setTimeout(()=>r&&r.classList.remove('editing'),180); renameZ('${i.id}',this)" onkeydown="if(event.key==='Enter')this.blur()">
+      ${i.tag?`<span class="ztag">${esc(i.tag)}</span>`:''}</div>
+    <button class="ck" onclick="toggleGot('${i.id}')" aria-label="${esc(i.name)} abhaken"><span class="circle"></span></button>
+    <button class="info" onpointerdown="event.preventDefault()" onclick="openItem('${i.id}')" aria-label="Details">${ICON_INFO}</button>
+  </div>`;
+}
+function renameZ(id, inp){
+  const i = data.items[id], v = inp.value.trim(); if(!i) return;
+  if(!v){ inp.value = i.name; return; }
+  if(v !== i.name){ i.name = v; i.updatedAt = now(); save(); }
 }
 /* Einkaufsliste: ein Zettel pro Liste, einklappbar (zugeklappt: Vorschau der Artikel).
    Keine eigene Einkaufsansicht mehr – die Liste selbst ist einkaufstauglich:
@@ -544,18 +556,17 @@ function toggleCollapse(id){ conf.collapsed = conf.collapsed||{}; conf.collapsed
 function renderZettel(){
   ui.full = null;
   clearGot(null, 2*3600*1000);
-  const needed = liveItems().filter(i=>i.need);
+  const needed = liveItems().filter(i=>i.need && !i.got);
   const filled = Object.fromEntries(byStore(needed).map(([st,g])=>[st.id,g]));
   const head = `<div class="pagehead"><h2>Einkaufsliste</h2></div>`;
   const body = allStores().map(st => {
-    const groups = filled[st.id] || [], items = groups.flatMap(([,is])=>is), open = items.filter(i=>!i.got);
+    const groups = (filled[st.id] || []).map(([sec,is])=>[sec, is.filter(i=>!i.got)]).filter(([,is])=>is.length), open = groups.flatMap(([,is])=>is);
     const shut = isCollapsed(st.id);
     const preview = open.length ? open.slice(0,4).map(i=>esc(i.name)).join(' · ') + (open.length>4 ? ` +${open.length-4}` : '') : 'Nichts offen';
     return `<section class="store store-${st.id}" id="st-${st.id}" ${storeStyle(st)}>
       <div class="card zcard ${shut?'shut':''}">
         <div class="store-h tap" onclick="toggleCollapse('${st.id}')"><span class="stile">${STORE_ICON[st.id]||STORE_ICON.bag}</span>
           <span class="grow htxt"><span>${esc(st.name)}</span>${shut?`<small>${preview}</small>`:''}</span>
-          ${open.length?`<span class="cnt">${open.length}</span>`:''}
           ${st.custom?`<button class="hbtn" onclick="event.stopPropagation();openListMenu('${st.id}')" aria-label="Liste bearbeiten">${ICON_DOTS}</button>`:''}
           <span class="hbtn">${ICON_CHEVRON}</span></div>
         ${shut ? '' : `${groupsHtml(groups, zRow)}${addRow(st.id, 'Hinzufügen')}`}
@@ -697,16 +708,18 @@ function offerExpense(storeId, n){
 }
 // Abhaken ändert nur die eine Zeile – kein Neuaufbau, kein Flimmern
 function toggleGot(id){
-  const i = data.items[id]; i.got = !i.got; i.gotAt = now(); i.updatedAt = now(); save();
+  const i = data.items[id]; i.got = true; i.gotAt = now(); i.updatedAt = now(); save();
   if(navigator.vibrate) navigator.vibrate(12);
-  const row = document.getElementById('row-'+id); if(!row) return render();
-  row.classList.toggle('got', i.got);
-  const st = storeOf(i.section), mine = liveItems().filter(x=>x.need && storeOf(x.section)===st), got = mine.filter(x=>x.got).length;
-  const box = document.getElementById('st-'+st);
-  const cnt = box && box.querySelector('.cnt'); if(cnt){ cnt.textContent = mine.length-got; cnt.style.visibility = mine.length-got ? '' : 'hidden'; }
-  if(i.got && got===mine.length && mine.length) offerExpense(st, got);
-  const c = document.getElementById('fullcnt'); if(c) c.textContent = `${got} / ${mine.length}`;
-  const bar = document.getElementById('fullbar'); if(bar) bar.style.width = (got/mine.length*100)+'%';
+  const row = document.getElementById('row-'+id);
+  const st = storeOf(i.section), left = liveItems().filter(x=>x.need && !x.got && storeOf(x.section)===st).length;
+  if(row){ row.classList.add('done'); setTimeout(()=>{ render(); }, 380); } else render();
+  const t = $('#toast'), stName = findStore(st).name;
+  t.innerHTML = `<span>${left ? esc(i.name)+' erledigt' : esc(stName)+' erledigt'}</span><button class="undo" onclick="undoGot('${id}')">Rückgängig</button>${left?'':`<button onclick="openExpense(null,'${esc(stName)}')">Ausgabe</button>`}`;
+  t.classList.add('show','act'); clearTimeout(toastT); toastT = setTimeout(()=>t.classList.remove('show','act'), left ? 5000 : 8000);
+}
+function undoGot(id){
+  const i = data.items[id]; if(!i) return; i.got = false; i.updatedAt = now(); save(); render();
+  $('#toast').classList.remove('show','act');
 }
 function finishStore(storeId){
   const done = liveItems().filter(i=>i.need && i.got && storeOf(i.section)===storeId);
@@ -724,12 +737,14 @@ function openItem(id){
   openSheet(`<h2>Artikel</h2>
     <input id="i-name" class="field big" value="${esc(i.name)}" maxlength="60">
     ${i.need?`<label class="lbl">Menge</label><div class="stepper big"><button aria-label="weniger" onclick="setQty('${id}',-1)">−</button><span id="i-qty">${i.qty||1}</span><button aria-label="mehr" onclick="setQty('${id}',1)">+</button></div>`:''}
+    <label class="lbl">Hinweis (z. B. Billa Plus)</label><input id="i-tag" class="field" value="${esc(i.tag||'')}" maxlength="30" placeholder="Wo gibt es das?" autocapitalize="words">
     <label class="lbl">Kategorie</label><select id="i-sec" class="field">${[...new Set([...sections(),'Sonstiges'])].map(s=>[s,s]).concat(customLists().map(l=>['list:'+l.id, l.name])).map(([v,t])=>`<option value="${esc(v)}" ${v===i.section?'selected':''}>${esc(t)}</option>`).join('')}</select>
     <div class="actions"><button class="btn danger" onclick="deleteItem('${id}',this)">Löschen</button><button class="btn" onclick="saveItem('${id}')">Speichern</button></div>`, true);
 }
 function saveItem(id){
   const i = data.items[id];
   i.name = $('#i-name').value.trim() || i.name; i.section = $('#i-sec').value; i.updatedAt = now();
+  const tg = $('#i-tag'); if(tg){ const v = tg.value.trim(); if(v) i.tag = v; else delete i.tag; }
   save(); closeSheet(); render(); toast('Gespeichert');
 }
 function deleteItem(id, btn){
