@@ -375,3 +375,15 @@ body[data-area=settings] .htitle{visibility:visible;font-family:var(--font);font
 .store-h.tap{min-height:46px}
 .zcard{border-radius:12px}
 .sheet{background:rgba(242,242,247,.72)}
+/* Apotheke: Grün wie das Apothekenkreuz */
+.store-apo{--st:#1e9e6a;--paper:#e5f5ee;--st-ink:#146b48}
+/* Einstellungen unten im Menü → oben keine leere Zeile (außer bei Sync-Fehler) */
+body.navsettings header{position:absolute;right:0;left:0;background:transparent;pointer-events:none}
+body.navsettings header .gear,body.navsettings header .hback,body.navsettings header .htitle{display:none!important}
+body.navsettings header .hpill{box-shadow:none;background:transparent}
+body.navsettings header .pill.err{pointer-events:auto;background:var(--card);border-radius:20px;box-shadow:var(--shadow-float);padding-right:14px}
+body.navsettings main{padding-top:calc(12px + var(--safe-t))}
+body.navsettings .jump{top:calc(0px + var(--safe-t))}
+body[data-area=settings] .pagehead{display:block;margin:4px 0 14px}
+body[data-area=settings] .pagehead h2{font-family:var(--font);font-size:28px;font-weight:700;letter-spacing:-.02em;font-variation-settings:normal}
+nav button{min-width:48px;padding:0 12px}

@@ -29,9 +29,10 @@ const ENTRIES = { hub:{tab:'zettel'}, money:{tab:'money'}, groceries:{tab:'zette
 const NAV = {
   zettel:{label:'Einkaufsliste', icon:'<svg viewBox="0 0 24 24"><path d="M6 3h9l3 3v15H6z"/><path d="M9 9h6M9 13h6M9 17h4"/></svg>'},
   liste: {label:'Standardlisten',  icon:'<svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.2"/><circle cx="4.5" cy="12" r="1.2"/><circle cx="4.5" cy="18" r="1.2"/></svg>'},
+  settings:{label:'Einstellungen', icon:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>'},
   money: {label:'Ausgaben', icon:'<svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M16 14.5h2"/></svg>'},
 };
-const NAV_TABS = {hub:['zettel','liste'], groceries:['zettel','liste'], money:[]};
+const NAV_TABS = {hub:['zettel','liste','settings'], groceries:['zettel','liste','settings'], money:[]};
 const ENTRY = ENTRIES[window.WUB_ENTRY] ? window.WUB_ENTRY : 'hub';
 const START = new URLSearchParams(location.search).get('start');
 // iPhone zoomt beim Antippen in Felder unter 16px. maximum-scale=1 verhindert nur dieses Auto-Zoomen –
@@ -146,6 +147,7 @@ function render(){
   $('#navwrap').innerHTML = tabs.map(t=>`<button data-tab="${t}" class="${ui.tab===t?'on':''}" onclick="go('${t}')"><span class="i">${NAV[t].icon}</span><span class="lb">${NAV[t].label}</span></button>`).join('');
   document.querySelector('nav').style.display = tabs.length ? '' : 'none';
   document.body.classList.toggle('nonav', !tabs.length);
+  document.body.classList.toggle('navsettings', tabs.includes('settings'));
   document.body.classList.toggle('shopping', !!ui.full && ui.tab==='zettel');
   updateNavBadge();
   $('#fab').style.display = ui.tab==='money' ? '' : 'none';
@@ -291,6 +293,7 @@ function deleteExpense(btn){
 const BASE_STORES = [
   {id:'super', name:'Supermarkt'},
   {id:'dm',    name:'Drogerie'},
+  {id:'apo',   name:'Apotheke'},
   {id:'sonst', name:'Sonstiges'},
 ];
 // Eigene Listen (z. B. Baumarkt, Apotheke): data.meta.lists = [{id,name,c}] – Artikel haben section 'list:<id>'
@@ -309,12 +312,14 @@ const STORE_OF_SECTION = {
   'Obst & Gemüse':'super','Brot & Backwaren':'super','Kühlregal':'super','Fleisch, Fisch & Tofu':'super',
   'Vorrat':'super','Getränke':'super','Tiefkühl':'super',
   'Haushalt':'dm','Drogerie':'dm','Baby & Fabi':'dm',
+  'Apotheke':'apo',
   'Sonstiges':'sonst',
 };
 const storeOf = sec => (sec && sec.startsWith('list:')) ? sec.slice(5) : (STORE_OF_SECTION[sec] || 'super');
 const STORE_ICON = {
   super:'<svg viewBox="0 0 24 24"><path d="M3 4h2.2l2.1 10.2a1.5 1.5 0 0 0 1.5 1.2h8.4a1.5 1.5 0 0 0 1.5-1.1L20.5 8H6.2"/><circle cx="9.5" cy="19.5" r="1.3"/><circle cx="17" cy="19.5" r="1.3"/></svg>',
-  dm:'<svg viewBox="0 0 24 24"><path d="M9.5 3.5h3v3M12.5 4.5h3.5"/><rect x="9.5" y="6.5" width="3" height="2.5" rx=".6"/><rect x="6" y="9" width="10" height="11.5" rx="2.6"/><path d="M18.6 7.6c.7.9 1.1 1.5 1.1 2a1.1 1.1 0 0 1-2.2 0c0-.5.4-1.1 1.1-2z" fill="currentColor"/></svg>',
+  apo:'<svg viewBox="0 0 24 24"><path d="M9.5 4h5v5.5H20v5h-5.5V20h-5v-5.5H4v-5h5.5z"/></svg>',
+  dm:'<svg viewBox="0 0 24 24"><path d="M7.5 3.5h3v3M10.5 4.5h3.5"/><rect x="7.5" y="6.5" width="3" height="2.5" rx=".6"/><rect x="4" y="9" width="10" height="11.5" rx="2.6"/><path d="M18.4 7.4c1.1 1.3 1.8 2.3 1.8 3.2a1.8 1.8 0 0 1-3.6 0c0-.9.7-1.9 1.8-3.2z" fill="currentColor" stroke="none"/></svg>',
   sonst:'<svg viewBox="0 0 24 24"><path d="M4 8l8-4 8 4v8l-8 4-8-4z"/><path d="M4 8l8 4 8-4M12 12v8"/></svg>',
   bag:'<svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>',
 };
@@ -332,6 +337,7 @@ const KEYWORDS = [
   ['Tiefkühl', 'tiefkühl tk eis fischstäbchen pizza'],
   ['Haushalt', 'spülmittel tabs waschmittel müllsäcke küchenrolle schwamm reiniger putzmittel alufolie frischhalte backpapier'],
   ['Drogerie', 'zahnpasta zahnbürste zahnseide shampoo duschgel seife deo creme klopapier taschentücher pflaster sonnencreme'],
+  ['Apotheke', 'medikament tabletten nasenspray ibuprofen paracetamol aspirin hustensaft fiebersaft fieberzäpfchen zäpfchen globuli tropfen rezept salbe mexalen thrombo'],
   ['Baby & Fabi', 'windel feuchttücher brei quetschi baby fläschchen schnuller'],
 ];
 function guessSection(name){
@@ -346,7 +352,7 @@ const sections = () => data.meta.sections && data.meta.sections.length ? data.me
 // [ [store, [ [section|null, items] ] ] ] – nach Geschäft, dann Laufweg, dann Name.
 // Zwischenüberschriften gibt es nur im Supermarkt; Drogerie und Sonstiges sind eine Liste.
 function byStore(items){
-  const secs = [...new Set([...sections(), 'Sonstiges', ...customLists().map(l=>'list:'+l.id)])];
+  const secs = [...new Set([...sections(), 'Apotheke', 'Sonstiges', ...customLists().map(l=>'list:'+l.id)])];
   const secOf = i => secs.includes(i.section) ? i.section : 'Sonstiges';
   return allStores().map(st => {
     const mine = secs.filter(s=>storeOf(s)===st.id);
@@ -686,7 +692,7 @@ function pickSuggestion(id, mode, storeId){
   toast(`${i.name} steht auf der Einkaufsliste`);
   const again = document.getElementById('add-'+storeId); if(again) again.focus();
 }
-const STORE_DEFAULT_SEC = {super:'Vorrat', dm:'Drogerie', sonst:'Sonstiges'};
+const STORE_DEFAULT_SEC = {super:'Vorrat', dm:'Drogerie', apo:'Apotheke', sonst:'Sonstiges'};
 function sectionFor(storeId, name){ if(!STORE_DEFAULT_SEC[storeId]) return 'list:'+storeId; const g = guessSection(name); return storeOf(g)===storeId ? g : STORE_DEFAULT_SEC[storeId]; }
 function addInline(storeId, inp){
   const name = inp.value.trim(); if(!name) return; inp.value = '';
@@ -758,7 +764,7 @@ function openItem(id){
     <input id="i-name" class="field big" value="${esc(i.name)}" maxlength="60">
     ${i.need?`<label class="lbl">Menge</label><div class="stepper big"><button aria-label="weniger" onclick="setQty('${id}',-1)">−</button><span id="i-qty">${i.qty||1}</span><button aria-label="mehr" onclick="setQty('${id}',1)">+</button></div>`:''}
     <label class="lbl">Hinweis (z. B. Billa Plus)</label><input id="i-tag" class="field" value="${esc(i.tag||'')}" maxlength="30" placeholder="Wo gibt es das?" autocapitalize="words">
-    <label class="lbl">Kategorie</label><select id="i-sec" class="field">${[...new Set([...sections(),'Sonstiges'])].map(s=>[s,s]).concat(customLists().map(l=>['list:'+l.id, l.name])).map(([v,t])=>`<option value="${esc(v)}" ${v===i.section?'selected':''}>${esc(t)}</option>`).join('')}</select>
+    <label class="lbl">Kategorie</label><select id="i-sec" class="field">${[...new Set([...sections(),'Apotheke','Sonstiges'])].map(s=>[s,s]).concat(customLists().map(l=>['list:'+l.id, l.name])).map(([v,t])=>`<option value="${esc(v)}" ${v===i.section?'selected':''}>${esc(t)}</option>`).join('')}</select>
     <div class="actions"><button class="btn danger" onclick="deleteItem('${id}',this)">Löschen</button><button class="btn" onclick="saveItem('${id}')">Speichern</button></div>`, true);
 }
 function saveItem(id){
