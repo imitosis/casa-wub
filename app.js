@@ -621,15 +621,14 @@ function editRow(id){
   const row = document.getElementById('row-'+id), i = data.items[id]; if(!row || row.classList.contains('editing')) return;
   row.classList.add('editing');
   const main = row.querySelector('.zmain');
-  main.innerHTML = `<input class="zqty" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" value="${i.qty||1}" aria-label="Menge" onfocus="this.select()" onkeydown="if(event.key==='Enter')this.blur()">
-    <input class="zname" value="${esc(i.name)}${i.tag?' @'+esc(i.tag):''}" maxlength="80" autocapitalize="sentences" enterkeyhint="done" aria-label="Name" onkeydown="if(event.key==='Enter')this.blur()">`;
+  main.innerHTML = `<input class="zname" value="${i.qty>1?i.qty+'× ':''}${esc(i.name)}${i.tag?' @'+esc(i.tag):''}" maxlength="80" autocapitalize="sentences" enterkeyhint="done" aria-label="Name" onkeydown="if(event.key==='Enter')this.blur()">`;
   main.onclick = null;
   main.addEventListener('focusout', ()=>setTimeout(()=>{ if(!main.contains(document.activeElement)) commitRow(id); }, 30));
   const n = main.querySelector('.zname'); n.focus(); const L = n.value.length; try{ n.setSelectionRange(L, L); }catch(e){}
 }
 function commitRow(id){
   const i = data.items[id], row = document.getElementById('row-'+id); if(!i || !row) return;
-  const qv = parseInt(row.querySelector('.zqty')?.value, 10), txt = (row.querySelector('.zname')?.value || '').trim();
+  const pq = parseQty(row.querySelector('.zname')?.value || ''), txt = pq.name, qv = pq.qty;
   const at = txt.indexOf(' @'), nm = (at >= 0 ? txt.slice(0, at) : txt.replace(/^@/, '')).trim(), tag = at >= 0 ? txt.slice(at+2).trim() : '';
   const q0 = Math.max(1, Math.min(99, isNaN(qv) ? 1 : qv));
   if(nm && nm !== i.name && i.standard !== false){
@@ -883,12 +882,17 @@ function pickSuggestion(id, mode, storeId){
 }
 const STORE_DEFAULT_SEC = {super:'Vorrat', dm:'Drogerie', apo:'Apotheke', sonst:'Sonstiges'};
 function sectionFor(storeId, name){ if(!STORE_DEFAULT_SEC[storeId]) return 'list:'+storeId; const g = guessSection(name); return storeOf(g)===storeId ? g : STORE_DEFAULT_SEC[storeId]; }
+// Menge am Anfang des Textes erkennen. „7Up“ bleibt ein Name (Zahl muss mit Leerzeichen oder x getrennt sein).
+function parseQty(txt){
+  const m = (txt||'').trim().match(/^(\d{1,2})\s*(?:x|×|stk\.?|stück)?\s+(.+)$/i) || (txt||'').trim().match(/^(\d{1,2})\s*[x×]\s*(.+)$/i);
+  return m ? {qty: Math.max(1, Math.min(99, +m[1])), name: m[2].trim()} : {qty: 1, name: (txt||'').trim()};
+}
 function addInline(storeId, inp){
-  const name = inp.value.trim(); if(!name) return; inp.value = '';
+  const pq = parseQty(inp.value); const name = pq.name; if(!name) return; inp.value = '';
   const toList = ui.tab==='zettel';
   const ex = liveItems().find(i=>i.name.toLowerCase()===name.toLowerCase());
-  if(ex){ if(toList){ ex.need = true; ex.got = false; ex.qty = ex.qty||1; } else ex.standard = true; ex.updatedAt = now(); }
-  else { const it = {id:uid(), name, section:sectionFor(storeId, name), standard:!toList, need:toList, qty:1, updatedAt:now()}; data.items[it.id] = it; }
+  if(ex){ if(toList){ ex.need = true; ex.got = false; ex.qty = pq.qty; } else ex.standard = true; ex.updatedAt = now(); }
+  else { const it = {id:uid(), name, section:sectionFor(storeId, name), standard:!toList, need:toList, qty:toList?pq.qty:1, updatedAt:now()}; data.items[it.id] = it; }
   save(); render();
   const again = document.getElementById('add-'+storeId); if(again) again.focus();
 }

@@ -59,6 +59,8 @@ Ausgangspunkt ist die Version vom 22.12. abends (siehe unten). Dabei beachten / 
 
 **23.12. 16:38:** Zugeklappte Zettel ohne Artikel-Vorschau. Orientierung: Zettel-Kopf ganz zart in der Listenfarbe (7 %), Rahmen im Hauch der Farbe, Liste selbst weiß.
 
+**23.12. 16:42:** Menge wird aus dem Text erkannt („3 Eier“, „2x Zitronen“, „4 Stk Joghurt“ → 3×/2×/4×; „7Up“ bleibt Name). Beim Bearbeiten nur noch ein Textfeld („3× Eier @Bio“), kein extra Mengenfeld. ＋ verschwindet beim Tippen in „Hinzufügen“.
+
 **Morgen auch: kleine Analyse & Recherche (Babsi, 22.12. 22:30):** Am Handy wird oft viel kleinere Schrift genutzt, und Icons sind teils echt klein – trotzdem gut klickbar. Wie machen das gute Apps (Schriftgrößen, Icon-Größen vs. Tippfläche)? Ergebnis in die Typografie des Einkaufszettel-Wireframes einfließen lassen.
 
 **Danach: Design testen.**
