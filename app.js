@@ -796,8 +796,16 @@ function openItem(id){
     <input id="i-name" class="field big" value="${esc(i.name)}" maxlength="60">
     ${i.need?`<label class="lbl">Menge</label><div class="stepper big"><button aria-label="weniger" onclick="setQty('${id}',-1)">−</button><span id="i-qty">${i.qty||1}</span><button aria-label="mehr" onclick="setQty('${id}',1)">+</button></div>`:''}
     <label class="lbl">Hinweis (z. B. Billa Plus)</label><input id="i-tag" class="field" value="${esc(i.tag||'')}" maxlength="30" placeholder="Wo gibt es das?" autocapitalize="words">
+    <label class="lbl">Liste</label><div class="segctl movechips">${allStores().map(st=>`<button class="store-${st.id} ${storeOf(i.section)===st.id?'on':''}" ${storeStyle(st)} onclick="moveItem('${id}','${st.id}')"><span class="stile">${STORE_ICON[st.id]||STORE_ICON.bag}</span>${esc(st.name)}</button>`).join('')}</div>
     <label class="lbl">Kategorie</label><select id="i-sec" class="field">${[...new Set([...sections(),'Apotheke','Sonstiges'])].map(s=>[s,s]).concat(customLists().map(l=>['list:'+l.id, l.name])).map(([v,t])=>`<option value="${esc(v)}" ${v===i.section?'selected':''}>${esc(t)}</option>`).join('')}</select>
     <div class="actions"><button class="btn danger" onclick="deleteItem('${id}',this)">Löschen</button><button class="btn" onclick="saveItem('${id}')">Speichern</button></div>`, true);
+}
+// Artikel auf eine andere Liste verschieben (ein Tipp, Kategorie passend dazu)
+function moveItem(id, storeId){
+  const i = data.items[id]; if(storeOf(i.section)===storeId) return;
+  const nm0 = $('#i-name'); if(nm0 && nm0.value.trim()) i.name = nm0.value.trim();
+  i.section = sectionFor(storeId, i.name); i.updatedAt = now(); save(); closeSheet(); render();
+  toast(`${i.name} → ${findStore(storeId).name}`);
 }
 function saveItem(id){
   const i = data.items[id];
