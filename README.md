@@ -93,6 +93,8 @@ Ausgangspunkt ist die Version vom 22.12. abends (siehe unten). Dabei beachten / 
 
 **23.12. 16:58:** Neue Standardliste mit gleichem Namen wie eine bestehende Liste (z. B. „Apotheke“, groß/klein egal) wird mit dieser verknüpft statt doppelt angelegt. Feste Listen (Sonstiges/Apotheke) lassen sich im Bearbeiten-Modus „aus den Standardlisten entfernen“ (bleiben auf der Einkaufsliste); eigene Listen „löschen“.
 
+**23.12. 22:00:** Einhandbedienung: Menü-Pille unten über die ganze Breite, „Einkaufsliste“ und „Standardlisten“ immer mit Text, je halbe Breite (vorher saß die Einkaufsliste als kleines Icon ganz links).
+
 **23.12. 21:10:** Zugeklappte Liste zeigt wieder die Vorschau (bis 4 Artikel + Anzahl, sonst „Nichts offen“) statt des Punkts.
 
 **23.12. 21:05:** REGEL: Die Liste bestimmt der User. Eintippen/Sprechen in „Hinzufügen“ einer Liste landet immer in genau dieser Liste (gleichnamiger Artikel wird nur wiederverwendet, wenn er in derselben Liste ist; sonst neu). Vorschläge in der Zeile nur aus dieser Liste. Gilt auch für „Neuer Artikel“ in den Standardlisten (stiehlt nicht mehr aus anderen Listen). Nur das Suchfeld oben sortiert automatisch ein und zeigt die Liste vorher an.
