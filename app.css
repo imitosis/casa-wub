@@ -697,3 +697,11 @@ header .wrap{min-height:52px}
 .store-h .htxt{display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:8px}
 .store-h .htxt > .hasdot{width:8px;height:8px;font-size:0}
 .hasdot{width:8px;height:8px;border-radius:50%;background:var(--st);flex:0 0 auto}
+
+/* Wisch-Aktionen: mehrere Pillen nebeneinander */
+.row-z .zswipe{display:flex;align-items:center;justify-content:flex-end;gap:8px;cursor:default}
+.row-z button.zswpill{border:0;color:#fff;font:inherit;font-size:15px;font-weight:600;cursor:pointer;padding:0}
+.row-z button.zswpill.std{width:106px;background:var(--blue,#2f6fe4)}
+
+/* Beim Wischen den Abhak-Kreis ausblenden, damit das Wort Platz hat */
+.row-z.swiped .ck{display:none}

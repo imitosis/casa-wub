@@ -689,13 +689,23 @@ document.addEventListener('touchmove', e=>{ const t = e.touches[0]; dragMove(t.c
 document.addEventListener('touchend', dragUp); document.addEventListener('touchcancel', dragUp);
 /* Nach links wischen = Entfernen (wie in Erinnerungen/Mail). Wischen zeigt die Pille „Löschen“; gelöscht wird nur durch Tippen darauf. */
 let sw = null, swOpen = null;
-function swClose(except){ if(swOpen && swOpen!==except){ const l = swOpen.querySelector('.zline'); if(l){ l.style.transition='margin-right .2s'; l.style.marginRight=''; } swOpen = null; } }
+// Breite der Wisch-Aktionen: Einmal-Artikel haben zusätzlich „＋ Standard“
+function swW(row){ const i = data.items[row.dataset.id]; return i && i.standard === false ? 210 : 96; }
+// Einmal-Artikel in die Standardliste übernehmen (bleibt auf der Einkaufsliste)
+function makeStd(id){
+  const i = data.items[id]; if(!i) return; i.standard = true; i.former = false; i.updatedAt = now(); save(); swOpen = null; render();
+  const t = $('#toast'), st = findStore(storeOf(i.section));
+  t.innerHTML = `<span>${esc(i.name)} ist jetzt in „${esc(st.name)}“</span><button class="undo" onclick="undoStd('${id}')">Rückgängig</button>`;
+  t.classList.add('show','act'); clearTimeout(toastT); toastT = setTimeout(()=>t.classList.remove('show','act'), 5000);
+}
+function undoStd(id){ const i = data.items[id]; if(!i) return; i.standard = false; i.updatedAt = now(); save(); render(); $('#toast').classList.remove('show','act'); }
+function swClose(except){ if(swOpen && swOpen!==except){ const l = swOpen.querySelector('.zline'); if(l){ l.style.transition='margin-right .2s'; l.style.marginRight=''; } swOpen.classList.remove('swiped'); swOpen = null; } }
 function swDown(target, x, y){
   if(ui.tab!=='zettel') return;
   const row = target.closest && target.closest('.row-z');
   if(!(target.closest && target.closest('.zswipe'))) swClose(row);
   if(!row || row.classList.contains('editing')) return;
-  sw = {row, x, y, on:false, base: swOpen===row ? -96 : 0};
+  sw = {row, x, y, on:false, base: swOpen===row ? -swW(row) : 0};
 }
 function swMove(x, y, ev){
   if(!sw || drag) return;
@@ -703,20 +713,23 @@ function swMove(x, y, ev){
   if(!sw.on){
     if(Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)){ sw = null; return; }
     if(Math.abs(dx) < 12 || Math.abs(dx) < Math.abs(dy)*1.5) return;
-    sw.on = true; if(pend){ clearTimeout(pend.t); pend = null; }
-    if(!sw.row.querySelector('.zswipe')) sw.row.insertAdjacentHTML('afterbegin', `<button class="zswipe" onclick="removeRow('${sw.row.dataset.id}')"><span class="zswpill">Löschen</span></button>`);
+    sw.on = true; if(pend){ clearTimeout(pend.t); pend = null; } sw.row.classList.add('swiped');
+    if(!sw.row.querySelector('.zswipe')){
+      const id = sw.row.dataset.id, oneOff = data.items[id] && data.items[id].standard === false;
+      sw.row.insertAdjacentHTML('afterbegin', `<div class="zswipe">${oneOff?`<button class="zswpill std" onclick="makeStd('${id}')">＋ Standard</button>`:''}<button class="zswpill" onclick="removeRow('${id}')">Löschen</button></div>`);
+    }
   }
   if(ev && ev.cancelable) ev.preventDefault();
   // Zeile wird von rechts schmäler statt verschoben: das Wort bleibt lesbar
   const l = sw.row.querySelector('.zline'); l.style.transition = 'none';
-  l.style.marginRight = Math.min(130, Math.max(0, -(sw.base + dx))) + 'px';  // nie weiter als bis knapp über die Pille
+  l.style.marginRight = Math.min(swW(sw.row)+34, Math.max(0, -(sw.base + dx))) + 'px';  // nie weiter als bis knapp über die Pille
 }
 function swUp(ev){
   if(!sw) return; const s0 = sw; sw = null; if(!s0.on) return;
   const l = s0.row.querySelector('.zline'), m = -(parseFloat(l.style.marginRight)||0), w = s0.row.offsetWidth;
   l.style.transition = 'margin-right .2s';
-  if(m < -60){ l.style.marginRight = '96px'; swOpen = s0.row; }
-  else { l.style.marginRight = ''; if(swOpen===s0.row) swOpen = null; }
+  if(m < -60){ l.style.marginRight = swW(s0.row)+'px'; swOpen = s0.row; }
+  else { l.style.marginRight = ''; s0.row.classList.remove('swiped'); if(swOpen===s0.row) swOpen = null; }
   dragJustEnded = true; setTimeout(()=>dragJustEnded=false, 300);  // kein Bearbeiten nach dem Wischen
 }
 document.addEventListener('touchstart', e=>{ const t = e.touches[0]; swDown(e.target, t.clientX, t.clientY); }, {passive:true});
@@ -1011,7 +1024,7 @@ function addParsed(text){
 }
 // Hinzufügen direkt auf dem Zettel (wie „Listeneintrag“ bei Google Keep)
 function addRow(storeId, ph){
-  return `<form class="addrow" onclick="event.stopPropagation()" onsubmit="event.preventDefault();addInline('${storeId}',this.elements.n)"><span class="addic">${ICON_PLUS}</span><input name="n" id="add-${storeId}" placeholder="${ph}" maxlength="60" autocomplete="off" autocapitalize="sentences" enterkeyhint="send" oninput="suggest(this,'list','${storeId}')" onblur="addOnBlur('${storeId}',this)"><button type="button" class="addmic" onpointerdown="event.preventDefault()" onclick="micInto('${storeId}')" aria-label="Sprechen">${ICON_MIC}</button></form><div class="sugg" id="sugg-${storeId}" onclick="event.stopPropagation()"></div>`;
+  return `<form class="addrow" onclick="event.stopPropagation()" onsubmit="event.preventDefault();addInline('${storeId}',this.elements.n)"><span class="addic">${ICON_PLUS}</span><input name="n" id="add-${storeId}" placeholder="${ph}" maxlength="60" autocomplete="off" autocapitalize="sentences" enterkeyhint="send" oninput="suggest(this,'list','${storeId}')" onkeydown="addKey(event,'${storeId}',this)" onblur="addOnBlur('${storeId}',this)"><button type="button" class="addmic" onpointerdown="event.preventDefault()" onclick="micInto('${storeId}')" aria-label="Sprechen">${ICON_MIC}</button></form><div class="sugg" id="sugg-${storeId}" onclick="event.stopPropagation()"></div>`;
 }
 /* Vorschläge beim Tippen (ohne KI: Wortanfang zuerst, dann enthält)
    Einkaufszettel: aus den Standards (und „Früher dabei“), was noch nicht drauf ist.
@@ -1040,15 +1053,27 @@ function parseQty(txt){
   return m ? {qty: Math.max(1, Math.min(99, +m[1])), name: m[2].trim()} : {qty: 1, name: (txt||'').trim()};
 }
 // Wie in Erinnerungen: Getipptes wird auch gespeichert, wenn man die Zeile verlässt (Fertig, woanders hintippen)
+function addKey(e, storeId, inp){
+  if(e.key!=='Enter' && e.keyCode!==13) return;
+  e.preventDefault();
+  if(e.isComposing || e.keyCode===229) setTimeout(()=>addInline(storeId, inp), 60); else addInline(storeId, inp);
+}
 function addOnBlur(storeId, inp){ setTimeout(()=>{ if(!micStore && inp.isConnected && inp.value.trim()) addInline(storeId, inp, true); }, 0); }
 function addInline(storeId, inp, noFocus){
   const pq = parseQty(inp.value); const name = pq.name; if(!name) return; inp.value = '';
   const toList = ui.tab==='zettel';
   const ex = liveItems().find(i=>i.name.toLowerCase()===name.toLowerCase());
-  if(ex){ if(toList){ ex.need = true; ex.got = false; ex.qty = pq.qty; } else ex.standard = true; ex.updatedAt = now(); }
+  let note = '';
+  if(ex){
+    const where = findStore(storeOf(ex.section)).name;
+    if(toList){ note = ex.need && !ex.got ? `${ex.name} steht schon auf „${where}“` : (storeOf(ex.section)!==storeId || isCollapsed(storeOf(ex.section)) ? `${ex.name} → ${where}` : ''); ex.need = true; ex.got = false; ex.qty = pq.qty; }
+    else ex.standard = true;
+    ex.updatedAt = now();
+  }
   else { const it = {id:uid(), name, section:sectionFor(storeId, name), standard:!toList, need:toList, qty:toList?pq.qty:1, updatedAt:now()}; data.items[it.id] = it; }
   save(); render();
   const again = document.getElementById('add-'+storeId); if(again && !noFocus) again.focus();
+  if(note) toast(note);  // sonst wirkt es, als wäre nichts passiert (Artikel liegt in einer anderen/zugeklappten Liste)
 }
 /* Suchen oder hinzufügen auf der Einkaufsliste: Vorschläge aus den Standards (alle Listen),
    sonst als neuer Artikel – automatisch auf den passenden Zettel. „2 Milch“ = Menge 2. */
@@ -1067,7 +1092,7 @@ function zSearch(v){
 function zPick(id){
   const i = data.items[id], pq = parseQty(document.getElementById('z-q').value);
   i.need = true; i.got = false; i.qty = pq.qty; i.updatedAt = now(); save();
-  toast(`${i.name} steht auf der Einkaufsliste`); zAfter();
+  toast(`${i.name} → ${findStore(storeOf(i.section)).name}`); zAfter();
 }
 function zAddNew(){
   const pq = parseQty(document.getElementById('z-q').value); if(!pq.name) return;
