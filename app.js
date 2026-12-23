@@ -408,7 +408,7 @@ const ICON_TRASH = '<svg class="ic" viewBox="0 0 24 24"><path d="M5 7h14M10 7V5h
 const ICON_MINUS = '<svg class="ic" viewBox="0 0 24 24"><path d="M5 12h14"/></svg>';
 const ICON_PEN = '<svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>';
 // Standardlisten: Supermarkt, Drogerie und alle eigenen Listen
-function sortStores(){ return ['super','dm', ...customLists().map(l=>l.id)]; }
+function sortStores(){ const ex = (data.meta.sortExtra||[]).filter(id=>BASE_STORES.some(b=>b.id===id)); return [...new Set(['super','dm', ...ex, ...customLists().map(l=>l.id)])]; }
 
 /* ---- Sortiment (Erkennen): Wochen-Standardliste wie bei Gurkerl ----
    Kachel = Icon + Name + ＋. Auf dem Zettel: Anzahl am Icon, links Mülleimer (bei 1) bzw. − (ab 2).
@@ -523,6 +523,7 @@ function editBody(storeId, groups){
   return `${groups.map(([sec,is])=>`${sec?`<div class="sec">${esc(sec)}</div>`:''}<div class="tiles">${is.map(row).join('')}</div>`).join('')}
     ${former.length ? `<button class="formerhead" onclick="toggleFormer('${storeId}')"><span class="grow">Früher dabei (${former.length})</span><svg class="ic ${ui.formerOpen?'up':''}" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
       ${ui.formerOpen ? `<div class="tiles">${former.map(i=>`<div class="tile editrow former"><span class="ticon">${itemEmoji(i)}</span><span class="grow tname">${esc(i.name)}</span><button class="tbtn back" onclick="restoreStd('${i.id}','${storeId}')" aria-label="zurück in die Liste">${ICON_PLUS}</button></div>`).join('')}</div>` : ''}` : ''}
+    ${(data.meta.sortExtra||[]).includes(storeId) && !findStore(storeId).custom ? `<div class="listdanger"><button class="btn danger" onclick="unSortList('${storeId}')">Aus den Standardlisten entfernen</button></div>` : ''}
     ${findStore(storeId).custom ? `<div class="listdanger"><button class="btn danger" data-orig="Liste „${esc(findStore(storeId).name)}“ löschen" onclick="deleteListInline('${storeId}',this)">Liste „${esc(findStore(storeId).name)}“ löschen</button></div>` : ''}`;
 }
 function openEditList(storeId, keep){
@@ -809,6 +810,15 @@ function startNewList(){
 }
 function createList(name, fromSort){
   name = (name||'').trim(); if(!name) return;
+  // Gibt es die Liste schon (gleicher Name)? Dann keine neue anlegen, sondern die bestehende verwenden.
+  const same = allStores().find(st=>st.name.toLowerCase()===name.toLowerCase());
+  if(same){
+    if(fromSort){
+      if(!sortStores().includes(same.id)){ data.meta.sortExtra = [...new Set([...(data.meta.sortExtra||[]), same.id])]; data.meta.updatedAt = now(); save(); }
+      ui.sortStore = same.id; closeSheet(); render(); toast(`„${same.name}“ ist jetzt auch eine Standardliste`); return;
+    }
+    closeSheet(); render(); toast(`Die Liste „${same.name}“ gibt es schon`); return;
+  }
   const lists = data.meta.lists = data.meta.lists||[];
   const id = 'l'+uid().slice(0,6); lists.push({id, name, c:lists.length});
   if(fromSort) ui.sortStore = id;
@@ -821,6 +831,10 @@ function openListMenu(id){
     <div class="actions"><button class="btn danger" type="button" onclick="deleteList('${id}',this)">Löschen</button><button class="btn" type="submit">Speichern</button></div></form>`, true);
 }
 function renameList(id, name){ const l = data.meta.lists.find(x=>x.id===id); name=(name||'').trim(); if(!name) return; l.name = name; data.meta.updatedAt = now(); save(); closeSheet(); render(); }
+function unSortList(id){
+  data.meta.sortExtra = (data.meta.sortExtra||[]).filter(x=>x!==id); data.meta.updatedAt = now();
+  ui.sortStore = 'super'; ui.sortEdit = false; save(); render(); toast(`„${findStore(id).name}“ ist keine Standardliste mehr (bleibt auf der Einkaufsliste)`);
+}
 function deleteListInline(id, btn){
   if(!sure(btn, 'Wirklich löschen? Nochmal tippen')) return;
   const l = data.meta.lists.find(x=>x.id===id); if(!l) return; l.deleted = true;
