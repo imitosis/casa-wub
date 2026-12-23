@@ -684,3 +684,7 @@ header .wrap{min-height:52px}
 .row-z .zline{min-width:0;overflow:hidden}
 .row-z .zline .zmain{min-width:0}
 .row-z .zline .zname{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* Wisch-Aktion als Pille (wie Erinnerungen, iOS 26) */
+.row-z .zswipe{background:#fff;padding:0 12px 0 0;color:#fff}
+.row-z .zswpill{display:flex;align-items:center;justify-content:center;width:84px;height:34px;border-radius:17px;background:#e5484d;font-size:15px;font-weight:600}

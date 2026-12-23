@@ -695,7 +695,7 @@ function swDown(target, x, y){
   const row = target.closest && target.closest('.row-z');
   if(!(target.closest && target.closest('.zswipe'))) swClose(row);
   if(!row || row.classList.contains('editing')) return;
-  sw = {row, x, y, on:false, base: swOpen===row ? -88 : 0};
+  sw = {row, x, y, on:false, base: swOpen===row ? -96 : 0};
 }
 function swMove(x, y, ev){
   if(!sw || drag) return;
@@ -704,7 +704,7 @@ function swMove(x, y, ev){
     if(Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)){ sw = null; return; }
     if(Math.abs(dx) < 12 || Math.abs(dx) < Math.abs(dy)*1.5) return;
     sw.on = true; if(pend){ clearTimeout(pend.t); pend = null; }
-    if(!sw.row.querySelector('.zswipe')) sw.row.insertAdjacentHTML('afterbegin', `<button class="zswipe" onclick="removeRow('${sw.row.dataset.id}')">Löschen</button>`);
+    if(!sw.row.querySelector('.zswipe')) sw.row.insertAdjacentHTML('afterbegin', `<button class="zswipe" onclick="removeRow('${sw.row.dataset.id}')"><span class="zswpill">Löschen</span></button>`);
   }
   if(ev && ev.cancelable) ev.preventDefault();
   // Zeile wird von rechts schmäler statt verschoben: das Wort bleibt lesbar
@@ -716,7 +716,7 @@ function swUp(ev){
   const l = s0.row.querySelector('.zline'), m = -(parseFloat(l.style.marginRight)||0), w = s0.row.offsetWidth;
   l.style.transition = 'margin-right .2s';
   if(m < -w*0.45){ l.style.marginRight = w+'px'; swOpen = null; setTimeout(()=>removeRow(s0.row.dataset.id), 180); }
-  else if(m < -60){ l.style.marginRight = '88px'; swOpen = s0.row; }
+  else if(m < -60){ l.style.marginRight = '96px'; swOpen = s0.row; }
   else { l.style.marginRight = ''; if(swOpen===s0.row) swOpen = null; }
   dragJustEnded = true; setTimeout(()=>dragJustEnded=false, 300);  // kein Bearbeiten nach dem Wischen
 }
