@@ -51,6 +51,8 @@ Ausgangspunkt ist die Version vom 22.12. abends (siehe unten). Dabei beachten / 
 
 **23.12. 16:20:** Artikel verschieben: Text antippen → ⓘ → „Liste“-Chips (Supermarkt/Drogerie/Sonstiges/Apotheke), ein Tipp verschiebt. Drag & Drop bewusst nicht (Konflikt mit Scrollen/Bearbeiten, zugeklappte Zettel).
 
+**23.12. 16:25:** Einkaufsliste: kein ⓘ und kein Popup mehr. Text antippen → Zeile klappt auf (wie Erinnerungen): Listen-Chips zum Verschieben, Menge − n +, Hinweis-Feld, Löschen (mit Rückgängig). Daneben tippen klappt zu.
+
 **Morgen auch: kleine Analyse & Recherche (Babsi, 22.12. 22:30):** Am Handy wird oft viel kleinere Schrift genutzt, und Icons sind teils echt klein – trotzdem gut klickbar. Wie machen das gute Apps (Schriftgrößen, Icon-Größen vs. Tippfläche)? Ergebnis in die Typografie des Einkaufszettel-Wireframes einfließen lassen.
 
 **Danach: Design testen.**

@@ -540,3 +540,24 @@ body.navsettings header{position:relative}
 .sortpage .zcard .store-h{min-height:52px;padding:0 10px 0 16px;margin-bottom:4px}
 .sortpage .zcard .store-h .pillbtn{width:36px;height:36px}
 .sortpage .zcard{padding-top:0}
+/* Zeile klappt beim Bearbeiten auf (statt ⓘ und Popup) */
+.row-z{flex-direction:column;align-items:stretch;max-height:none}
+.zline{display:flex;align-items:stretch;min-height:42px}
+.zedit{display:none;padding:2px 12px 12px 0}
+.row-z:focus-within{background:#fafafc}
+.row-z:focus-within .zedit{display:block}
+.row-z:focus-within .ck{visibility:hidden}
+.row-z .qty:empty{display:none}
+.zchips{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 10px}
+.zchips button{display:flex;align-items:center;gap:6px;height:32px;padding:0 12px 0 8px;border-radius:16px;background:#fff;box-shadow:inset 0 0 0 1px #dcdce4;font-size:13px;font-weight:600;color:var(--ink-2)}
+.zchips button .stile{width:16px;height:16px;color:var(--st)}
+.zchips button .stile svg{width:16px;height:16px}
+.zchips button.on{background:var(--paper);color:var(--st-ink);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--st) 40%,transparent)}
+.zopts{display:flex;align-items:center;gap:8px}
+.zopts .stepper.sm{background:#fff;box-shadow:inset 0 0 0 1px #dcdce4;height:34px}
+.zopts .stepper.sm [role=button]{color:var(--ink);width:36px;height:34px}
+.ztagin{flex:1;min-width:0;height:34px;border:0;border-radius:17px;background:#fff;box-shadow:inset 0 0 0 1px #dcdce4;padding:0 12px;font:inherit;font-size:16px;color:var(--ink);outline:none}
+.ztagin:focus{box-shadow:inset 0 0 0 1.5px var(--blue)}
+.zdel{flex:none;width:34px;height:34px;border-radius:17px;display:grid;place-items:center;color:var(--danger);background:#fdecec}
+.zdel .ic{width:16px;height:16px}
+.row-z .info{display:none!important}

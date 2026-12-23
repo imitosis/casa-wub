@@ -573,15 +573,47 @@ function addItem(){
    Ladenansicht: nur dieses Geschäft, große Zeilen, keine Menüs, Bildschirm bleibt an,
    Fortschrittsbalken, unten „Einkauf abschließen“ → Ausgabe eintragen. */
 const ICON_INFO = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6v.2"/></svg>';
+/* Zeile auf der Einkaufsliste. Text antippen = bearbeiten; die Zeile klappt dabei auf (wie in Erinnerungen):
+   Liste wechseln, Menge, Hinweis, Löschen – nur das Nötigste, keine eigene Ebene. Zuklappen: daneben tippen. */
 function zRow(i){
+  const keep = 'onpointerdown="event.preventDefault()"';
   return `<div class="row-z" id="row-${i.id}">
-    <div class="zmain">${i.qty>1?`<b class="qty">${i.qty}×</b>`:''}<input class="zname" value="${esc(i.name)}" maxlength="60" autocapitalize="sentences" enterkeyhint="done" aria-label="${esc(i.name)} bearbeiten"
-      onfocus="this.closest('.row-z').classList.add('editing')" onblur="const r=this.closest('.row-z'); setTimeout(()=>r&&r.classList.remove('editing'),180); renameZ('${i.id}',this)" onkeydown="if(event.key==='Enter')this.blur()">
-      ${i.tag?`<span class="ztag">${esc(i.tag)}</span>`:''}</div>
-    <button class="ck" onclick="toggleGot('${i.id}')" aria-label="${esc(i.name)} abhaken"><span class="circle"></span></button>
-    <button class="info" onpointerdown="event.preventDefault()" onclick="openItem('${i.id}')" aria-label="Details">${ICON_INFO}</button>
+    <div class="zline">
+      <div class="zmain"><b class="qty" id="q-${i.id}">${i.qty>1?i.qty+'×':''}</b><input class="zname" value="${esc(i.name)}" maxlength="60" autocapitalize="sentences" enterkeyhint="done" aria-label="${esc(i.name)} bearbeiten" onkeydown="if(event.key==='Enter')this.blur()" onblur="renameZ('${i.id}',this)">
+        ${i.tag?`<span class="ztag">${esc(i.tag)}</span>`:''}</div>
+      <button class="ck" onclick="toggleGot('${i.id}')" aria-label="${esc(i.name)} abhaken"><span class="circle"></span></button>
+    </div>
+    <div class="zedit">
+      <div class="zchips">${allStores().map(st=>`<button class="store-${st.id} ${storeOf(i.section)===st.id?'on':''}" ${storeStyle(st)} ${keep} onclick="moveItemInline('${i.id}','${st.id}')"><span class="stile">${STORE_ICON[st.id]||STORE_ICON.bag}</span>${esc(st.name)}</button>`).join('')}</div>
+      <div class="zopts">
+        <span class="stepper sm"><span role="button" ${keep} onclick="qtyInline('${i.id}',-1)">−</span><b id="qn-${i.id}">${i.qty||1}</b><span role="button" ${keep} onclick="qtyInline('${i.id}',1)">+</span></span>
+        <input class="ztagin" value="${esc(i.tag||'')}" placeholder="Hinweis, z. B. Billa Plus" maxlength="30" enterkeyhint="done" onkeydown="if(event.key==='Enter')this.blur()" onblur="tagInline('${i.id}',this)">
+        <button class="zdel" ${keep} onclick="deleteInline('${i.id}')" aria-label="Löschen">${ICON_TRASH}</button>
+      </div>
+    </div>
   </div>`;
 }
+function moveItemInline(id, storeId){
+  const i = data.items[id]; if(storeOf(i.section)===storeId) return;
+  i.section = sectionFor(storeId, i.name); i.updatedAt = now(); save(); document.activeElement && document.activeElement.blur(); render();
+  toast(`${i.name} → ${findStore(storeId).name}`);
+}
+function qtyInline(id, d){
+  const i = data.items[id]; i.qty = Math.max(1, Math.min(20, (i.qty||1)+d)); i.updatedAt = now(); save();
+  const n = document.getElementById('qn-'+id), q = document.getElementById('q-'+id);
+  if(n) n.textContent = i.qty; if(q) q.textContent = i.qty>1 ? i.qty+'×' : '';
+}
+function tagInline(id, inp){
+  const i = data.items[id], v = inp.value.trim(); if((i.tag||'')===v) return;
+  if(v) i.tag = v; else delete i.tag; i.updatedAt = now(); save();
+  setTimeout(()=>{ if(!document.querySelector('.row-z:focus-within')) render(); }, 50);
+}
+function deleteInline(id){
+  const i = data.items[id]; i.deleted = true; i.updatedAt = now(); save(); document.activeElement && document.activeElement.blur(); render();
+  const t = $('#toast'); t.innerHTML = `<span>${esc(i.name)} gelöscht</span><button class="undo" onclick="undoDelete('${id}')">Rückgängig</button>`;
+  t.classList.add('show','act'); clearTimeout(toastT); toastT = setTimeout(()=>t.classList.remove('show','act'), 5000);
+}
+function undoDelete(id){ const i = data.items[id]; if(!i) return; i.deleted = false; i.updatedAt = now(); save(); render(); $('#toast').classList.remove('show','act'); }
 function renameZ(id, inp){
   const i = data.items[id], v = inp.value.trim(); if(!i) return;
   if(!v){ inp.value = i.name; return; }
