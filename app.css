@@ -362,3 +362,16 @@ input,select,textarea,.addrow input,.ename{font-size:16px}
 .zname,.row-z .qty,.zcard .addrow input{font-size:15.5px}
 .zname{font-weight:450;letter-spacing:-.005em}
 .row-z{min-height:42px}
+/* ===== 23.12. mittags: näher an iOS / Erinnerungen =====
+   Hintergrund = iOS-Systemgrau für gruppierte Listen (#f2f2f7), weiße Zettel ohne sichtbaren Schatten,
+   kein großer Seitentitel mehr (das Menü unten sagt schon, wo man ist), Zettel-Titel kleiner. */
+:root{--bg:#f2f2f7;--line:#e5e5ea;--chip:#e9e9ee;--muted:#8a8a8e;
+  --shadow:0 0 0 .5px rgba(60,60,67,.08),0 1px 2px rgba(60,60,67,.04);
+  --shadow-float:0 0 0 .5px rgba(60,60,67,.10),0 4px 14px rgba(60,60,67,.10)}
+header{background:var(--bg)}
+.htitle{visibility:hidden}
+body[data-area=settings] .htitle{visibility:visible;font-family:var(--font);font-size:17px;font-weight:600;letter-spacing:-.01em}
+.store-h .htxt > span{font-size:16px;font-weight:600;letter-spacing:-.01em}
+.store-h.tap{min-height:46px}
+.zcard{border-radius:12px}
+.sheet{background:rgba(242,242,247,.72)}

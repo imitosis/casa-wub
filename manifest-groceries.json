@@ -6,7 +6,7 @@
   "scope": "./groceries.html",
   "display": "standalone",
   "background_color": "#ffffff",
-  "theme_color": "#f3f3f8",
+  "theme_color": "#f2f2f7",
   "lang": "de",
   "icons": [
     {
