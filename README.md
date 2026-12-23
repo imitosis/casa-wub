@@ -93,6 +93,8 @@ Ausgangspunkt ist die Version vom 22.12. abends (siehe unten). Dabei beachten / 
 
 **23.12. 16:58:** Neue Standardliste mit gleichem Namen wie eine bestehende Liste (z. B. „Apotheke“, groß/klein egal) wird mit dieser verknüpft statt doppelt angelegt. Feste Listen (Sonstiges/Apotheke) lassen sich im Bearbeiten-Modus „aus den Standardlisten entfernen“ (bleiben auf der Einkaufsliste); eigene Listen „löschen“.
 
+**23.12. 20:35:** Mikrofon in „Hinzufügen“ erscheint erst nach dem Antippen der Zeile (bleibt sichtbar, solange es zuhört).
+
 **23.12. 17:30:** Nach links wischen auf der Einkaufsliste (rote Pille „Löschen“ wie Erinnerungen; Wort bleibt lesbar, Zeile wird von rechts schmäler): zeigt die Pille „Löschen“, gelöscht wird nur durch Tippen darauf (kein Löschen durch weites Wischen); mit Rückgängig. Bitte am iPhone testen.
 
 **23.12. 17:25:** ＋-Chip: Icon absolut zentriert (war auf dem iPhone leicht verschoben). Bitte am iPhone prüfen. Session-Ende.

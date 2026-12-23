@@ -688,3 +688,7 @@ header .wrap{min-height:52px}
 /* Wisch-Aktion als Pille (wie Erinnerungen, iOS 26) */
 .row-z .zswipe{background:#fff;padding:0 12px 0 0;color:#fff}
 .row-z .zswpill{display:flex;align-items:center;justify-content:center;width:84px;height:34px;border-radius:17px;background:#e5484d;font-size:15px;font-weight:600}
+
+/* Mikrofon erst zeigen, wenn man in die Hinzufügen-Zeile getippt hat (oder während es zuhört) */
+.addrow .addmic{display:none}
+.addrow:focus-within .addmic,.addrow.listening .addmic{display:flex}
