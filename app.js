@@ -443,14 +443,21 @@ function markJump(){
   document.querySelectorAll('.jump button').forEach(b=>b.classList.toggle('on', b.dataset.st===cur));
 }
 window.addEventListener('scroll', ()=>requestAnimationFrame(markJump), {passive:true});
+/* Kachel in den Standardlisten: Antippen setzt sie auf die Einkaufsliste (✓), nochmal antippen nimmt sie wieder runter.
+   Ist sie drauf, erscheint links vom Häkchen der Zähler − n +. */
 function listRow(i){
   const q = i.qty||1;
-  return `<div class="tile ${i.need?'on':''}" id="row-${i.id}" ${i.need?'':`onclick="incItem('${i.id}')"`}>
+  return `<div class="tile ${i.need?'on':''}" id="row-${i.id}" onclick="toggleTile('${i.id}')">
     <span class="ticon">${itemEmoji(i)}</span>
     <span class="tname">${esc(i.name)}</span>
-    ${i.need ? `<button class="tbtn del" onclick="event.stopPropagation();decItem('${i.id}')" aria-label="${q>1?'eins weniger':'vom Zettel nehmen'}">${q>1?ICON_MINUS:ICON_TRASH}</button><b class="tcount">${q}</b>` : ''}
-    <button class="tbtn add" onclick="event.stopPropagation();incItem('${i.id}')" aria-label="dazu">${ICON_PLUS}</button>
+    ${i.need ? `<span class="tcounter" onclick="event.stopPropagation()"><button class="tbtn" ${q<=1?'disabled':''} onclick="decItem('${i.id}')" aria-label="eins weniger">${ICON_MINUS}</button><b class="tcount">${q}</b><button class="tbtn" onclick="incItem('${i.id}')" aria-label="eins mehr">${ICON_PLUS}</button></span>` : ''}
+    <span class="tcheck" aria-label="${i.need?'von der Einkaufsliste nehmen':'auf die Einkaufsliste'}">${i.need?ICON_CHECK:ICON_PLUS}</span>
   </div>`;
+}
+function toggleTile(id){
+  const i = data.items[id];
+  if(i.need){ i.need = false; i.got = false; i.qty = 1; } else { i.need = true; i.got = false; i.qty = 1; }
+  i.updatedAt = now(); save(); if(navigator.vibrate) navigator.vibrate(10); refreshRow(id);
 }
 function incItem(id){
   const i = data.items[id];
@@ -459,7 +466,7 @@ function incItem(id){
 }
 function decItem(id){
   const i = data.items[id];
-  if((i.qty||1) > 1) i.qty--; else { i.need = false; i.got = false; i.qty = 1; }
+  if((i.qty||1) > 1) i.qty--; else return;
   i.updatedAt = now(); save(); if(navigator.vibrate) navigator.vibrate(10); refreshRow(id);
 }
 /* Liste bearbeiten: Artikel aus der Standardliste nehmen oder neue aufnehmen */
