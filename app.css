@@ -461,3 +461,7 @@ nav .wrap,.fabwrap,.hpill,.segctl{background:var(--pill-bg);backdrop-filter:blur
 .segctl button .stile{width:20px;height:20px;color:inherit}
 .segctl button .stile svg{width:20px;height:20px;stroke-width:1.9}
 header .wrap{min-height:60px}
+/* Umschalter: volle Breite, dafür flach (zwei gleich breite Pillen) */
+.segctl{display:flex;padding:3px;border-radius:22px;margin:2px 0 12px}
+.segctl button{flex:1;justify-content:center;height:38px;padding:0 10px;border-radius:19px;font-size:14px}
+.segctl button .stile,.segctl button .stile svg{width:17px;height:17px}
