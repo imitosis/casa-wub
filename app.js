@@ -847,24 +847,29 @@ function micInto(storeId){
   micStore = storeId; micRestarts = 0; startRecog();
   markMic();
 }
+// iPhone-Safari kommt mit „durchgehend zuhören“ nicht zuverlässig klar. Deshalb: ein Satz pro Durchgang,
+// am Ende eintragen und sofort wieder zuhören – fühlt sich an wie durchgehend.
+let micHeard = '';
 function startRecog(){
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition; if(!SR || !micStore) return;
-  recog = new SR(); recog.lang = 'de-AT'; recog.interimResults = true; recog.continuous = true;
+  micHeard = '';
+  recog = new SR(); recog.lang = 'de-AT'; recog.interimResults = true; recog.continuous = false;
   recog.onresult = ev => {
-    const inp = document.getElementById('add-'+micStore);
-    let interim = '';
-    for(let k = ev.resultIndex; k < ev.results.length; k++){
-      const r = ev.results[k], txt = r[0].transcript.trim();
-      if(r.isFinal){ if(txt) addSpokenTo(micStore, txt); } else interim += txt + ' ';
-    }
-    const inp2 = document.getElementById('add-'+micStore); if(inp2) inp2.value = interim.trim();
+    micHeard = [...ev.results].map(r=>r[0].transcript).join(' ').trim();
+    const inp = document.getElementById('add-'+micStore); if(inp) inp.value = micHeard;
   };
-  recog.onend = () => { if(micStore && micRestarts++ < 30){ try{ startRecog(); }catch(e){ stopMic(); } } else stopMic(); };
+  recog.onend = () => {
+    const id = micStore, txt = micHeard; micHeard = '';
+    if(id && txt) addSpokenTo(id, txt);
+    if(micStore && micRestarts++ < 60) setTimeout(()=>{ if(micStore) startRecog(); }, 250); else stopMic();
+  };
   recog.onerror = e => { if(e.error === 'not-allowed' || e.error === 'service-not-allowed'){ const id = micStore; stopMic(); const inp = document.getElementById('add-'+id); if(inp) inp.focus(); toast('Tipp auf das 🎤 der Tastatur und sprich'); } };
   try{ recog.start(); }catch(e){}
 }
+// Füllwörter wie „äh“, „ähm“, „hm“ nicht eintragen
+function dropFillers(t){ return t.split(/\s+/).filter(w=>!/^(ä+h*m*|ö+h*m*|e+h+m*|h+m+|m+h+|äh+m+|öh+m+)[,.!?]*$/i.test(w)).join(' ').trim(); }
 function addSpokenTo(storeId, text){
-  const parts = text.split(/\s*(?:,|;|\n|\bund\b)\s*/i).map(x=>x.trim()).filter(Boolean);
+  const parts = dropFillers(text).split(/\s*(?:,|;|\n|\bund\b)\s*/i).map(x=>dropFillers(x.trim())).filter(Boolean);
   parts.forEach(p=>{
     const pq = parseQty(p); if(!pq.name) return;
     const name = pq.name.charAt(0).toUpperCase() + pq.name.slice(1);

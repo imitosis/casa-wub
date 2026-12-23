@@ -76,7 +76,7 @@ Ausgangspunkt ist die Version vom 22.12. abends (siehe unten). Dabei beachten / 
 
 **23.12. 16:46:** Standardlisten-Häkchen ausgewählt = zarter Kreis in Listenfarbe mit Häkchen (statt schwarz/blau); − bei Menge 1 ausgegraut (bleibt so); Listen-Chips in einer Zeile, seitlich wischbar.
 
-**23.12. 16:50:** Mikro bleibt an: jede gesprochene Zeile wird sofort eingetragen, bis man nochmal aufs Mikro tippt (startet nach Pausen automatisch neu). Auf echtem iPhone testen!
+**23.12. 16:50:** Mikro bleibt an: ein Satz pro Durchgang (iPhone-tauglich), wird am Ende eingetragen und hört sofort wieder zu, bis man nochmal aufs Mikro tippt. Füllwörter (äh, ähm, hm) werden ignoriert. Hinweistext grau. Auf echtem iPhone testen!
 
 **Morgen auch: kleine Analyse & Recherche (Babsi, 22.12. 22:30):** Am Handy wird oft viel kleinere Schrift genutzt, und Icons sind teils echt klein – trotzdem gut klickbar. Wie machen das gute Apps (Schriftgrößen, Icon-Größen vs. Tippfläche)? Ergebnis in die Typografie des Einkaufszettel-Wireframes einfließen lassen.
 
