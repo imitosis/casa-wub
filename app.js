@@ -792,7 +792,8 @@ function renderZettel(){
         ${shut ? '' : `${groupsHtml(groups, zRow)}${addRow(st.id, 'Hinzufügen')}`}
       </div></section>`;
   }).join('');
-  return `<div class="${render.lastView==='zettel'?'':'fade-in'}">${head}${body}
+  const zs = `<div class="sticktop"><div class="sortsearch zsearch"><span class="sicon"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg></span><input id="z-q" placeholder="Suchen oder hinzufügen" maxlength="60" autocomplete="off" autocapitalize="sentences" enterkeyhint="done" oninput="zSearch(this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();zEnter()}"><button class="sclear" onpointerdown="event.preventDefault()" onclick="zClear()" aria-label="Leeren">${ICON_X}</button></div><div class="zresults" id="z-res"></div></div>`;
+  return `<div class="${render.lastView==='zettel'?'':'fade-in'}">${head}${zs}${body}
     <button class="btn soft block newlist" onclick="openNewList()">${ICON_PLUS} Neue Liste</button></div>`;
 }
 /* Eigene Listen anlegen, umbenennen, löschen */
@@ -1009,6 +1010,38 @@ function addInline(storeId, inp){
   save(); render();
   const again = document.getElementById('add-'+storeId); if(again) again.focus();
 }
+/* Suchen oder hinzufügen auf der Einkaufsliste: Vorschläge aus den Standards (alle Listen),
+   sonst als neuer Artikel – automatisch auf den passenden Zettel. „2 Milch“ = Menge 2. */
+function zSearch(v){
+  const box = document.getElementById('z-res'); if(!box) return;
+  const pq = parseQty(v), q = pq.name.toLowerCase();
+  document.querySelector('.zsearch')?.classList.toggle('has', !!v.trim());
+  if(!q){ box.innerHTML = ''; return; }
+  const hits = liveItems().filter(i=>(i.standard!==false || i.former) && i.name.toLowerCase().includes(q))
+    .sort((a,b)=>(b.name.toLowerCase().startsWith(q)) - (a.name.toLowerCase().startsWith(q)) || a.name.localeCompare(b.name,'de')).slice(0,6);
+  const exact = hits.some(i=>i.name.toLowerCase()===q);
+  const guessStore = findStore(storeOf(guessSection(pq.name)));
+  box.innerHTML = hits.map(i=>{ const st = findStore(storeOf(i.section)); return `<button class="zres ${i.need?'on':''}" onpointerdown="event.preventDefault()" onclick="zPick('${i.id}')"><span class="ticon sm">${itemEmoji(i)}</span><span class="grow">${esc(i.name)}</span><span class="zst store-${st.id}" ${storeStyle(st)}>${esc(st.name)}</span>${i.need?'<span class="zon">✓ drauf</span>':''}</button>`; }).join('')
+    + (exact ? '' : `<button class="zres new" onpointerdown="event.preventDefault()" onclick="zAddNew()">${ICON_PLUS}<span class="grow">„${esc(pq.name)}“ hinzufügen</span><span class="zst store-${guessStore.id}" ${storeStyle(guessStore)}>${esc(guessStore.name)}</span></button>`);
+}
+function zPick(id){
+  const i = data.items[id], pq = parseQty(document.getElementById('z-q').value);
+  i.need = true; i.got = false; i.qty = pq.qty; i.updatedAt = now(); save();
+  toast(`${i.name} steht auf der Einkaufsliste`); zAfter();
+}
+function zAddNew(){
+  const pq = parseQty(document.getElementById('z-q').value); if(!pq.name) return;
+  const name = pq.name.charAt(0).toUpperCase() + pq.name.slice(1);
+  const it = {id:uid(), name, section:guessSection(name), standard:false, need:true, qty:pq.qty, updatedAt:now()}; data.items[it.id] = it; save();
+  toast(`${name} → ${findStore(storeOf(it.section)).name}`); zAfter();
+}
+function zEnter(){
+  const pq = parseQty(document.getElementById('z-q').value), q = pq.name.toLowerCase(); if(!q) return;
+  const hit = liveItems().find(i=>(i.standard!==false || i.former) && i.name.toLowerCase()===q);
+  hit ? zPick(hit.id) : zAddNew();
+}
+function zAfter(){ render(); const n = document.getElementById('z-q'); if(n){ n.focus(); } }
+function zClear(){ const n = document.getElementById('z-q'); if(n){ n.value=''; zSearch(''); } }
 function renderFull(){
   const st = findStore(ui.full);
   const entry = byStore(liveItems().filter(i=>i.need)).find(([s])=>s.id===ui.full);
