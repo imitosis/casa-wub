@@ -630,3 +630,7 @@ body.dragging{-webkit-user-select:none;user-select:none;overflow:hidden}
 .tile.on .tcheck{color:#fff}
 .tile.on .tcheck::before{background:var(--ink);border-color:var(--ink)}
 .tile.on .tcheck .ic{width:12px;height:12px;stroke-width:3.2}
+/* Listen-Chips: eine Zeile, nach rechts wischbar statt Umbruch */
+.segrow .segctl{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;margin:0 calc(-1 * var(--m));padding:0 var(--m)}
+.segrow .segctl::-webkit-scrollbar{display:none}
+.segrow .segctl > *{flex:none}
