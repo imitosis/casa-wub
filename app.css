@@ -418,3 +418,21 @@ body[data-area=settings] .pagehead{display:none}
 .sortpage.prev{animation:slidePrev .25s ease}
 @keyframes slideNext{from{transform:translateX(40px);opacity:0}to{transform:none;opacity:1}}
 @keyframes slidePrev{from{transform:translateX(-40px);opacity:0}to{transform:none;opacity:1}}
+/* ===== 23.12. 13:05 – „weiß & klar“ =====
+   Weißer Grund, Zettel mit feiner Kontur und weichem Schatten, Kopf weiß statt Pastellfläche;
+   Farbe nur im runden Symbol (weißes Zeichen auf kräftiger Listenfarbe, wie die Listen-Symbole in Erinnerungen). */
+:root{--bg:#ffffff;--chip:#f1f1f5;--line:#ececf1}
+header{background:#fff}
+.zcard{border-radius:16px;box-shadow:0 0 0 1px #ececf1,0 2px 6px rgba(30,30,60,.04),0 10px 28px -14px rgba(30,30,60,.14)}
+.store-h.tap,.zcard .store-h{background:#fff!important;border-bottom:1px solid var(--line)!important;color:var(--ink)}
+.store-h .htxt > span,.store-h .grow{color:var(--ink)!important;font-size:16px;font-weight:650}
+.store-h .stile{width:28px;height:28px;border-radius:50%;background:var(--st);color:#fff;display:grid!important;place-items:center}
+.store-h .stile svg{width:16px;height:16px;stroke-width:2.2}
+.hbtn,.store-h .openbtn{color:var(--muted)}
+.store-h .openbtn{background:var(--chip);box-shadow:none}
+.htxt small{color:var(--muted)!important;opacity:1}
+.tile{background:#fff;border-color:var(--line)}
+.ticon{background:var(--chip)}
+nav .wrap{background:rgba(255,255,255,.94)}
+.segctl{background:var(--chip)}
+.sheet{background:rgba(250,250,252,.78)}
