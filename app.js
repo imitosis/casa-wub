@@ -145,7 +145,7 @@ function render(){
   document.body.classList.toggle('nonav', !tabs.length);
   document.body.classList.toggle('shopping', !!ui.full && ui.tab==='zettel');
   updateNavBadge();
-  $('#fab').style.display = (ui.tab==='money' || ui.tab==='zettel') ? '' : 'none';
+  $('#fab').style.display = ui.tab==='money' ? '' : 'none';
   $('#fab').classList.toggle('voice', ui.tab==='zettel');
   $('#fab .fab').innerHTML = ui.tab==='zettel' ? ICON_MIC+'<span class="sr">Sprechen</span>' : '<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span class="sr">Neue Ausgabe</span>';
   document.body.dataset.area = ui.tab==='money' ? 'money' : ui.tab==='settings' ? 'settings' : 'shop';
@@ -623,6 +623,23 @@ function startListening(){
   if(hint) hint.textContent = 'Ich höre zu … einfach sprechen.';
   try{ recog.start(); }catch(e){}
 }
+// Mikro direkt im Zettel: gesprochene Artikel landen auf genau diesem Zettel
+function micInto(storeId){
+  const inp = document.getElementById('add-'+storeId); if(!inp) return;
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if(!SR){ inp.focus(); toast('Tipp auf das 🎤 der Tastatur und sprich'); return; }
+  try{ recog && recog.abort(); }catch(e){}
+  recog = new SR(); recog.lang = 'de-AT'; recog.interimResults = true;
+  const row = inp.closest('.addrow'); row.classList.add('listening'); inp.placeholder = 'Ich höre zu …';
+  recog.onresult = ev => { inp.value = [...ev.results].map(r=>r[0].transcript).join(' '); };
+  recog.onend = () => {
+    row.classList.remove('listening'); inp.placeholder = 'Hinzufügen';
+    const parts = inp.value.split(/\s*(?:,|;|\n|\bund\b)\s*/i).map(x=>x.trim()).filter(Boolean);
+    parts.forEach(p=>{ inp.value = p; addInline(storeId, inp); });
+  };
+  recog.onerror = () => { row.classList.remove('listening'); inp.focus(); toast('Tipp auf das 🎤 der Tastatur und sprich'); };
+  try{ recog.start(); }catch(e){ inp.focus(); }
+}
 function addSpoken(text){
   try{ recog && recog.abort(); }catch(e){}
   const added = addParsed(text);
@@ -645,7 +662,7 @@ function addParsed(text){
 }
 // Hinzufügen direkt auf dem Zettel (wie „Listeneintrag“ bei Google Keep)
 function addRow(storeId, ph){
-  return `<form class="addrow" onclick="event.stopPropagation()" onsubmit="event.preventDefault();addInline('${storeId}',this.elements.n)"><span class="addic">${ICON_PLUS}</span><input name="n" id="add-${storeId}" placeholder="${ph}" maxlength="60" autocomplete="off" autocapitalize="sentences" enterkeyhint="send" oninput="suggest(this,'list','${storeId}')"><button type="submit" class="addgo" aria-label="Hinzufügen">Hinzufügen</button></form><div class="sugg" id="sugg-${storeId}" onclick="event.stopPropagation()"></div>`;
+  return `<form class="addrow" onclick="event.stopPropagation()" onsubmit="event.preventDefault();addInline('${storeId}',this.elements.n)"><span class="addic">${ICON_PLUS}</span><input name="n" id="add-${storeId}" placeholder="${ph}" maxlength="60" autocomplete="off" autocapitalize="sentences" enterkeyhint="send" oninput="suggest(this,'list','${storeId}')"><button type="button" class="addmic" onpointerdown="event.preventDefault()" onclick="micInto('${storeId}')" aria-label="Sprechen">${ICON_MIC}</button><button type="submit" class="addgo" aria-label="Hinzufügen">Hinzufügen</button></form><div class="sugg" id="sugg-${storeId}" onclick="event.stopPropagation()"></div>`;
 }
 /* Vorschläge beim Tippen (ohne KI: Wortanfang zuerst, dann enthält)
    Einkaufszettel: aus den Standards (und „Früher dabei“), was noch nicht drauf ist.

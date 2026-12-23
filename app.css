@@ -343,3 +343,18 @@ input,select,textarea,.addrow input,.ename{font-size:16px}
 .toast.act{gap:4px;padding:6px 6px 6px 16px}
 .toast.act button{background:transparent;color:#8ab4ff;padding:0 10px}
 .toast.act button:last-child:not(.undo){background:var(--blue);color:#fff}
+/* farbiger Kopf zurück (23.12.) + Mikro in der Hinzufügen-Zeile */
+.store-h.tap{background:var(--paper);border-bottom:1px solid color-mix(in srgb,var(--st) 18%,transparent);margin-bottom:4px}
+.store-h .htxt > span{font-size:18px;color:var(--st-ink)}
+.store-h .stile{display:grid}
+.hbtn{color:var(--st-ink)}
+.zcard.shut .store-h{margin-bottom:0;border-bottom:0}
+.htxt small{color:var(--st-ink);opacity:.7}
+.addmic{flex:none;width:44px;height:44px;display:grid;place-items:center;color:var(--muted)}
+.addmic svg{width:20px;height:20px;stroke-width:1.8}
+.addrow.listening .addmic{color:#fff}
+.addrow.listening .addmic::before{content:"";position:absolute;width:34px;height:34px;border-radius:50%;background:var(--danger);animation:pulse 1s ease-in-out infinite}
+.addmic{position:relative}
+.addmic svg{position:relative}
+@keyframes pulse{50%{transform:scale(1.15);opacity:.8}}
+.addrow:focus-within .addmic{display:none}
