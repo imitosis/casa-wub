@@ -680,3 +680,7 @@ header .wrap{min-height:52px}
 /* Wischen zum Löschen */
 .row-z .zline{position:relative;z-index:1;background:#fff;will-change:transform}
 .row-z .zswipe{position:absolute;right:0;top:0;bottom:0;width:100%;display:flex;align-items:center;justify-content:flex-end;padding:0 18px;border:0;background:#e5484d;color:#fff;font:inherit;font-size:15px;font-weight:600;z-index:0;cursor:pointer}
+
+.row-z .zline{min-width:0;overflow:hidden}
+.row-z .zline .zmain{min-width:0}
+.row-z .zline .zname{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
