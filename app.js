@@ -34,6 +34,9 @@ const NAV = {
 const NAV_TABS = {hub:['zettel','liste'], groceries:['zettel','liste'], money:[]};
 const ENTRY = ENTRIES[window.WUB_ENTRY] ? window.WUB_ENTRY : 'hub';
 const START = new URLSearchParams(location.search).get('start');
+// iPhone zoomt beim Antippen in Felder unter 16px. maximum-scale=1 verhindert nur dieses Auto-Zoomen –
+// iOS erlaubt das Vergrößern mit zwei Fingern trotzdem. Nur am iPhone/iPad setzen (Android würde sonst Zoomen sperren).
+if(/iPhone|iPad|iPod/.test(navigator.userAgent)){ const vp = document.querySelector('meta[name=viewport]'); if(vp && !/maximum-scale/.test(vp.content)) vp.content += ', maximum-scale=1'; }
 const LS_DATA = 'casawub.data.v1';
 const LS_CONF = 'casawub.conf.v1';
 

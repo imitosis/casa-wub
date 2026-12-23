@@ -358,3 +358,7 @@ input,select,textarea,.addrow input,.ename{font-size:16px}
 .addmic svg{position:relative}
 @keyframes pulse{50%{transform:scale(1.15);opacity:.8}}
 .addrow:focus-within .addmic{display:none}
+/* Artikel etwas kleiner, dafür minimal kräftiger (23.12.) */
+.zname,.row-z .qty,.zcard .addrow input{font-size:15.5px}
+.zname{font-weight:450;letter-spacing:-.005em}
+.row-z{min-height:42px}
