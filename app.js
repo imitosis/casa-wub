@@ -403,9 +403,10 @@ function renderListe(){
   const have = Object.fromEntries(byStore(items).map(([st,g])=>[st.id,g]));
   const stores = BASE_STORES.filter(st=>SORT_STORES.includes(st.id)).map(st=>[st, have[st.id]||[]]);
   const cur = SORT_STORES.includes(ui.sortStore) ? ui.sortStore : SORT_STORES[0];
-  const jump = `<div class="segrow"><div class="segctl">${stores.map(([st])=>`<button class="store-${st.id} ${st.id===cur?'on':''}" onclick="showSort('${st.id}')"><span class="stile">${STORE_ICON[st.id]}</span>${esc(st.name)}</button>`).join('')}</div><button class="pillbtn ${ui.sortEdit?'on':''}" onclick="toggleSortEdit()" aria-label="${ui.sortEdit?'Fertig':'Liste bearbeiten'}">${ui.sortEdit?ICON_CHECK:ICON_PEN}</button></div>`;
+  const jump = `<div class="segrow"><div class="segctl">${stores.map(([st])=>`<button class="store-${st.id} ${st.id===cur?'on':''}" onclick="showSort('${st.id}')"><span class="stile">${STORE_ICON[st.id]}</span>${esc(st.name)}</button>`).join('')}</div></div>`;
   const body = stores.filter(([st])=>st.id===cur).map(([st, groups]) => `
     <section class="store store-${st.id}" id="sort-${st.id}"><div class="card zcard">
+      ${storeHead(st, `<button class="pillbtn ${ui.sortEdit?'on':''}" onclick="toggleSortEdit()" aria-label="${ui.sortEdit?'Fertig':'Liste bearbeiten'}">${ui.sortEdit?ICON_CHECK:ICON_PEN}</button>`)}
       ${ui.sortEdit ? editBody(st.id, groups) : (groups.length ? groups.map(([sec, is]) => `${sec?`<div class="sec">${esc(sec)}</div>`:''}<div class="tiles">${is.map(listRow).join('')}</div>`).join('') : `<div class="zempty">Noch leer – über den Stift Artikel hinzufügen</div>`)}
     </div></section>`).join('');
   const editAdd = ui.sortEdit ? `<div class="editadd"><form class="addrow boxed" onsubmit="event.preventDefault();addStd('${cur}',this.elements.n)"><span class="addic">${ICON_PLUS}</span><input name="n" id="edit-add" placeholder="Neuer Artikel für ${esc(findStore(cur).name)}" maxlength="60" autocomplete="off" autocapitalize="sentences" enterkeyhint="send" oninput="suggest(this,'edit','${cur}')"></form><div class="sugg" id="sugg-edit"></div></div>` : '';

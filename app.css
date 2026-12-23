@@ -536,3 +536,7 @@ body.navsettings header{position:relative}
 .movechips button .stile svg{width:18px;height:18px}
 .movechips button.on{background:var(--paper);color:var(--st-ink);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--st) 40%,transparent)}
 .segctl.movechips{background:transparent;box-shadow:none;padding:0;margin:0;border-radius:0;backdrop-filter:none;-webkit-backdrop-filter:none}
+/* Standardlisten: Kartenkopf mit Titel wieder da, Stift rechts im Kopf */
+.sortpage .zcard .store-h{min-height:52px;padding:0 10px 0 16px;margin-bottom:4px}
+.sortpage .zcard .store-h .pillbtn{width:36px;height:36px}
+.sortpage .zcard{padding-top:0}
