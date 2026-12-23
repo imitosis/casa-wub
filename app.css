@@ -472,3 +472,12 @@ header .wrap{min-height:60px}
 .pillbtn svg{width:19px;height:19px;stroke-width:1.9}
 .sortpage .zcard{padding-top:2px}
 .sortpage .zcard > .sec:first-child{padding-top:10px}
+/* 23.12. 16:08 – ausgewählte Kachel neutral statt Pastell; Umschalter bleibt beim Scrollen oben */
+.tile.on{background:#f2f2f6;border-color:#e2e2ea;color:var(--ink);font-weight:600}
+.tile.on .ticon{background:#fff}
+.tile.on .tbtn.add{background:#fff;color:var(--ink)}
+.tile.on .tbtn.del{color:var(--ink-2)}
+.tcount{color:var(--ink)}
+header{position:relative}
+body.navsettings header{position:relative}
+.segrow{position:sticky;top:calc(8px + var(--safe-t));z-index:12}
