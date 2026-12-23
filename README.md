@@ -2,6 +2,11 @@
 
 > ## 📍 Breadcrumb – hier weitermachen (Stand 22.12.2026)
 
+**Breadcrumb von Babsi (23.12. 11:05) – nächstes Mal in dieser Reihenfolge:**
+1. **Dropbox-Konto checken** – beide Handys, jede Homescreen-App mit demselben Konto (Babsis) verbunden? Danach im Browser bei dropbox.com wieder abmelden. Einstieg umbauen: erst Dropbox, dann nur „Wer bin ich?“.
+2. **Design**
+3. **Farben und Schrift nochmal optimieren**
+
 **Nächstes Mal ZUERST: Synchronisierung mit Werner (23.12.)**
 - Problem: Babsi und Werner sehen nicht dieselben Daten.
 - Wahrscheinliche Ursache: Die App nutzt einen Dropbox-App-Ordner. Der gehört immer dem Dropbox-Konto, mit dem man sich verbindet – App-Ordner lassen sich nicht zwischen zwei Konten teilen. Gemeinsam geht es nur, wenn beide Handys (jede Homescreen-App einzeln) mit DEMSELBEN Dropbox-Konto verbunden sind.
