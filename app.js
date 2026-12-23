@@ -139,7 +139,7 @@ const who = k => conf.me===k ? 'Du' : nm(k);
 /* ============ Ansicht ============ */
 let ui = {tab:ENTRIES[ENTRY].tab, cat:'all', full:null};
 
-function go(tab){ ui.tab = tab; ui.full = null; ui.sortEdit = false; render(); }
+function go(tab){ if(micStore) stopMic(); ui.tab = tab; ui.full = null; ui.sortEdit = false; render(); }
 function updateNavBadge(){ const b = document.querySelector('nav [data-tab=zettel] .badge'); if(!b) return; const n = liveItems().filter(i=>i.need && !i.got).length; b.textContent = n || ''; b.style.display = n ? '' : 'none'; }
 
 function render(){
@@ -835,23 +835,52 @@ function startListening(){
   if(hint) hint.textContent = 'Ich höre zu … einfach sprechen.';
   try{ recog.start(); }catch(e){}
 }
-// Mikro direkt im Zettel: gesprochene Artikel landen auf genau diesem Zettel
+// Mikro direkt im Zettel: bleibt an, bis man nochmal aufs Mikro tippt.
+// Jede gesprochene Zeile (Pause) wird sofort eingetragen; „und“/Komma trennen mehrere Dinge.
+let micStore = null, micRestarts = 0;
 function micInto(storeId){
-  const inp = document.getElementById('add-'+storeId); if(!inp) return;
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if(micStore === storeId){ stopMic(); return; }
+  stopMic();
+  const inp = document.getElementById('add-'+storeId); if(!inp) return;
   if(!SR){ inp.focus(); toast('Tipp auf das 🎤 der Tastatur und sprich'); return; }
-  try{ recog && recog.abort(); }catch(e){}
-  recog = new SR(); recog.lang = 'de-AT'; recog.interimResults = true;
-  const row = inp.closest('.addrow'); row.classList.add('listening'); inp.placeholder = 'Ich höre zu …';
-  recog.onresult = ev => { inp.value = [...ev.results].map(r=>r[0].transcript).join(' '); };
-  recog.onend = () => {
-    row.classList.remove('listening'); inp.placeholder = 'Hinzufügen';
-    const parts = inp.value.split(/\s*(?:,|;|\n|\bund\b)\s*/i).map(x=>x.trim()).filter(Boolean);
-    parts.forEach(p=>{ inp.value = p; addInline(storeId, inp); });
-  };
-  recog.onerror = () => { row.classList.remove('listening'); inp.focus(); toast('Tipp auf das 🎤 der Tastatur und sprich'); };
-  try{ recog.start(); }catch(e){ inp.focus(); }
+  micStore = storeId; micRestarts = 0; startRecog();
+  markMic();
 }
+function startRecog(){
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition; if(!SR || !micStore) return;
+  recog = new SR(); recog.lang = 'de-AT'; recog.interimResults = true; recog.continuous = true;
+  recog.onresult = ev => {
+    const inp = document.getElementById('add-'+micStore);
+    let interim = '';
+    for(let k = ev.resultIndex; k < ev.results.length; k++){
+      const r = ev.results[k], txt = r[0].transcript.trim();
+      if(r.isFinal){ if(txt) addSpokenTo(micStore, txt); } else interim += txt + ' ';
+    }
+    const inp2 = document.getElementById('add-'+micStore); if(inp2) inp2.value = interim.trim();
+  };
+  recog.onend = () => { if(micStore && micRestarts++ < 30){ try{ startRecog(); }catch(e){ stopMic(); } } else stopMic(); };
+  recog.onerror = e => { if(e.error === 'not-allowed' || e.error === 'service-not-allowed'){ const id = micStore; stopMic(); const inp = document.getElementById('add-'+id); if(inp) inp.focus(); toast('Tipp auf das 🎤 der Tastatur und sprich'); } };
+  try{ recog.start(); }catch(e){}
+}
+function addSpokenTo(storeId, text){
+  const parts = text.split(/\s*(?:,|;|\n|\bund\b)\s*/i).map(x=>x.trim()).filter(Boolean);
+  parts.forEach(p=>{
+    const pq = parseQty(p); if(!pq.name) return;
+    const name = pq.name.charAt(0).toUpperCase() + pq.name.slice(1);
+    const ex = liveItems().find(i=>i.name.toLowerCase()===name.toLowerCase());
+    if(ex){ ex.need = true; ex.got = false; ex.qty = pq.qty; ex.updatedAt = now(); }
+    else { const it = {id:uid(), name, section:sectionFor(storeId, name), standard:false, need:true, qty:pq.qty, updatedAt:now()}; data.items[it.id] = it; }
+  });
+  save(); render(); markMic();
+}
+function markMic(){
+  document.querySelectorAll('.addrow.listening').forEach(r=>{ r.classList.remove('listening'); const i = r.querySelector('input'); if(i) i.placeholder = 'Hinzufügen'; });
+  if(!micStore) return;
+  const inp = document.getElementById('add-'+micStore); if(!inp) return;
+  inp.closest('.addrow').classList.add('listening'); inp.placeholder = 'Ich höre zu … (nochmal tippen = fertig)';
+}
+function stopMic(){ const r = recog; micStore = null; try{ r && r.stop(); }catch(e){} markMic(); }
 function addSpoken(text){
   try{ recog && recog.abort(); }catch(e){}
   const added = addParsed(text);

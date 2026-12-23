@@ -637,3 +637,5 @@ body.dragging{-webkit-user-select:none;user-select:none;overflow:hidden}
 /* ausgewähltes Häkchen: zart in der Listenfarbe statt schwarz */
 .tile.on .tcheck{color:var(--st-ink)}
 .tile.on .tcheck::before{background:var(--paper);border-color:color-mix(in srgb,var(--st) 50%,transparent)}
+.addrow.listening .addic{display:none}
+.addrow.listening input::placeholder{color:var(--danger)}
