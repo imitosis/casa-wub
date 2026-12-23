@@ -579,8 +579,8 @@ function removeStd(id, storeId){
 }
 function addStd(storeId, inp){
   const name = inp.value.trim(); if(!name) return; inp.value = '';
-  const ex = liveItems().find(i=>i.name.toLowerCase()===name.toLowerCase());
-  if(ex){ ex.standard = true; ex.former = false; ex.section = storeOf(ex.section)===storeId ? ex.section : sectionFor(storeId, name); ex.updatedAt = now(); }
+  const ex = liveItems().find(i=>i.name.toLowerCase()===name.toLowerCase() && storeOf(i.section)===storeId);  // andere Listen bleiben unberührt
+  if(ex){ ex.standard = true; ex.former = false; ex.updatedAt = now(); }
   else { const it = {id:uid(), name, section:sectionFor(storeId, name), standard:true, need:false, qty:1, updatedAt:now()}; data.items[it.id] = it; }
   save(); render(); refreshEdit(storeId);
   setTimeout(()=>{ const n = $('#edit-add'); n && n.focus(); }, 50);
@@ -989,7 +989,7 @@ function addSpokenTo(storeId, text){
   parts.forEach(p=>{
     const pq = parseQty(p); if(!pq.name) return;
     const name = pq.name.charAt(0).toUpperCase() + pq.name.slice(1);
-    const ex = liveItems().find(i=>i.name.toLowerCase()===name.toLowerCase());
+    const ex = liveItems().find(i=>i.name.toLowerCase()===name.toLowerCase() && storeOf(i.section)===storeId);
     if(ex){ ex.need = true; ex.got = false; ex.qty = pq.qty; ex.updatedAt = now(); }
     else { const it = {id:uid(), name, section:sectionFor(storeId, name), standard:false, need:true, qty:pq.qty, updatedAt:now()}; data.items[it.id] = it; }
   });
@@ -1033,7 +1033,7 @@ function suggest(inp, mode, storeId){
   const box = document.getElementById(mode==='edit' ? 'sugg-edit' : 'sugg-'+storeId); if(!box) return;
   const q = inp.value.trim().toLowerCase();
   if(q.length < 2){ box.innerHTML = ''; return; }
-  const pool = liveItems().filter(i => mode==='edit' ? (i.former && i.standard===false) : ((i.standard!==false || i.former) && !i.need));
+  const pool = liveItems().filter(i => mode==='edit' ? (i.former && i.standard===false) : ((i.standard!==false || i.former) && !i.need && storeOf(i.section)===storeId));
   const hits = pool.filter(i=>i.name.toLowerCase().includes(q))
     .sort((a,b)=>(b.name.toLowerCase().startsWith(q)) - (a.name.toLowerCase().startsWith(q)) || a.name.localeCompare(b.name,'de')).slice(0,5);
   box.innerHTML = hits.map(i=>`<button type="button" onpointerdown="event.preventDefault()" onclick="pickSuggestion('${i.id}','${mode}','${storeId}')"><span>${itemEmoji(i)}</span>${esc(i.name)}</button>`).join('');
@@ -1062,11 +1062,11 @@ function addOnBlur(storeId, inp){ setTimeout(()=>{ if(!micStore && inp.isConnect
 function addInline(storeId, inp, noFocus){
   const pq = parseQty(inp.value); const name = pq.name; if(!name) return; inp.value = '';
   const toList = ui.tab==='zettel';
-  const ex = liveItems().find(i=>i.name.toLowerCase()===name.toLowerCase());
+  // Die Liste bestimmt der User: nur ein gleichnamiger Artikel IN DIESER Liste wird wiederverwendet, sonst neu in dieser Liste
+  const ex = liveItems().find(i=>i.name.toLowerCase()===name.toLowerCase() && storeOf(i.section)===storeId);
   let note = '';
   if(ex){
-    const where = findStore(storeOf(ex.section)).name;
-    if(toList){ note = ex.need && !ex.got ? `${ex.name} steht schon auf „${where}“` : (storeOf(ex.section)!==storeId || isCollapsed(storeOf(ex.section)) ? `${ex.name} → ${where}` : ''); ex.need = true; ex.got = false; ex.qty = pq.qty; }
+    if(toList){ if(ex.need && !ex.got) note = `${ex.name} steht schon drauf`; ex.need = true; ex.got = false; ex.qty = pq.qty; }
     else ex.standard = true;
     ex.updatedAt = now();
   }

@@ -93,6 +93,8 @@ Ausgangspunkt ist die Version vom 22.12. abends (siehe unten). Dabei beachten / 
 
 **23.12. 16:58:** Neue Standardliste mit gleichem Namen wie eine bestehende Liste (z. B. „Apotheke“, groß/klein egal) wird mit dieser verknüpft statt doppelt angelegt. Feste Listen (Sonstiges/Apotheke) lassen sich im Bearbeiten-Modus „aus den Standardlisten entfernen“ (bleiben auf der Einkaufsliste); eigene Listen „löschen“.
 
+**23.12. 21:05:** REGEL: Die Liste bestimmt der User. Eintippen/Sprechen in „Hinzufügen“ einer Liste landet immer in genau dieser Liste (gleichnamiger Artikel wird nur wiederverwendet, wenn er in derselben Liste ist; sonst neu). Vorschläge in der Zeile nur aus dieser Liste. Gilt auch für „Neuer Artikel“ in den Standardlisten (stiehlt nicht mehr aus anderen Listen). Nur das Suchfeld oben sortiert automatisch ein und zeigt die Liste vorher an.
+
 **23.12. 21:00:** (1) Einmal-Artikel in Standardliste übernehmen: nach links wischen → blaue Pille „＋ Standard“ (neben „Löschen“), mit Rückgängig. Beim Wischen verschwindet der Abhak-Kreis, damit das Wort lesbar bleibt. (2) „Jedes dritte Enter speichert nicht“: Enter wird jetzt direkt am Feld abgefangen (nicht nur übers Formular), mit Wartezeit bei iOS-Wortvorschlag. Außerdem Hinweis, wenn der Artikel woanders landet („Brot → Supermarkt“) oder schon drauf ist – vermutete Hauptursache: Artikel landete in einer anderen bzw. zugeklappten Liste. Am iPhone prüfen!
 
 **23.12. 20:50:** Zugeklappte Liste zeigt einen kleinen Punkt in Listenfarbe neben dem Namen, wenn etwas offen draufsteht (keine Zahl).
