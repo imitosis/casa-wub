@@ -35,6 +35,8 @@ Ausgangspunkt ist die Version vom 22.12. abends (siehe unten). Dabei beachten / 
 
 **23.12. 13:05 – Variante „weiß & klar“ (zum Ausprobieren):** weißer Hintergrund, Zettel mit feiner Kontur + weichem Schatten, Kopf weiß mit dunklem Titel, Farbe nur im runden Symbol (weißes Zeichen auf Listenfarbe). Vorher: graues iOS-Grau + farbige Pastell-Köpfe (Commit 398bca1) – zurück, falls die alte Variante besser war.
 
+**23.12. 16:00 – Designsystem für schwebende Bedienelemente:** Menü unten, ••• oben und Umschalter Supermarkt|Drogerie sind dieselbe Pille (weiß, durchscheinend, gleicher Schatten, 48px hoch + 4px Rand, aktiv = Hellblau).
+
 **Morgen auch: kleine Analyse & Recherche (Babsi, 22.12. 22:30):** Am Handy wird oft viel kleinere Schrift genutzt, und Icons sind teils echt klein – trotzdem gut klickbar. Wie machen das gute Apps (Schriftgrößen, Icon-Größen vs. Tippfläche)? Ergebnis in die Typografie des Einkaufszettel-Wireframes einfließen lassen.
 
 **Danach: Design testen.**
