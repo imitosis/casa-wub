@@ -665,7 +665,7 @@ function addParsed(text){
 }
 // Hinzufügen direkt auf dem Zettel (wie „Listeneintrag“ bei Google Keep)
 function addRow(storeId, ph){
-  return `<form class="addrow" onclick="event.stopPropagation()" onsubmit="event.preventDefault();addInline('${storeId}',this.elements.n)"><span class="addic">${ICON_PLUS}</span><input name="n" id="add-${storeId}" placeholder="${ph}" maxlength="60" autocomplete="off" autocapitalize="sentences" enterkeyhint="send" oninput="suggest(this,'list','${storeId}')"><button type="button" class="addmic" onpointerdown="event.preventDefault()" onclick="micInto('${storeId}')" aria-label="Sprechen">${ICON_MIC}</button><button type="submit" class="addgo" aria-label="Hinzufügen">Hinzufügen</button></form><div class="sugg" id="sugg-${storeId}" onclick="event.stopPropagation()"></div>`;
+  return `<form class="addrow" onclick="event.stopPropagation()" onsubmit="event.preventDefault();addInline('${storeId}',this.elements.n)"><span class="addic">${ICON_PLUS}</span><input name="n" id="add-${storeId}" placeholder="${ph}" maxlength="60" autocomplete="off" autocapitalize="sentences" enterkeyhint="send" oninput="suggest(this,'list','${storeId}')"><button type="button" class="addmic" onpointerdown="event.preventDefault()" onclick="micInto('${storeId}')" aria-label="Sprechen">${ICON_MIC}</button></form><div class="sugg" id="sugg-${storeId}" onclick="event.stopPropagation()"></div>`;
 }
 /* Vorschläge beim Tippen (ohne KI: Wortanfang zuerst, dann enthält)
    Einkaufszettel: aus den Standards (und „Früher dabei“), was noch nicht drauf ist.
