@@ -41,6 +41,12 @@ Ausgangspunkt ist die Version vom 22.12. abends (siehe unten). Dabei beachten / 
 
 **23.12. 16:08:** Ausgewählte Kachel neutral hellgrau statt Pastell (kein „Zuckerl-Stil“). Umschalter + Stift bleiben beim Scrollen oben kleben, Titel scrollt weg.
 
+**Designsystem – Rollen (23.12. 16:10, festgehalten):**
+- Navigation = schwebende weiße Pille, aktiv Hellblau (Menü unten, ••• oben)
+- Filter/Umschalter = zwei getrennte Chips mit feiner Kontur, aktiv dunkel gefüllt (Supermarkt | Drogerie), Stift als runder Kontur-Chip
+- Aktionen = blaue Knöpfe
+- Listenfarben nur in den runden Symbolen; Auswahl neutral grau
+
 **Morgen auch: kleine Analyse & Recherche (Babsi, 22.12. 22:30):** Am Handy wird oft viel kleinere Schrift genutzt, und Icons sind teils echt klein – trotzdem gut klickbar. Wie machen das gute Apps (Schriftgrößen, Icon-Größen vs. Tippfläche)? Ergebnis in die Typografie des Einkaufszettel-Wireframes einfließen lassen.
 
 **Danach: Design testen.**
