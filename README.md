@@ -29,7 +29,7 @@ Ausgangspunkt ist die Version vom 22.12. abends (siehe unten). Dabei beachten / 
 
 **23.12. umgesetzt (nach Skizze):** Einkaufsliste wie Apple Erinnerungen: Systemschrift, Zettel-Titel in Listenfarbe, Kategorie mit Linie, Artikel 17px, feine Linien über die ganze Zeile, Kreis rechts in 64px breiter Abhak-Zone. Text antippen = direkt bearbeiten (rechts erscheint ⓘ für Details: Menge, Hinweis-Tag, Kategorie). Farbiger Zettel-Kopf wieder da; 🎤 jetzt in jeder Hinzufügen-Zeile (statt groß unten). Abgehakt verschwindet → unten „Rückgängig“ (bei letztem Artikel zusätzlich „Ausgabe“). Keine Anzahl mehr. Tags (z. B. „Billa Plus“) unter dem Artikel.
 
-**23.12. 12:50:** Apotheke als feste Liste (grün, Kreuz-Symbol, Wörter wie Nasenspray/Ibuprofen landen automatisch dort). Drogerie-Symbol: Tropfen frei neben dem Spender. Einstellungen als dritter Reiter unten (wie WhatsApp), oben keine leere Zeile mehr; Sync-Fehler erscheint oben nur, wenn es einen gibt.
+**23.12. 12:50:** Apotheke als feste Liste (grün, Kreuz-Symbol, Wörter wie Nasenspray/Ibuprofen landen automatisch dort). Drogerie-Symbol: Tropfen frei neben dem Spender. Menü unten jetzt als iOS-Tab-Leiste über die ganze Breite: Einkaufsliste · Standardlisten · „Ich“ (Anfangsbuchstabe als Profilbild → Einstellungen); oben keine leere Zeile mehr; Sync-Fehler erscheint oben nur, wenn es einen gibt.
 
 **Morgen auch: kleine Analyse & Recherche (Babsi, 22.12. 22:30):** Am Handy wird oft viel kleinere Schrift genutzt, und Icons sind teils echt klein – trotzdem gut klickbar. Wie machen das gute Apps (Schriftgrößen, Icon-Größen vs. Tippfläche)? Ergebnis in die Typografie des Einkaufszettel-Wireframes einfließen lassen.
 

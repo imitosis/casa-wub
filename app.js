@@ -144,7 +144,10 @@ function updateNavBadge(){ const b = document.querySelector('nav [data-tab=zette
 
 function render(){
   const tabs = NAV_TABS[ENTRY];
-  $('#navwrap').innerHTML = tabs.map(t=>`<button data-tab="${t}" class="${ui.tab===t?'on':''}" onclick="go('${t}')"><span class="i">${NAV[t].icon}</span><span class="lb">${NAV[t].label}</span></button>`).join('');
+  // Menü unten wie die iOS-Tab-Leiste: volle Breite, gleich breite Reiter, Beschriftung immer sichtbar.
+  // „Einstellungen“ zeigt den Anfangsbuchstaben dessen, der dieses Handy nutzt (wie ein Profilbild).
+  const avatar = `<span class="avatar">${esc((conf.me ? nm(conf.me) : '?').charAt(0).toUpperCase())}</span>`;
+  $('#navwrap').innerHTML = tabs.map(t=>`<button data-tab="${t}" class="${ui.tab===t?'on':''}" onclick="go('${t}')"><span class="i">${t==='settings'?avatar:NAV[t].icon}</span><span class="lb">${t==='settings'?'Ich':NAV[t].label}</span></button>`).join('');
   document.querySelector('nav').style.display = tabs.length ? '' : 'none';
   document.body.classList.toggle('nonav', !tabs.length);
   document.body.classList.toggle('navsettings', tabs.includes('settings'));

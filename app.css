@@ -387,3 +387,16 @@ body.navsettings .jump{top:calc(0px + var(--safe-t))}
 body[data-area=settings] .pagehead{display:block;margin:4px 0 14px}
 body[data-area=settings] .pagehead h2{font-family:var(--font);font-size:28px;font-weight:700;letter-spacing:-.02em;font-variation-settings:normal}
 nav button{min-width:48px;padding:0 12px}
+/* Tab-Leiste über die ganze Breite (iOS-Standard) */
+nav{left:0;right:0;bottom:0}
+nav .wrap{display:flex;justify-content:space-around;gap:0;padding:6px 8px calc(4px + var(--safe-b));border-radius:0;background:rgba(249,249,251,.92);backdrop-filter:blur(20px) saturate(1.8);-webkit-backdrop-filter:blur(20px) saturate(1.8);box-shadow:none;border-top:.5px solid rgba(60,60,67,.18)}
+nav button{flex:1;flex-direction:column;gap:2px;height:auto;min-height:49px;padding:2px 0;border-radius:10px;background:transparent!important;color:#8a8a8e;font-size:10.5px;font-weight:500}
+nav button .lb{display:block!important}
+nav button.on{color:var(--blue)}
+nav button svg{width:25px;height:25px;stroke-width:1.8}
+.avatar{width:25px;height:25px;border-radius:50%;background:currentColor;display:grid;place-items:center}
+.avatar{color:#fff;background:#8a8a8e;font-size:13px;font-weight:700}
+nav button.on .avatar{background:var(--blue)}
+body{padding-bottom:calc(90px + var(--safe-b))}
+.fabwrap{bottom:calc(70px + var(--safe-b))}
+.toast{bottom:calc(76px + var(--safe-b))}
