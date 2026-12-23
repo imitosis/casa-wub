@@ -93,6 +93,8 @@ Ausgangspunkt ist die Version vom 22.12. abends (siehe unten). Dabei beachten / 
 
 **23.12. 16:58:** Neue Standardliste mit gleichem Namen wie eine bestehende Liste (z. B. „Apotheke“, groß/klein egal) wird mit dieser verknüpft statt doppelt angelegt. Feste Listen (Sonstiges/Apotheke) lassen sich im Bearbeiten-Modus „aus den Standardlisten entfernen“ (bleiben auf der Einkaufsliste); eigene Listen „löschen“.
 
+**23.12. 20:50:** Zugeklappte Liste zeigt einen kleinen Punkt in Listenfarbe neben dem Namen, wenn etwas offen draufsteht (keine Zahl).
+
 **23.12. 20:45:** „Hinzufügen“ speichert jetzt auch beim Verlassen der Zeile (Fertig / woanders hintippen), nicht nur mit Enter.
 
 **23.12. 20:35:** Mikrofon in „Hinzufügen“ erscheint erst nach dem Antippen der Zeile (bleibt sichtbar, solange es zuhört).

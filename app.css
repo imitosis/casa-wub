@@ -692,3 +692,8 @@ header .wrap{min-height:52px}
 /* Mikrofon erst zeigen, wenn man in die Hinzufügen-Zeile getippt hat (oder während es zuhört) */
 .addrow .addmic{display:none}
 .addrow:focus-within .addmic,.addrow.listening .addmic{display:flex}
+
+/* Zugeklappte Liste: kleiner Punkt in Listenfarbe = es steht etwas drauf */
+.store-h .htxt{display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:8px}
+.store-h .htxt > .hasdot{width:8px;height:8px;font-size:0}
+.hasdot{width:8px;height:8px;border-radius:50%;background:var(--st);flex:0 0 auto}

@@ -824,7 +824,7 @@ function renderZettel(){
     return `<section class="store store-${st.id}" id="st-${st.id}" ${storeStyle(st)}>
       <div class="card zcard ${shut?'shut':''}">
         <div class="store-h tap" onclick="toggleCollapse('${st.id}')"><span class="stile">${STORE_ICON[st.id]||STORE_ICON.bag}</span>
-          <span class="grow htxt"><span>${esc(st.name)}</span></span>
+          <span class="grow htxt"><span>${esc(st.name)}</span>${shut && open.length ? `<span class="hasdot" aria-label="${open.length} offen"></span>` : ''}</span>
           ${st.custom?`<button class="hbtn" onclick="event.stopPropagation();openListMenu('${st.id}')" aria-label="Liste bearbeiten">${ICON_DOTS}</button>`:''}
           <span class="hbtn">${ICON_CHEVRON}</span></div>
         ${shut ? '' : `${groupsHtml(groups, zRow)}${addRow(st.id, 'Hinzufügen')}`}
