@@ -443,7 +443,7 @@ function markJump(){
 window.addEventListener('scroll', ()=>requestAnimationFrame(markJump), {passive:true});
 function listRow(i){
   const q = i.qty||1;
-  return `<div class="tile ${i.need?'on':''}" id="row-${i.id}" onclick="incItem('${i.id}')">
+  return `<div class="tile ${i.need?'on':''}" id="row-${i.id}" ${i.need?'':`onclick="incItem('${i.id}')"`}>
     <span class="ticon">${itemEmoji(i)}</span>
     <span class="tname">${esc(i.name)}</span>
     ${i.need ? `<button class="tbtn del" onclick="event.stopPropagation();decItem('${i.id}')" aria-label="${q>1?'eins weniger':'vom Zettel nehmen'}">${q>1?ICON_MINUS:ICON_TRASH}</button><b class="tcount">${q}</b>` : ''}

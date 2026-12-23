@@ -578,3 +578,7 @@ body::before{content:"";position:fixed;top:0;left:0;right:0;height:var(--safe-t)
 .row-ph{margin-left:16px;border-radius:10px;background:var(--blue-soft);box-shadow:inset 0 0 0 1.5px #b9d1fb}
 body.dragging{-webkit-user-select:none;user-select:none;overflow:hidden}
 .zcard.droptarget{box-shadow:0 0 0 2px var(--blue),0 10px 28px -14px rgba(30,30,60,.14)}
+/* Standardlisten: Zahl ohne Funktion, mehr Abstand zwischen Löschen/− und + */
+.tile.on{cursor:default}
+.tile.on .tbtn.del{margin-right:6px}
+.tile.on .tcount{min-width:24px;margin-right:6px;pointer-events:none}
