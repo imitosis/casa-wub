@@ -3,7 +3,7 @@
    ein blauer Akzent für Aktionen, zarte Pastellflächen nur für Kategorien (Geschäfte).
    Typo-Stufen: Großer Titel 34/700 · Abschnitt 20/700 · Text 17/400 · Neben 15 · Klein 13/600 */
 :root{
-  --bg:#f7f7f5; --card:#ffffff; --ink:#1c1c1e; --ink-2:#3a3a3c; --muted:#8e8e93; --line:#e8e8e6; --chip:#ececea;
+  --bg:#f7f7f5; --card:#ffffff; --ink:#2a2c3b; --ink-2:#4b4d5e; --muted:#8e8e93; --line:#e8e8e6; --chip:#ececea;
   --blue:#3b82f6; --blue-press:#2f6fd8; --blue-soft:#e3edfd;
   --danger:#d9453b;
   --check:#c7c7cc;
@@ -108,7 +108,7 @@ select.field{appearance:none;-webkit-appearance:none;background:var(--card) url(
 .sheet{position:fixed;left:12px;right:12px;bottom:calc(12px + var(--safe-b));z-index:51;max-width:576px;margin:0 auto;max-height:86vh;overflow-y:auto;background:rgba(248,248,246,.66);backdrop-filter:blur(28px) saturate(1.8);-webkit-backdrop-filter:blur(28px) saturate(1.8);border-radius:28px;padding:20px 20px 20px;box-shadow:0 20px 60px rgba(0,0,0,.22),0 0 0 1px rgba(0,0,0,.04);transform:translateY(calc(100% + 40px));transition:transform .34s cubic-bezier(.2,.9,.25,1)}
 .sheet.open{transform:none}
 .sheet h2{font-size:14px;font-weight:600;color:var(--muted);margin:4px 48px 12px 0;line-height:1.4}
-.sheet-x{position:absolute;top:10px;right:10px;width:44px;height:44px;border-radius:50%;background:transparent;color:#2c2c2e;display:grid;place-items:center;z-index:2}
+.sheet-x{position:absolute;top:10px;right:10px;width:44px;height:44px;border-radius:50%;background:transparent;color:var(--ink);display:grid;place-items:center;z-index:2}
 .sheet-x::before{content:"";position:absolute;inset:6px;border-radius:50%;background:rgba(0,0,0,.08)}
 .sheet-x svg{position:relative;width:16px;height:16px;stroke-width:2.6}
 .sheet-text{font-size:17px;margin:0;color:var(--ink)}

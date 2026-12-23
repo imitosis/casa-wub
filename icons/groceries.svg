@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#efe9fb"/>
+    </linearGradient>
+    <linearGradient id="cart" x1="0" y1="0" x2="0.4" y2="1">
+      <stop offset="0" stop-color="#9a7bec"/>
+      <stop offset="1" stop-color="#6a48d0"/>
+    </linearGradient>
+    <filter id="sh" x="-30%" y="-30%" width="160%" height="170%">
+      <feDropShadow dx="0" dy="26" stdDeviation="30" flood-color="#5b3cc4" flood-opacity="0.28"/>
+    </filter>
+  </defs>
+  <rect width="1024" height="1024" fill="url(#bg)"/>
+  <g filter="url(#sh)">
+    <!-- Griff -->
+    <path d="M232 318 H300 Q338 318 346 356 L404 628" fill="none" stroke="url(#cart)" stroke-width="58" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- Korb -->
+    <path d="M352 392 H778 Q812 392 804 425 L762 598 Q754 630 721 630 H420 Z" fill="url(#cart)" stroke="url(#cart)" stroke-width="40" stroke-linejoin="round"/>
+    <!-- Rahmen unten -->
+    <path d="M404 628 L414 676 Q420 706 452 706 H746" fill="none" stroke="url(#cart)" stroke-width="50" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- Räder -->
+    <circle cx="470" cy="790" r="50" fill="url(#cart)"/>
+    <circle cx="716" cy="790" r="50" fill="url(#cart)"/>
+  </g>
+  <!-- feine Korb-Linien als Glanz -->
+  <path d="M410 470 H770 M432 548 H752" stroke="#ffffff" stroke-opacity="0.28" stroke-width="16" stroke-linecap="round"/>
+  <circle cx="470" cy="790" r="16" fill="#ffffff" fill-opacity="0.55"/>
+  <circle cx="716" cy="790" r="16" fill="#ffffff" fill-opacity="0.55"/>
+</svg>
