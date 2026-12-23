@@ -359,8 +359,9 @@ function byStore(items){
   const secOf = i => secs.includes(i.section) ? i.section : 'Sonstiges';
   return allStores().map(st => {
     const mine = secs.filter(s=>storeOf(s)===st.id);
-    let groups = mine.map(s => [s, items.filter(i => secOf(i)===s).sort((a,b)=>a.name.localeCompare(b.name,'de'))]).filter(([,is]) => is.length);
-    if(st.id!=='super' && groups.length) groups = [[null, groups.flatMap(([,is])=>is)]];
+    const byOrder = (a,b)=>((a.order??1e9)-(b.order??1e9)) || a.name.localeCompare(b.name,'de');
+    let groups = mine.map(s => [s, items.filter(i => secOf(i)===s).sort(byOrder)]).filter(([,is]) => is.length);
+    if(st.id!=='super' && groups.length) groups = [[null, groups.flatMap(([,is])=>is).sort(byOrder)]];
     return [st, groups];
   }).filter(([,g]) => g.length);
 }
@@ -573,25 +574,112 @@ function addItem(){
    Ladenansicht: nur dieses Geschäft, große Zeilen, keine Menüs, Bildschirm bleibt an,
    Fortschrittsbalken, unten „Einkauf abschließen“ → Ausgabe eintragen. */
 const ICON_INFO = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6v.2"/></svg>';
-/* Zeile auf der Einkaufsliste. Text antippen = bearbeiten; die Zeile klappt dabei auf (wie in Erinnerungen):
-   Liste wechseln, Menge, Hinweis, Löschen – nur das Nötigste, keine eigene Ebene. Zuklappen: daneben tippen. */
+/* Zeile auf der Einkaufsliste
+   - Text antippen = bearbeiten (links erscheint die Menge zum Eintippen, Standard 1)
+   - Kreis rechts = abhaken
+   - lange drücken = ziehen: Reihenfolge ändern oder auf eine andere Liste schieben
+   - Hinweis/Tag: im Text mit @ schreiben, z. B. „Avocado @Billa Plus“ */
 function zRow(i){
-  const keep = 'onpointerdown="event.preventDefault()"';
-  return `<div class="row-z" id="row-${i.id}">
+  return `<div class="row-z" id="row-${i.id}" data-id="${i.id}" data-sec="${esc(i.section||'')}">
     <div class="zline">
-      <div class="zmain"><b class="qty" id="q-${i.id}">${i.qty>1?i.qty+'×':''}</b><input class="zname" value="${esc(i.name)}" maxlength="60" autocapitalize="sentences" enterkeyhint="done" aria-label="${esc(i.name)} bearbeiten" onkeydown="if(event.key==='Enter')this.blur()" onblur="renameZ('${i.id}',this)">
-        ${i.tag?`<span class="ztag">${esc(i.tag)}</span>`:''}</div>
+      <div class="zmain" onclick="editRow('${i.id}')">${i.qty>1?`<b class="qty">${i.qty}×</b>`:''}<span class="zname">${esc(i.name)}</span>${i.tag?`<span class="ztag">${esc(i.tag)}</span>`:''}</div>
       <button class="ck" onclick="toggleGot('${i.id}')" aria-label="${esc(i.name)} abhaken"><span class="circle"></span></button>
-    </div>
-    <div class="zedit">
-      <div class="zchips">${allStores().map(st=>`<button class="store-${st.id} ${storeOf(i.section)===st.id?'on':''}" ${storeStyle(st)} ${keep} onclick="moveItemInline('${i.id}','${st.id}')"><span class="stile">${STORE_ICON[st.id]||STORE_ICON.bag}</span>${esc(st.name)}</button>`).join('')}</div>
-      <div class="zopts">
-        <span class="stepper sm"><span role="button" ${keep} onclick="qtyInline('${i.id}',-1)">−</span><b id="qn-${i.id}">${i.qty||1}</b><span role="button" ${keep} onclick="qtyInline('${i.id}',1)">+</span></span>
-        <input class="ztagin" value="${esc(i.tag||'')}" placeholder="Hinweis, z. B. Billa Plus" maxlength="30" enterkeyhint="done" onkeydown="if(event.key==='Enter')this.blur()" onblur="tagInline('${i.id}',this)">
-        <button class="zdel" ${keep} onclick="deleteInline('${i.id}')" aria-label="Löschen">${ICON_TRASH}</button>
-      </div>
-    </div>
-  </div>`;
+    </div></div>`;
+}
+function editRow(id){
+  if(dragJustEnded) return;
+  const row = document.getElementById('row-'+id), i = data.items[id]; if(!row || row.classList.contains('editing')) return;
+  row.classList.add('editing');
+  const main = row.querySelector('.zmain');
+  main.innerHTML = `<input class="zqty" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" value="${i.qty||1}" aria-label="Menge" onfocus="this.select()" onkeydown="if(event.key==='Enter')this.blur()">
+    <input class="zname" value="${esc(i.name)}${i.tag?' @'+esc(i.tag):''}" maxlength="80" autocapitalize="sentences" enterkeyhint="done" aria-label="Name" onkeydown="if(event.key==='Enter')this.blur()">`;
+  main.onclick = null;
+  main.addEventListener('focusout', ()=>setTimeout(()=>{ if(!main.contains(document.activeElement)) commitRow(id); }, 30));
+  const n = main.querySelector('.zname'); n.focus(); const L = n.value.length; try{ n.setSelectionRange(L, L); }catch(e){}
+}
+function commitRow(id){
+  const i = data.items[id], row = document.getElementById('row-'+id); if(!i || !row) return;
+  const qv = parseInt(row.querySelector('.zqty')?.value, 10), txt = (row.querySelector('.zname')?.value || '').trim();
+  const at = txt.indexOf(' @'), nm = (at >= 0 ? txt.slice(0, at) : txt.replace(/^@/, '')).trim(), tag = at >= 0 ? txt.slice(at+2).trim() : '';
+  let changed = false;
+  if(nm && nm !== i.name){ i.name = nm; changed = true; }
+  if((i.tag||'') !== tag){ if(tag) i.tag = tag; else delete i.tag; changed = true; }
+  const q = Math.max(1, Math.min(99, isNaN(qv) ? 1 : qv)); if(q !== (i.qty||1)){ i.qty = q; changed = true; }
+  if(changed){ i.updatedAt = now(); save(); }
+  row.outerHTML = zRow(i);
+}
+
+/* Ziehen & Ablegen (lange drücken). Funktioniert mit Finger und Maus. */
+let drag = null, pend = null, dragJustEnded = false, dragScroll = null;
+function dragDown(target, x, y){
+  if(ui.tab!=='zettel') return;
+  const row = target.closest && target.closest('.row-z'); if(!row || row.classList.contains('editing') || target.closest('.ck')) return;
+  pend = {row, x, y, t: setTimeout(()=>startDrag(row, x, y), 420)};
+}
+function dragMove(x, y, ev){
+  if(pend && !drag){ if(Math.abs(x-pend.x) > 8 || Math.abs(y-pend.y) > 8){ clearTimeout(pend.t); pend = null; } return; }
+  if(!drag) return;
+  if(ev && ev.cancelable) ev.preventDefault();
+  drag.x = x; drag.y = y; moveDrag();
+}
+function dragUp(){ if(pend){ clearTimeout(pend.t); pend = null; } if(drag) endDrag(); }
+document.addEventListener('touchstart', e=>{ const t = e.touches[0]; dragDown(e.target, t.clientX, t.clientY); }, {passive:true});
+document.addEventListener('touchmove', e=>{ const t = e.touches[0]; dragMove(t.clientX, t.clientY, e); }, {passive:false});
+document.addEventListener('touchend', dragUp); document.addEventListener('touchcancel', dragUp);
+document.addEventListener('mousedown', e=>{ if(e.button===0) dragDown(e.target, e.clientX, e.clientY); });
+document.addEventListener('mousemove', e=>dragMove(e.clientX, e.clientY, e));
+document.addEventListener('mouseup', dragUp);
+document.addEventListener('contextmenu', e=>{ if(drag || pend) e.preventDefault(); });
+function startDrag(row, x, y){
+  pend = null; if(navigator.vibrate) navigator.vibrate(25);
+  const r = row.getBoundingClientRect();
+  const ghost = row.cloneNode(true); ghost.classList.add('ghost'); ghost.removeAttribute('id');
+  Object.assign(ghost.style, {left: r.left+'px', top: r.top+'px', width: r.width+'px'});
+  document.body.appendChild(ghost);
+  const ph = document.createElement('div'); ph.className = 'row-ph'; ph.style.height = r.height+'px';
+  row.after(ph); row.style.display = 'none';
+  drag = {id: row.dataset.id, row, ghost, ph, offY: y - r.top, x, y, target: null};
+  document.body.classList.add('dragging');
+  dragScroll = setInterval(()=>{ if(!drag) return; const h = innerHeight; if(drag.y < 90) scrollBy(0,-10); else if(drag.y > h-140) scrollBy(0,10); else return; moveDrag(); }, 16);
+}
+function moveDrag(){
+  const {x, y, ghost, ph} = drag;
+  ghost.style.top = (y - drag.offY) + 'px';
+  const el = document.elementFromPoint(x, y); if(!el || el === ph || ph.contains(el)) return;
+  document.querySelectorAll('.zcard.droptarget').forEach(c=>c.classList.remove('droptarget')); drag.target = null;
+  const row = el.closest('.row-z');
+  if(row && row !== drag.row && !row.classList.contains('ghost')){
+    const r = row.getBoundingClientRect(); (y < r.top + r.height/2) ? row.before(ph) : row.after(ph); return;
+  }
+  const card = el.closest('.zcard'); if(!card) return;
+  const sec = el.closest('.sec');
+  if(sec && sec.nextElementSibling){ sec.nextElementSibling.prepend(ph); return; }
+  const add = card.querySelector('.addrow');
+  if(add){ const rows = card.querySelectorAll('.rows'); if(el.closest('.store-h')){ rows.length ? rows[0].prepend(ph) : add.before(ph); } else if(el.closest('.addrow')){ rows.length ? rows[rows.length-1].append(ph) : add.before(ph); } else if(!rows.length) add.before(ph); return; }
+  card.classList.add('droptarget'); drag.target = card.closest('section.store').id.slice(3);   // zugeklappter Zettel
+}
+function endDrag(){
+  const {id, row, ghost, ph} = drag; clearInterval(dragScroll);
+  document.body.classList.remove('dragging'); document.querySelectorAll('.zcard.droptarget').forEach(c=>c.classList.remove('droptarget'));
+  const i = data.items[id];
+  let storeId = drag.target || (ph.closest('section.store') ? ph.closest('section.store').id.slice(3) : storeOf(i.section));
+  if(drag.target){ i.section = sectionFor(storeId, i.name); i.order = 1e8 + now()%1e6; }
+  else {
+    const prev = ph.previousElementSibling, next = ph.nextElementSibling;
+    const nb = (prev && prev.classList.contains('row-z') && !prev.classList.contains('ghost')) ? prev : (next && next.classList.contains('row-z') ? next : null);
+    i.section = nb && storeOf(nb.dataset.sec)===storeId ? nb.dataset.sec : (storeOf(i.section)===storeId ? i.section : sectionFor(storeId, i.name));
+    // neue Reihenfolge für alle Zeilen dieses Zettels übernehmen
+    const card = ph.closest('.zcard'); let n = 0;
+    card.querySelectorAll('.row-z:not(.ghost), .row-ph').forEach(el=>{
+      const it = el.classList.contains('row-ph') ? i : data.items[el.dataset.id]; if(!it || (el !== ph && el === row)) return;
+      it.order = (n += 10); it.updatedAt = now();
+    });
+  }
+  i.updatedAt = now(); save();
+  ghost.remove(); ph.remove(); row.style.display = '';
+  drag = null; dragJustEnded = true; setTimeout(()=>dragJustEnded = false, 350);
+  render();
+  const st = findStore(storeId); if(st) toast(`${i.name} → ${st.name}`);
 }
 function moveItemInline(id, storeId){
   const i = data.items[id]; if(storeOf(i.section)===storeId) return;

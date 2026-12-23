@@ -53,6 +53,8 @@ Ausgangspunkt ist die Version vom 22.12. abends (siehe unten). Dabei beachten / 
 
 **23.12. 16:25:** Einkaufsliste: kein ⓘ und kein Popup mehr. Text antippen → Zeile klappt auf (wie Erinnerungen): Listen-Chips zum Verschieben, Menge − n +, Hinweis-Feld, Löschen (mit Rückgängig). Daneben tippen klappt zu.
 
+**23.12. 16:30 – Konzept Babsi:** Text antippen = bearbeiten (links Mengenfeld, Standard 1); Kreis = abhaken; lange drücken = ziehen (Reihenfolge ändern, auf andere Liste schieben, auch auf zugeklappte Zettel; rastet ein). Hinweis/Tag mit @ im Text („Avocado @Billa Plus“). Aufklappende Zeile von 16:25 wieder entfernt. Statusleiste oben weiß.
+
 **Morgen auch: kleine Analyse & Recherche (Babsi, 22.12. 22:30):** Am Handy wird oft viel kleinere Schrift genutzt, und Icons sind teils echt klein – trotzdem gut klickbar. Wie machen das gute Apps (Schriftgrößen, Icon-Größen vs. Tippfläche)? Ergebnis in die Typografie des Einkaufszettel-Wireframes einfließen lassen.
 
 **Danach: Design testen.**

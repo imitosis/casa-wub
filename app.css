@@ -561,3 +561,20 @@ body.navsettings header{position:relative}
 .zdel{flex:none;width:34px;height:34px;border-radius:17px;display:grid;place-items:center;color:var(--danger);background:#fdecec}
 .zdel .ic{width:16px;height:16px}
 .row-z .info{display:none!important}
+/* Statusleiste oben immer weiß (in der Homescreen-App), damit nichts dunkel wirkt */
+html{background:#fff}
+body::before{content:"";position:fixed;top:0;left:0;right:0;height:var(--safe-t);background:#fff;z-index:45;pointer-events:none}
+/* Ziehen & Ablegen */
+.row-z .zname{font-size:15.5px;font-weight:450;color:var(--ink);letter-spacing:-.005em;flex:1;min-width:0}
+.zmain{cursor:text;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.row-z.editing{background:#fafafc}
+.row-z.editing .zmain{cursor:auto}
+.zqty{flex:none;width:34px;height:32px;margin-right:8px;border:0;border-radius:8px;background:#fff;box-shadow:inset 0 0 0 1px #dcdce4;text-align:center;font:inherit;font-size:16px;font-weight:700;color:var(--ink);outline:none}
+.zqty:focus{box-shadow:inset 0 0 0 1.5px var(--blue)}
+.row-z.editing .zname{border:0;outline:none;background:transparent;padding:4px 0;font:inherit;font-size:16px}
+.row-z.editing .ck{visibility:hidden}
+.zedit{display:none!important}
+.ghost{position:fixed;z-index:80;background:#fff;border-radius:12px;box-shadow:0 12px 32px rgba(30,30,60,.22),0 0 0 1px rgba(30,30,60,.06);margin:0!important;pointer-events:none;transform:scale(1.02)}
+.row-ph{margin-left:16px;border-radius:10px;background:var(--blue-soft);box-shadow:inset 0 0 0 1.5px #b9d1fb}
+body.dragging{-webkit-user-select:none;user-select:none;overflow:hidden}
+.zcard.droptarget{box-shadow:0 0 0 2px var(--blue),0 10px 28px -14px rgba(30,30,60,.14)}
