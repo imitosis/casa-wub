@@ -296,8 +296,8 @@ function deleteExpense(btn){
 const BASE_STORES = [
   {id:'super', name:'Supermarkt'},
   {id:'dm',    name:'Drogerie'},
-  {id:'apo',   name:'Apotheke'},
   {id:'sonst', name:'Sonstiges'},
+  {id:'apo',   name:'Apotheke'},
 ];
 // Eigene Listen (z. B. Baumarkt, Apotheke): data.meta.lists = [{id,name,c}] – Artikel haben section 'list:<id>'
 const LIST_PALETTE = [
