@@ -1174,7 +1174,7 @@ function renderSettings(){
     <div class="actions" style="margin-top:0"><button class="btn soft" onclick="exportData()">Sichern</button><button class="btn soft" onclick="openPasteImport()">Wiederherstellen</button></div>
     <p class="hint">Sichern kopiert alles als Datei oder Text. Wiederherstellen ergänzt nur, es geht nichts verloren.</p></div>`;
 
-  return `<div class="fade-in"><div class="pagehead"><h2>Einstellungen</h2></div>${syncCard}${peopleCard}${iconCard}${secCard}${backup}</div>`;
+  return `<div class="fade-in"><div class="pagehead"><h2>Einstellungen</h2></div>${syncCard}${peopleCard}${ENTRY==='money'?iconCard:''}${backup}</div>`;
 }
 function savePeople(){
   for(const k of ['a','b']) data.meta.people[k] = {...P(k), name: $('#pn-'+k).value.trim() || P(k).name};
@@ -1344,7 +1344,7 @@ async function sync(){
       if(remoteObj) merged = migrate(merge(data, remoteObj));
       const changedLocal = canon(merged) !== canon(data);
       data = merged; localStorage.setItem(LS_DATA, JSON.stringify(data));
-      if(changedLocal && !$('#sheet').classList.contains('open') && document.activeElement?.tagName!=='INPUT') render();
+      if(changedLocal && !$('#sheet').classList.contains('open') && document.activeElement?.tagName!=='INPUT' && !drag && !document.querySelector('.row-z.done')) render();
       if(remoteObj && canon(remoteObj) === canon(merged)) break;
       try{ await backend().push(merged, remote && remote.version); break; }
       catch(e){ if(e.conflict && attempt<2) continue; throw e; }
@@ -1421,7 +1421,13 @@ function bigConfetti(){ burst(innerWidth/2, innerHeight*0.4, {n:40, spread:2.6})
 
 /* ============ Start ============ */
 document.addEventListener('visibilitychange', ()=>{ syncWakeLock(); if(document.visibilityState==='visible') sync(); });
-setInterval(()=>{ if(document.visibilityState==='visible' && !syncing) sync(); }, 45000);
+// Gleichzeitig einkaufen: Auf der Einkaufsliste alle 10 s abgleichen (Änderungen des anderen erscheinen fast live), sonst alle 45 s.
+let lastAutoSync = 0;
+setInterval(()=>{
+  if(document.visibilityState!=='visible' || syncing) return;
+  const fast = ui.tab==='zettel' && liveItems().some(i=>i.need);
+  if(Date.now() - lastAutoSync >= (fast ? 10000 : 45000)){ lastAutoSync = Date.now(); sync(); }
+}, 2000);
 function quickStart(){
   const P = new URLSearchParams(location.search), addTxt = P.get('add');
   if(addTxt && ENTRY!=='money'){ const a = addParsed(addTxt); history.replaceState(null,'',location.pathname); ui.tab='zettel'; render(); if(a.length) toast(`${a.join(', ')} hinzugefügt`); return; }
