@@ -400,3 +400,21 @@ nav button.on .avatar{background:var(--blue)}
 body{padding-bottom:calc(90px + var(--safe-b))}
 .fabwrap{bottom:calc(70px + var(--safe-b))}
 .toast{bottom:calc(76px + var(--safe-b))}
+/* 23.12. 13:00 – Überschrift wieder oben neben •••, in der Systemschrift (wie iOS-Großtitel) */
+body.navsettings header{position:sticky}
+header{position:sticky}
+.htitle{visibility:visible!important;font-family:var(--font)!important;font-size:28px;font-weight:700;letter-spacing:-.025em;font-variation-settings:normal;color:var(--ink)}
+body[data-area=settings] .htitle{font-size:28px}
+header .wrap{min-height:48px}
+body[data-area=settings] .pagehead{display:none}
+/* Standardlisten: Umschalter wie iOS-Segmented-Control, eine Seite pro Geschäft */
+.segctl{display:flex;gap:2px;padding:2px;margin:2px 0 12px;border-radius:10px;background:rgba(118,118,128,.12)}
+.segctl button{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;height:34px;border-radius:8px;font-size:14px;font-weight:600;color:var(--ink-2)}
+.segctl button .stile{width:16px;height:16px;color:var(--st)}
+.segctl button .stile svg{width:16px;height:16px}
+.segctl button.on{background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.1),0 0 0 .5px rgba(0,0,0,.04);color:var(--ink)}
+.sortpage{min-height:60vh;touch-action:pan-y}
+.sortpage.next{animation:slideNext .25s ease}
+.sortpage.prev{animation:slidePrev .25s ease}
+@keyframes slideNext{from{transform:translateX(40px);opacity:0}to{transform:none;opacity:1}}
+@keyframes slidePrev{from{transform:translateX(-40px);opacity:0}to{transform:none;opacity:1}}

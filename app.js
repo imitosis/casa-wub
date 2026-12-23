@@ -32,7 +32,7 @@ const NAV = {
   settings:{label:'Einstellungen', icon:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>'},
   money: {label:'Ausgaben', icon:'<svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M16 14.5h2"/></svg>'},
 };
-const NAV_TABS = {hub:['zettel','liste','settings'], groceries:['zettel','liste','settings'], money:[]};
+const NAV_TABS = {hub:['zettel','liste'], groceries:['zettel','liste'], money:[]};
 const ENTRY = ENTRIES[window.WUB_ENTRY] ? window.WUB_ENTRY : 'hub';
 const START = new URLSearchParams(location.search).get('start');
 // iPhone zoomt beim Antippen in Felder unter 16px. maximum-scale=1 verhindert nur dieses Auto-Zoomen –
@@ -402,13 +402,30 @@ function renderListe(){
   const items = liveItems().filter(i => i.standard !== false);
   const have = Object.fromEntries(byStore(items).map(([st,g])=>[st.id,g]));
   const stores = BASE_STORES.filter(st=>SORT_STORES.includes(st.id)).map(st=>[st, have[st.id]||[]]);
-  const jump = `<div class="jump">${stores.map(([st])=>`<button class="store-${st.id}" data-st="${st.id}" onclick="jumpTo('${st.id}')"><span class="stile">${STORE_ICON[st.id]}</span>${esc(st.name)}</button>`).join('')}</div>`;
-  const body = stores.map(([st, groups]) => `
+  const cur = SORT_STORES.includes(ui.sortStore) ? ui.sortStore : SORT_STORES[0];
+  const jump = `<div class="segctl">${stores.map(([st])=>`<button class="store-${st.id} ${st.id===cur?'on':''}" onclick="showSort('${st.id}')"><span class="stile">${STORE_ICON[st.id]}</span>${esc(st.name)}</button>`).join('')}</div>`;
+  const body = stores.filter(([st])=>st.id===cur).map(([st, groups]) => `
     <section class="store store-${st.id}" id="sort-${st.id}"><div class="card zcard">
       ${storeHead(st, `<button class="openbtn" onclick="openEditList('${st.id}')" aria-label="Liste bearbeiten">${ICON_PEN}</button>`)}
       ${groups.length ? groups.map(([sec, is]) => `${sec?`<div class="sec">${esc(sec)}</div>`:''}<div class="tiles">${is.map(listRow).join('')}</div>`).join('') : `<div class="zempty">Noch leer – über den Stift Artikel hinzufügen</div>`}
     </div></section>`).join('');
-  return `<div class="${render.lastView==='liste'?'':'fade-in'}"><div class="pagehead"><h2>Standardlisten</h2></div>${jump}${body}</div>`;
+  return `<div class="${render.lastView==='liste'?'':'fade-in'}"><div class="pagehead"><h2>Standardlisten</h2></div>${jump}<div class="sortpage ${ui.sortAnim||''}" ontouchstart="swStart(event)" ontouchend="swEnd(event)">${body}</div></div>`;
+}
+// Seite wechseln: Umschalter oben oder nach links/rechts wischen
+function showSort(id, dir){
+  if(id===ui.sortStore && !dir) return;
+  const i0 = SORT_STORES.indexOf(ui.sortStore||SORT_STORES[0]), i1 = SORT_STORES.indexOf(id);
+  ui.sortAnim = (dir || (i1 > i0 ? 'next' : 'prev'));
+  ui.sortStore = id; render(); window.scrollTo(0,0);
+  setTimeout(()=>{ ui.sortAnim = ''; }, 300);
+}
+let swX = 0, swY = 0;
+function swStart(e){ const t = e.touches[0]; swX = t.clientX; swY = t.clientY; }
+function swEnd(e){
+  const t = e.changedTouches[0], dx = t.clientX - swX, dy = t.clientY - swY;
+  if(Math.abs(dx) < 60 || Math.abs(dy) > Math.abs(dx)*0.6) return;
+  const i = SORT_STORES.indexOf(ui.sortStore||SORT_STORES[0]), n = i + (dx < 0 ? 1 : -1);
+  if(n >= 0 && n < SORT_STORES.length) showSort(SORT_STORES[n], dx < 0 ? 'next' : 'prev');
 }
 function jumpTo(id){
   const el = document.getElementById('sort-'+id); if(!el) return;

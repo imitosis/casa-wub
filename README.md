@@ -31,6 +31,8 @@ Ausgangspunkt ist die Version vom 22.12. abends (siehe unten). Dabei beachten / 
 
 **23.12. 12:50:** Apotheke als feste Liste (grün, Kreuz-Symbol, Wörter wie Nasenspray/Ibuprofen landen automatisch dort). Drogerie-Symbol: Tropfen frei neben dem Spender. Menü unten jetzt als iOS-Tab-Leiste über die ganze Breite: Einkaufsliste · Standardlisten · „Ich“ (Anfangsbuchstabe als Profilbild → Einstellungen); oben keine leere Zeile mehr; Sync-Fehler erscheint oben nur, wenn es einen gibt.
 
+**23.12. 13:00:** Überschrift wieder oben neben ••• (Systemschrift fett 28px, wie iOS-Großtitel), Menü unten: Einkaufsliste · Standardlisten (Leiste über ganze Breite). Standardlisten: Umschalter Supermarkt | Drogerie oben, eine Seite pro Geschäft, nach links/rechts wischen wechselt.
+
 **Morgen auch: kleine Analyse & Recherche (Babsi, 22.12. 22:30):** Am Handy wird oft viel kleinere Schrift genutzt, und Icons sind teils echt klein – trotzdem gut klickbar. Wie machen das gute Apps (Schriftgrößen, Icon-Größen vs. Tippfläche)? Ergebnis in die Typografie des Einkaufszettel-Wireframes einfließen lassen.
 
 **Danach: Design testen.**
