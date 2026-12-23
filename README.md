@@ -43,7 +43,7 @@ Ausgangspunkt ist die Version vom 22.12. abends (siehe unten). Dabei beachten / 
 
 **Designsystem – Rollen (23.12. 16:10, festgehalten):**
 - Navigation = schwebende weiße Pille, aktiv Hellblau (Menü unten, ••• oben)
-- Filter/Umschalter = zwei getrennte Chips mit feiner Kontur, aktiv in der Listenfarbe gefüllt (Supermarkt blau, Drogerie rosa), Stift als runder Kontur-Chip
+- Filter/Umschalter = zwei getrennte Chips mit feiner Kontur, aktiv zart in der Listenfarbe getönt mit farbiger Kontur (Supermarkt blau, Drogerie rosa), Stift als runder Kontur-Chip
 - Aktionen = blaue Knöpfe
 - Listenfarben nur in den runden Symbolen; Auswahl neutral grau
 

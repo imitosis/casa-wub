@@ -497,3 +497,6 @@ body.navsettings header{position:relative}
 /* aktiver Listen-Chip in seiner Listenfarbe (Supermarkt blau, Drogerie rosa) */
 .segctl button.on{background:var(--st);color:#fff}
 .segctl button.on .stile{color:#fff}
+/* aktiver Listen-Chip zart getönt (wie früher): helle Listenfarbe, Schrift und Kontur in der Listenfarbe */
+.segctl button.on{background:var(--paper);color:var(--st-ink);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--st) 40%,transparent)}
+.segctl button.on .stile{color:var(--st)}
