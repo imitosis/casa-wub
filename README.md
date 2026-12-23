@@ -93,7 +93,7 @@ Ausgangspunkt ist die Version vom 22.12. abends (siehe unten). Dabei beachten / 
 
 **23.12. 16:58:** Neue Standardliste mit gleichem Namen wie eine bestehende Liste (z. B. „Apotheke“, groß/klein egal) wird mit dieser verknüpft statt doppelt angelegt. Feste Listen (Sonstiges/Apotheke) lassen sich im Bearbeiten-Modus „aus den Standardlisten entfernen“ (bleiben auf der Einkaufsliste); eigene Listen „löschen“.
 
-**23.12. 22:20:** Umbenannt: „Standardlisten“ heißen jetzt **Basics** (Titel, Menü, Texte, Wisch-Pille „＋ Basics“). Menü-Pille Variante B wie Gurkerl: Icon + kleiner Text darunter, rechts unten. Icons: Einkaufsliste = Liste mit Häkchen, Basics = Korb. (Im Code heißt der Tab weiter `liste`.)
+**23.12. 22:20:** Umbenannt: „Standardlisten“ heißen jetzt **Basics** (Titel, Menü, Texte, Wisch-Pille „＋ Basics“). Menü-Pille Variante B wie Gurkerl: Icon + kleiner Text darunter, rechts unten. Icons: Einkaufsliste = Zettel (wie vorher), Basics = Korb. (Im Code heißt der Tab weiter `liste`.)
 
 **23.12. 22:05:** Einhandbedienung: Menü-Pille im bisherigen Design, aber rechts unten statt links (volle Breite verworfen).
 
