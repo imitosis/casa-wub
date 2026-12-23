@@ -63,6 +63,8 @@ Ausgangspunkt ist die Version vom 22.12. abends (siehe unten). Dabei beachten / 
 
 **23.12. 16:45:** Standardlisten-Kachel als Umschalter: Antippen (Kachel oder ＋) → blaues ✓ (auf der Liste), nochmal antippen → wieder runter. Links daneben Zähler − n + (− bei 1 ausgegraut).
 
+**23.12. 16:48:** Neue Standardliste: ＋-Chip neben den Listen-Chips → Name direkt eintippen (kein Popup). Eigene Listen erscheinen in Standardlisten UND Einkaufsliste, mit eigener Farbe und Taschen-Symbol.
+
 **Morgen auch: kleine Analyse & Recherche (Babsi, 22.12. 22:30):** Am Handy wird oft viel kleinere Schrift genutzt, und Icons sind teils echt klein – trotzdem gut klickbar. Wie machen das gute Apps (Schriftgrößen, Icon-Größen vs. Tippfläche)? Ergebnis in die Typografie des Einkaufszettel-Wireframes einfließen lassen.
 
 **Danach: Design testen.**

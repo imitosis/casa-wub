@@ -394,7 +394,8 @@ function itemEmoji(i){
 const ICON_TRASH = '<svg class="ic" viewBox="0 0 24 24"><path d="M5 7h14M10 7V5h4v2M7 7l1 12a1.5 1.5 0 0 0 1.5 1.4h5A1.5 1.5 0 0 0 16 19l1-12M10.5 11v5M13.5 11v5"/></svg>';
 const ICON_MINUS = '<svg class="ic" viewBox="0 0 24 24"><path d="M5 12h14"/></svg>';
 const ICON_PEN = '<svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>';
-const SORT_STORES = ['super','dm'];   // Standardlisten: nur, was wir jede Woche kaufen
+// Standardlisten: Supermarkt, Drogerie und alle eigenen Listen
+function sortStores(){ return ['super','dm', ...customLists().map(l=>l.id)]; }
 
 /* ---- Sortiment (Erkennen): Wochen-Standardliste wie bei Gurkerl ----
    Kachel = Icon + Name + ＋. Auf dem Zettel: Anzahl am Icon, links Mülleimer (bei 1) bzw. − (ab 2).
@@ -402,11 +403,11 @@ const SORT_STORES = ['super','dm'];   // Standardlisten: nur, was wir jede Woche
 function renderListe(){
   const items = liveItems().filter(i => i.standard !== false);
   const have = Object.fromEntries(byStore(items).map(([st,g])=>[st.id,g]));
-  const stores = BASE_STORES.filter(st=>SORT_STORES.includes(st.id)).map(st=>[st, have[st.id]||[]]);
-  const cur = SORT_STORES.includes(ui.sortStore) ? ui.sortStore : SORT_STORES[0];
-  const jump = `<div class="segrow"><div class="segctl">${stores.map(([st])=>`<button class="store-${st.id} ${st.id===cur?'on':''}" onclick="showSort('${st.id}')"><span class="stile">${STORE_ICON[st.id]}</span>${esc(st.name)}</button>`).join('')}</div></div>`;
+  const stores = allStores().filter(st=>sortStores().includes(st.id)).map(st=>[st, have[st.id]||[]]);
+  const cur = sortStores().includes(ui.sortStore) ? ui.sortStore : sortStores()[0];
+  const jump = `<div class="segrow"><div class="segctl">${stores.map(([st])=>`<button class="store-${st.id} ${st.id===cur?'on':''}" ${storeStyle(st)} onclick="showSort('${st.id}')"><span class="stile">${STORE_ICON[st.id]||STORE_ICON.bag}</span>${esc(st.name)}</button>`).join('')}<span class="newchip" id="newchip"><button class="addchip" onclick="startNewList()" aria-label="Neue Liste">${ICON_PLUS}</button></span></div></div>`;
   const body = stores.filter(([st])=>st.id===cur).map(([st, groups]) => `
-    <section class="store store-${st.id}" id="sort-${st.id}"><div class="card zcard">
+    <section class="store store-${st.id}" id="sort-${st.id}" ${storeStyle(st)}><div class="card zcard">
       ${storeHead(st, `<button class="pillbtn ${ui.sortEdit?'on':''}" onclick="toggleSortEdit()" aria-label="${ui.sortEdit?'Fertig':'Liste bearbeiten'}">${ui.sortEdit?ICON_CHECK:ICON_PEN}</button>`)}
       <div id="sort-new"></div>
       ${ui.sortEdit ? editBody(st.id, groups) : (groups.length ? groups.map(([sec, is]) => `${sec?`<div class="sec">${esc(sec)}</div>`:''}<div class="tiles">${is.map(listRow).join('')}</div>`).join('') : `<div class="zempty">Noch leer – über den Stift Artikel hinzufügen</div>`)}
@@ -418,7 +419,7 @@ function renderListe(){
 // Seite wechseln: Umschalter oben oder nach links/rechts wischen
 function showSort(id, dir){
   if(id===ui.sortStore && !dir) return;
-  const i0 = SORT_STORES.indexOf(ui.sortStore||SORT_STORES[0]), i1 = SORT_STORES.indexOf(id);
+  const i0 = sortStores().indexOf(ui.sortStore||sortStores()[0]), i1 = sortStores().indexOf(id);
   ui.sortAnim = (dir || (i1 > i0 ? 'next' : 'prev'));
   ui.sortStore = id; render(); window.scrollTo(0,0);
   setTimeout(()=>{ ui.sortAnim = ''; }, 300);
@@ -428,8 +429,8 @@ function swStart(e){ const t = e.touches[0]; swX = t.clientX; swY = t.clientY; }
 function swEnd(e){
   const t = e.changedTouches[0], dx = t.clientX - swX, dy = t.clientY - swY;
   if(Math.abs(dx) < 60 || Math.abs(dy) > Math.abs(dx)*0.6) return;
-  const i = SORT_STORES.indexOf(ui.sortStore||SORT_STORES[0]), n = i + (dx < 0 ? 1 : -1);
-  if(n >= 0 && n < SORT_STORES.length) showSort(SORT_STORES[n], dx < 0 ? 'next' : 'prev');
+  const i = sortStores().indexOf(ui.sortStore||sortStores()[0]), n = i + (dx < 0 ? 1 : -1);
+  if(n >= 0 && n < sortStores().length) showSort(sortStores()[n], dx < 0 ? 'next' : 'prev');
 }
 function jumpTo(id){
   const el = document.getElementById('sort-'+id); if(!el) return;
@@ -484,12 +485,12 @@ function filterSort(q){
   page.querySelectorAll('.tiles').forEach(ts=>{ const any = [...ts.children].some(c=>c.style.display!=='none'); ts.style.display = any ? '' : 'none'; const sec = ts.previousElementSibling; if(sec && sec.classList.contains('sec')) sec.style.display = any ? '' : 'none'; });
   const box = document.getElementById('sort-new'); if(!box) return;
   const raw = document.getElementById('sort-q').value.trim();
-  const exact = liveItems().some(i=>i.standard!==false && i.name.toLowerCase()===q && storeOf(i.section)===(ui.sortStore||SORT_STORES[0]));
+  const exact = liveItems().some(i=>i.standard!==false && i.name.toLowerCase()===q && storeOf(i.section)===(ui.sortStore||sortStores()[0]));
   box.innerHTML = q && !exact ? `<button class="sortnew" onclick="addOneOff()">${ICON_PLUS}<span>„${esc(raw)}“ auf die Einkaufsliste</span></button>` : '';
 }
 function addOneOff(){
   const inp = document.getElementById('sort-q'), name = (inp.value||'').trim(); if(!name) return;
-  const cur = ui.sortStore || SORT_STORES[0], nm = name.charAt(0).toUpperCase()+name.slice(1);
+  const cur = ui.sortStore || sortStores()[0], nm = name.charAt(0).toUpperCase()+name.slice(1);
   const ex = liveItems().find(i=>i.name.toLowerCase()===nm.toLowerCase());
   if(ex){ ex.need = true; ex.got = false; ex.qty = ex.qty||1; ex.updatedAt = now(); }
   else { const it = {id:uid(), name:nm, section:sectionFor(cur, nm), standard:false, need:true, qty:1, updatedAt:now()}; data.items[it.id] = it; }
@@ -497,7 +498,7 @@ function addOneOff(){
 }
 function sortEnter(){
   const q = (document.getElementById('sort-q').value||'').trim().toLowerCase(); if(!q) return;
-  const hit = liveItems().find(i=>i.standard!==false && i.name.toLowerCase()===q && storeOf(i.section)===(ui.sortStore||SORT_STORES[0]));
+  const hit = liveItems().find(i=>i.standard!==false && i.name.toLowerCase()===q && storeOf(i.section)===(ui.sortStore||sortStores()[0]));
   if(hit){ incItem(hit.id); clearSort(); } else addOneOff();
 }
 function clearSort(){ const inp = document.getElementById('sort-q'); if(inp){ inp.value = ''; filterSort(''); } }
@@ -786,10 +787,17 @@ function openNewList(){
     <div class="actions"><button class="btn" type="submit">Anlegen</button></div></form>`, true);
   setTimeout(()=>{ const n = $('#sheet input'); n && n.focus(); }, 300);
 }
-function createList(name){
+// Neue Liste direkt bei den Chips anlegen (kein Popup)
+function startNewList(){
+  const c = document.getElementById('newchip'); if(!c) return;
+  c.innerHTML = `<form onsubmit="event.preventDefault();createList(this.elements.n.value,true)"><input name="n" class="newlistin" placeholder="Neue Liste" maxlength="30" autocapitalize="sentences" enterkeyhint="done" onblur="setTimeout(()=>{ if(document.getElementById('newchip')&&!this.value.trim()) render(); },150)"></form>`;
+  c.querySelector('input').focus();
+}
+function createList(name, fromSort){
   name = (name||'').trim(); if(!name) return;
   const lists = data.meta.lists = data.meta.lists||[];
-  lists.push({id:'l'+uid().slice(0,6), name, c:lists.length});
+  const id = 'l'+uid().slice(0,6); lists.push({id, name, c:lists.length});
+  if(fromSort) ui.sortStore = id;
   data.meta.updatedAt = now(); save(); closeSheet(); render(); toast(`Liste „${name}“ angelegt`);
 }
 function openListMenu(id){
