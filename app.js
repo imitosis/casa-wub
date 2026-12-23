@@ -1011,7 +1011,7 @@ function addParsed(text){
 }
 // Hinzufügen direkt auf dem Zettel (wie „Listeneintrag“ bei Google Keep)
 function addRow(storeId, ph){
-  return `<form class="addrow" onclick="event.stopPropagation()" onsubmit="event.preventDefault();addInline('${storeId}',this.elements.n)"><span class="addic">${ICON_PLUS}</span><input name="n" id="add-${storeId}" placeholder="${ph}" maxlength="60" autocomplete="off" autocapitalize="sentences" enterkeyhint="send" oninput="suggest(this,'list','${storeId}')"><button type="button" class="addmic" onpointerdown="event.preventDefault()" onclick="micInto('${storeId}')" aria-label="Sprechen">${ICON_MIC}</button></form><div class="sugg" id="sugg-${storeId}" onclick="event.stopPropagation()"></div>`;
+  return `<form class="addrow" onclick="event.stopPropagation()" onsubmit="event.preventDefault();addInline('${storeId}',this.elements.n)"><span class="addic">${ICON_PLUS}</span><input name="n" id="add-${storeId}" placeholder="${ph}" maxlength="60" autocomplete="off" autocapitalize="sentences" enterkeyhint="send" oninput="suggest(this,'list','${storeId}')" onblur="addOnBlur('${storeId}',this)"><button type="button" class="addmic" onpointerdown="event.preventDefault()" onclick="micInto('${storeId}')" aria-label="Sprechen">${ICON_MIC}</button></form><div class="sugg" id="sugg-${storeId}" onclick="event.stopPropagation()"></div>`;
 }
 /* Vorschläge beim Tippen (ohne KI: Wortanfang zuerst, dann enthält)
    Einkaufszettel: aus den Standards (und „Früher dabei“), was noch nicht drauf ist.
@@ -1039,14 +1039,16 @@ function parseQty(txt){
   const m = (txt||'').trim().match(/^(\d{1,2})\s*(?:x|×|stk\.?|stück)?\s+(.+)$/i) || (txt||'').trim().match(/^(\d{1,2})\s*[x×]\s*(.+)$/i);
   return m ? {qty: Math.max(1, Math.min(99, +m[1])), name: m[2].trim()} : {qty: 1, name: (txt||'').trim()};
 }
-function addInline(storeId, inp){
+// Wie in Erinnerungen: Getipptes wird auch gespeichert, wenn man die Zeile verlässt (Fertig, woanders hintippen)
+function addOnBlur(storeId, inp){ setTimeout(()=>{ if(!micStore && inp.isConnected && inp.value.trim()) addInline(storeId, inp, true); }, 0); }
+function addInline(storeId, inp, noFocus){
   const pq = parseQty(inp.value); const name = pq.name; if(!name) return; inp.value = '';
   const toList = ui.tab==='zettel';
   const ex = liveItems().find(i=>i.name.toLowerCase()===name.toLowerCase());
   if(ex){ if(toList){ ex.need = true; ex.got = false; ex.qty = pq.qty; } else ex.standard = true; ex.updatedAt = now(); }
   else { const it = {id:uid(), name, section:sectionFor(storeId, name), standard:!toList, need:toList, qty:toList?pq.qty:1, updatedAt:now()}; data.items[it.id] = it; }
   save(); render();
-  const again = document.getElementById('add-'+storeId); if(again) again.focus();
+  const again = document.getElementById('add-'+storeId); if(again && !noFocus) again.focus();
 }
 /* Suchen oder hinzufügen auf der Einkaufsliste: Vorschläge aus den Standards (alle Listen),
    sonst als neuer Artikel – automatisch auf den passenden Zettel. „2 Milch“ = Menge 2. */
