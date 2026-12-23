@@ -2,6 +2,13 @@
 
 > ## 📍 Breadcrumb – hier weitermachen (Stand 22.12.2026)
 
+**Nächstes Mal ZUERST: Synchronisierung mit Werner (23.12.)**
+- Problem: Babsi und Werner sehen nicht dieselben Daten.
+- Wahrscheinliche Ursache: Die App nutzt einen Dropbox-App-Ordner. Der gehört immer dem Dropbox-Konto, mit dem man sich verbindet – App-Ordner lassen sich nicht zwischen zwei Konten teilen. Gemeinsam geht es nur, wenn beide Handys (jede Homescreen-App einzeln) mit DEMSELBEN Dropbox-Konto verbunden sind.
+- Prüfen: Welches Konto ist auf welchem Handy/welcher App verbunden? Steht oben ein Sync-Fehler?
+- Verbessern: Einstieg umbauen – zuerst „Mit Dropbox verbinden“, dann kommen die Namen automatisch aus Dropbox, man wählt nur noch „Wer bin ich?“. Namen nur beim allerersten Mal eingeben.
+- Langfristig (falls zwei Konten gewünscht): gemeinsamer Ordner mit Vollzugriff oder eigener kleiner Server (siehe unten „Umzug auf den eigenen Server“).
+
 **Nächstes Mal: Wireframe für den Einkaufszettel (Babsi, 22.12. 21:38)**
 Ausgangspunkt ist die Version vom 22.12. abends (siehe unten). Dabei beachten / hinterfragen:
 - Einmalige Artikel gut ergänzen können
