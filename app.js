@@ -27,8 +27,8 @@ const ICON_CHECK = '<svg class="ic" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5
 const ENTRIES = { hub:{tab:'zettel'}, money:{tab:'money'}, groceries:{tab:'zettel'} };
 // Zwei Apps nach außen: WUB Groceries (Zettel + Liste) und WUB Money (Ausgaben). Die Gesamt-App zeigt alles.
 const NAV = {
-  zettel:{label:'Einkaufsliste', icon:'<svg viewBox="0 0 24 24"><path d="M6 3h9l3 3v15H6z"/><path d="M9 9h6M9 13h6M9 17h4"/></svg>'},
-  liste: {label:'Standardlisten',  icon:'<svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.2"/><circle cx="4.5" cy="12" r="1.2"/><circle cx="4.5" cy="18" r="1.2"/></svg>'},
+  zettel:{label:'Einkaufsliste', icon:'<svg viewBox="0 0 24 24"><path d="M3.5 6.5l1.6 1.6 3-3.1"/><path d="M3.5 12.5l1.6 1.6 3-3.1"/><path d="M3.5 18.5l1.6 1.6 3-3.1"/><path d="M11 6.8h9.5M11 12.8h9.5M11 18.8h9.5"/></svg>'},
+  liste: {label:'Basics',  icon:'<svg viewBox="0 0 24 24"><path d="M3.5 9.5h17l-1.6 9.2a2 2 0 0 1-2 1.8H7.1a2 2 0 0 1-2-1.8z"/><path d="M8 9.5l3-5.5M16 9.5l-3-5.5"/><path d="M9.5 13.5v3M14.5 13.5v3"/></svg>'},
   settings:{label:'Einstellungen', icon:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>'},
   money: {label:'Ausgaben', icon:'<svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M16 14.5h2"/></svg>'},
 };
@@ -427,7 +427,7 @@ function renderListe(){
     </div></section>`).join('');
   const search = ui.sortEdit ? '' : `<div class="sortsearch"><span class="sicon"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg></span><input id="sort-q" placeholder="Suchen oder hinzufügen" maxlength="60" autocomplete="off" autocapitalize="sentences" enterkeyhint="done" oninput="filterSort(this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();sortEnter()}"><button class="sclear" onpointerdown="event.preventDefault()" onclick="clearSort()" aria-label="Leeren">${ICON_X}</button></div>`;
   const editAdd = ui.sortEdit ? `<div class="editadd"><form class="addrow boxed" onsubmit="event.preventDefault();addStd('${cur}',this.elements.n)"><span class="addic">${ICON_PLUS}</span><input name="n" id="edit-add" placeholder="Neuer Artikel für ${esc(findStore(cur).name)}" maxlength="60" autocomplete="off" autocapitalize="sentences" enterkeyhint="send" oninput="suggest(this,'edit','${cur}')"></form><div class="sugg" id="sugg-edit"></div></div>` : '';
-  return `<div class="${render.lastView==='liste'?'':'fade-in'}"><div class="pagehead"><h2>Standardlisten</h2></div><div class="sticktop">${jump}${search}${editAdd}</div><div class="sortpage ${ui.sortAnim||''}" ontouchstart="swStart(event)" ontouchend="swEnd(event)">${body}</div></div>`;
+  return `<div class="${render.lastView==='liste'?'':'fade-in'}"><div class="pagehead"><h2>Basics</h2></div><div class="sticktop">${jump}${search}${editAdd}</div><div class="sortpage ${ui.sortAnim||''}" ontouchstart="swStart(event)" ontouchend="swEnd(event)">${body}</div></div>`;
 }
 // Seite wechseln: Umschalter oben oder nach links/rechts wischen
 function showSort(id, dir){
@@ -523,7 +523,7 @@ function editBody(storeId, groups){
   return `${groups.map(([sec,is])=>`${sec?`<div class="sec">${esc(sec)}</div>`:''}<div class="tiles">${is.map(row).join('')}</div>`).join('')}
     ${former.length ? `<button class="formerhead" onclick="toggleFormer('${storeId}')"><span class="grow">Früher dabei (${former.length})</span><svg class="ic ${ui.formerOpen?'up':''}" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
       ${ui.formerOpen ? `<div class="tiles">${former.map(i=>`<div class="tile editrow former"><span class="ticon">${itemEmoji(i)}</span><span class="grow tname">${esc(i.name)}</span><button class="tbtn back" onclick="restoreStd('${i.id}','${storeId}')" aria-label="zurück in die Liste">${ICON_PLUS}</button></div>`).join('')}</div>` : ''}` : ''}
-    ${(data.meta.sortExtra||[]).includes(storeId) && !findStore(storeId).custom ? `<div class="listdanger"><button class="btn danger" onclick="unSortList('${storeId}')">Aus den Standardlisten entfernen</button></div>` : ''}
+    ${(data.meta.sortExtra||[]).includes(storeId) && !findStore(storeId).custom ? `<div class="listdanger"><button class="btn danger" onclick="unSortList('${storeId}')">Aus den Basics entfernen</button></div>` : ''}
     ${findStore(storeId).custom ? `<div class="listdanger"><button class="btn danger" data-orig="Liste „${esc(findStore(storeId).name)}“ löschen" onclick="deleteListInline('${storeId}',this)">Liste „${esc(findStore(storeId).name)}“ löschen</button></div>` : ''}`;
 }
 function openEditList(storeId, keep){
@@ -608,7 +608,7 @@ function setQty(id, d){
 function openAdd(){
   openSheet(`<h2>Neuer Artikel</h2>
     <input id="newItem" class="field big" placeholder="z. B. Christbaumspitze" maxlength="60" onkeydown="if(event.key==='Enter')addItem()" autocomplete="off" autocapitalize="sentences">
-    <label class="checkrow"><input type="checkbox" id="newStd"> Auch in die Standardliste übernehmen</label>
+    <label class="checkrow"><input type="checkbox" id="newStd"> Auch in die Basics übernehmen</label>
     <div class="actions"><button class="btn" onclick="addItem()">Hinzufügen</button></div>`, true);
   setTimeout(()=>{ const n=$('#newItem'); n && n.focus(); }, 300);
 }
@@ -716,7 +716,7 @@ function swMove(x, y, ev){
     sw.on = true; if(pend){ clearTimeout(pend.t); pend = null; } sw.row.classList.add('swiped');
     if(!sw.row.querySelector('.zswipe')){
       const id = sw.row.dataset.id, oneOff = data.items[id] && data.items[id].standard === false;
-      sw.row.insertAdjacentHTML('afterbegin', `<div class="zswipe">${oneOff?`<button class="zswpill std" onclick="makeStd('${id}')">＋ Standard</button>`:''}<button class="zswpill" onclick="removeRow('${id}')">Löschen</button></div>`);
+      sw.row.insertAdjacentHTML('afterbegin', `<div class="zswipe">${oneOff?`<button class="zswpill std" onclick="makeStd('${id}')">＋ Basics</button>`:''}<button class="zswpill" onclick="removeRow('${id}')">Löschen</button></div>`);
     }
   }
   if(ev && ev.cancelable) ev.preventDefault();
@@ -867,7 +867,7 @@ function createList(name, fromSort){
   if(same){
     if(fromSort){
       if(!sortStores().includes(same.id)){ data.meta.sortExtra = [...new Set([...(data.meta.sortExtra||[]), same.id])]; data.meta.updatedAt = now(); save(); }
-      ui.sortStore = same.id; closeSheet(); render(); toast(`„${same.name}“ ist jetzt auch eine Standardliste`); return;
+      ui.sortStore = same.id; closeSheet(); render(); toast(`„${same.name}“ ist jetzt auch bei den Basics`); return;
     }
     closeSheet(); render(); toast(`Die Liste „${same.name}“ gibt es schon`); return;
   }
@@ -885,7 +885,7 @@ function openListMenu(id){
 function renameList(id, name){ const l = data.meta.lists.find(x=>x.id===id); name=(name||'').trim(); if(!name) return; l.name = name; data.meta.updatedAt = now(); save(); closeSheet(); render(); }
 function unSortList(id){
   data.meta.sortExtra = (data.meta.sortExtra||[]).filter(x=>x!==id); data.meta.updatedAt = now();
-  ui.sortStore = 'super'; ui.sortEdit = false; save(); render(); toast(`„${findStore(id).name}“ ist keine Standardliste mehr (bleibt auf der Einkaufsliste)`);
+  ui.sortStore = 'super'; ui.sortEdit = false; save(); render(); toast(`„${findStore(id).name}“ ist nicht mehr bei den Basics (bleibt auf der Einkaufsliste)`);
 }
 function deleteListInline(id, btn){
   if(!sure(btn, 'Wirklich löschen? Nochmal tippen')) return;
