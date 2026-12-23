@@ -494,3 +494,6 @@ body.navsettings header{position:relative}
 .pillbtn{width:36px;height:36px;border-radius:18px;background:#fff;box-shadow:inset 0 0 0 1px #dcdce4;backdrop-filter:none;-webkit-backdrop-filter:none;color:var(--ink-2)}
 .pillbtn svg{width:17px;height:17px}
 .segrow{top:var(--safe-t)}
+/* aktiver Listen-Chip in seiner Listenfarbe (Supermarkt blau, Drogerie rosa) */
+.segctl button.on{background:var(--st);color:#fff}
+.segctl button.on .stile{color:#fff}
