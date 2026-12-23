@@ -93,7 +93,7 @@ Ausgangspunkt ist die Version vom 22.12. abends (siehe unten). Dabei beachten / 
 
 **23.12. 16:58:** Neue Standardliste mit gleichem Namen wie eine bestehende Liste (z. B. „Apotheke“, groß/klein egal) wird mit dieser verknüpft statt doppelt angelegt. Feste Listen (Sonstiges/Apotheke) lassen sich im Bearbeiten-Modus „aus den Standardlisten entfernen“ (bleiben auf der Einkaufsliste); eigene Listen „löschen“.
 
-**23.12. 22:00:** Einhandbedienung: Menü-Pille unten über die ganze Breite, „Einkaufsliste“ und „Standardlisten“ immer mit Text, je halbe Breite (vorher saß die Einkaufsliste als kleines Icon ganz links).
+**23.12. 22:05:** Einhandbedienung: Menü-Pille im bisherigen Design, aber rechts unten statt links (volle Breite verworfen).
 
 **23.12. 21:10:** Zugeklappte Liste zeigt wieder die Vorschau (bis 4 Artikel + Anzahl, sonst „Nichts offen“) statt des Punkts.
 
