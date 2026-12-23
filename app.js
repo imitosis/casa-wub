@@ -35,6 +35,19 @@ const NAV = {
 const NAV_TABS = {hub:['zettel','liste'], groceries:['zettel','liste'], money:[]};
 const ENTRY = ENTRIES[window.WUB_ENTRY] ? window.WUB_ENTRY : 'hub';
 const START = new URLSearchParams(location.search).get('start');
+// Schneller aktualisieren: beim Öffnen/Zurückkehren prüfen, ob es eine neuere Version gibt, und dann neu laden.
+const APP_V = (document.currentScript && new URL(document.currentScript.src).searchParams.get('v')) || '';
+function checkUpdate(){
+  if(!APP_V) return;
+  fetch('version.txt?t='+Date.now(), {cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{
+    v = (v||'').trim();
+    if(v && v !== APP_V && !document.querySelector('.sheet.open') && !(document.activeElement && /INPUT|TEXTAREA/.test(document.activeElement.tagName))){
+      const u = new URL(location.href); u.searchParams.set('v', v); location.replace(u.toString());
+    }
+  }).catch(()=>{});
+}
+setTimeout(checkUpdate, 1500);
+document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState==='visible') checkUpdate(); });
 // iPhone zoomt beim Antippen in Felder unter 16px. maximum-scale=1 verhindert nur dieses Auto-Zoomen –
 // iOS erlaubt das Vergrößern mit zwei Fingern trotzdem. Nur am iPhone/iPad setzen (Android würde sonst Zoomen sperren).
 if(/iPhone|iPad|iPod/.test(navigator.userAgent)){ const vp = document.querySelector('meta[name=viewport]'); if(vp && !/maximum-scale/.test(vp.content)) vp.content += ', maximum-scale=1'; }
