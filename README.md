@@ -42,7 +42,7 @@ Ausgangspunkt ist die Version vom 22.12. abends (siehe unten). Dabei beachten / 
 
 **22.12. 17:25:** Gesicherter Stand davor: Branch `design-v1-2212` (zum Zurückgehen). Danach: alle drei Zettel bleiben sichtbar (auch leer), „＋ Hinzufügen“ direkt auf jedem Zettel (Einkaufsliste: Einmal-Artikel; Sortiment: neuer Standard), allgemeines ＋ weg. Überschriften ohne Farbe, nicht mehr eingerückt. Kleinere Kästchen (18px), Text näher dran, durchgezogene Linien wie liniertes Papier. Supermarkt = Blau.
 
-**App-Icon WUB Einkauf (23.12.):** violetter Einkaufswagen mit Verlauf und weichem violetten Schatten auf weißem Verlauf (icons/groceries.svg). Schriftfarbe jetzt weiches Anthrazit-Navy #2a2c3b statt Schwarz.
+**App-Icon WUB Einkauf (23.12.):** violetter Einkaufswagen mit Verlauf und weichem violetten Schatten auf weißem Verlauf (icons/groceries.svg). Schriftfarbe jetzt weiches Anthrazit-Navy #2a2c3b statt Schwarz. Hintergrund kühles Hellgrau mit Hauch Lavendel #f3f3f8, Schatten im Navy-Ton statt Schwarz.
 
 **Danach:** „Bereit für Werner“ festlegen · Dropbox auf beiden Handys · Splitwise-CSV importieren
 

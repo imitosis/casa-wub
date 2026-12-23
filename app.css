@@ -3,7 +3,7 @@
    ein blauer Akzent für Aktionen, zarte Pastellflächen nur für Kategorien (Geschäfte).
    Typo-Stufen: Großer Titel 34/700 · Abschnitt 20/700 · Text 17/400 · Neben 15 · Klein 13/600 */
 :root{
-  --bg:#f7f7f5; --card:#ffffff; --ink:#2a2c3b; --ink-2:#4b4d5e; --muted:#8e8e93; --line:#e8e8e6; --chip:#ececea;
+  --bg:#f3f3f8; --card:#ffffff; --ink:#2a2c3b; --ink-2:#4b4d5e; --muted:#8a8b99; --line:#e6e6ee; --chip:#e9e9f1;
   --blue:#3b82f6; --blue-press:#2f6fd8; --blue-soft:#e3edfd;
   --danger:#d9453b;
   --check:#c7c7cc;
@@ -14,8 +14,8 @@
   --money:#3b82f6;
   --font:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,"Segoe UI",Roboto,-apple-system,BlinkMacSystemFont,system-ui,Roboto,"Segoe UI",sans-serif;
   --safe-b:env(safe-area-inset-bottom,0px); --safe-t:env(safe-area-inset-top,0px);
-  --shadow:0 0 0 1px rgba(0,0,0,.045),0 1px 2px rgba(0,0,0,.04),0 8px 20px -10px rgba(0,0,0,.12);
-  --shadow-float:0 0 0 1px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.08);
+  --shadow:0 0 0 1px rgba(42,44,80,.05),0 1px 2px rgba(42,44,80,.04),0 10px 24px -12px rgba(42,44,80,.16);
+  --shadow-float:0 0 0 1px rgba(42,44,80,.05),0 4px 16px rgba(42,44,80,.10);
   --m:16px; /* Raster: Seitenrand und Innenabstand */
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -43,7 +43,7 @@ svg{stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-l
    Buttons: alle 48 hoch, Pille; klein 40. Primär blau, sekundär grau – gleiche Größe. */
 
 /* ---- Kopf: nur Einstellungen ---- */
-header{position:sticky;top:0;z-index:20;padding:calc(8px + var(--safe-t)) 0 4px;background:linear-gradient(var(--bg) 70%,rgba(247,247,245,0))}
+header{position:sticky;top:0;z-index:20;padding:calc(8px + var(--safe-t)) 0 4px;background:linear-gradient(var(--bg) 70%,rgba(243,243,248,0))}
 header .wrap{display:flex;align-items:center;gap:8px}
 .hback,.roundbtn{width:40px;height:40px;border-radius:50%;background:var(--card);box-shadow:var(--shadow-float);display:grid;place-items:center;flex:none}
 .hback{visibility:hidden}
@@ -105,7 +105,7 @@ select.field{appearance:none;-webkit-appearance:none;background:var(--card) url(
 /* ---- Popup: schwebende Karte, Hintergrund abgedunkelt ---- */
 .overlay{position:fixed;inset:0;z-index:50;background:rgba(18,18,20,.45);opacity:0;pointer-events:none;transition:opacity .25s}
 .overlay.open{opacity:1;pointer-events:auto}
-.sheet{position:fixed;left:12px;right:12px;bottom:calc(12px + var(--safe-b));z-index:51;max-width:576px;margin:0 auto;max-height:86vh;overflow-y:auto;background:rgba(248,248,246,.66);backdrop-filter:blur(28px) saturate(1.8);-webkit-backdrop-filter:blur(28px) saturate(1.8);border-radius:28px;padding:20px 20px 20px;box-shadow:0 20px 60px rgba(0,0,0,.22),0 0 0 1px rgba(0,0,0,.04);transform:translateY(calc(100% + 40px));transition:transform .34s cubic-bezier(.2,.9,.25,1)}
+.sheet{position:fixed;left:12px;right:12px;bottom:calc(12px + var(--safe-b));z-index:51;max-width:576px;margin:0 auto;max-height:86vh;overflow-y:auto;background:rgba(246,246,251,.66);backdrop-filter:blur(28px) saturate(1.8);-webkit-backdrop-filter:blur(28px) saturate(1.8);border-radius:28px;padding:20px 20px 20px;box-shadow:0 20px 60px rgba(30,30,70,.24),0 0 0 1px rgba(42,44,80,.05);transform:translateY(calc(100% + 40px));transition:transform .34s cubic-bezier(.2,.9,.25,1)}
 .sheet.open{transform:none}
 .sheet h2{font-size:14px;font-weight:600;color:var(--muted);margin:4px 48px 12px 0;line-height:1.4}
 .sheet-x{position:absolute;top:10px;right:10px;width:44px;height:44px;border-radius:50%;background:transparent;color:var(--ink);display:grid;place-items:center;z-index:2}
@@ -208,7 +208,7 @@ body.shopping{padding-bottom:calc(100px + var(--safe-b));overscroll-behavior:non
 .full .sec{font-size:17px;min-height:50px}
 .full .zcard{padding-top:4px}
 
-.fullfoot{position:fixed;left:0;right:0;bottom:0;padding:12px var(--m) calc(12px + var(--safe-b));background:linear-gradient(rgba(247,247,245,0),var(--bg) 30%)}
+.fullfoot{position:fixed;left:0;right:0;bottom:0;padding:12px var(--m) calc(12px + var(--safe-b));background:linear-gradient(rgba(243,243,248,0),var(--bg) 30%)}
 .fullfoot .btn{max-width:568px;margin:0 auto}
 
 /* ---- Ausgaben & Einstellungen ---- */
