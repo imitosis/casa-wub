@@ -45,7 +45,7 @@ Ausgangspunkt ist die Version vom 22.12. abends (siehe unten). Dabei beachten / 
 - Navigation = schwebende weiße Pille, aktiv Hellblau (Menü unten, ••• oben)
 - Filter/Umschalter = zwei getrennte Chips mit feiner Kontur, aktiv zart in der Listenfarbe getönt mit farbiger Kontur (Supermarkt blau, Drogerie rosa), Stift als runder Kontur-Chip
 - Aktionen = blaue Knöpfe
-- Listenfarben nur in den runden Symbolen; Auswahl neutral grau
+- Listenfarben nur in den runden Symbolen und Listen-Chips; Auswahl neutral grau; ＋ immer Blau; Menge nur fett, nicht farbig
 
 **23.12. 16:15:** „Liste bearbeiten“ jetzt direkt in der Ansicht statt Popup: Stift → Kacheln werden Bearbeiten-Zeilen (Icon antippen = wählen, Name direkt ändern, rotes − nimmt raus), darunter „Neuer Artikel“ und „Früher dabei“; blaues Häkchen beendet. Zahnpasta-Emoji korrigiert.
 

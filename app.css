@@ -521,3 +521,6 @@ body.navsettings header{position:relative}
 .sortpage .editadd{margin:10px 12px 0}
 .sortpage .editadd .addrow.boxed{margin-top:0}
 .sortpage .formerhead{margin:8px 12px 0;width:calc(100% - 24px)}
+/* ＋ immer in der Aktionsfarbe Blau, Menge nur fett in Schriftfarbe */
+.zcard .addic,.addic{color:var(--blue)!important}
+.row-z .qty,.qty{color:var(--ink)!important;font-weight:700}
