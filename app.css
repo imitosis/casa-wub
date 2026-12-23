@@ -524,3 +524,9 @@ body.navsettings header{position:relative}
 /* ＋ immer in der Aktionsfarbe Blau, Menge nur fett in Schriftfarbe */
 .zcard .addic,.addic{color:var(--blue)!important}
 .row-z .qty,.qty{color:var(--ink)!important;font-weight:700}
+/* Im Bearbeiten-Modus: Eingabefeld oben unter den Chips, klebt beim Scrollen mit */
+.sticktop{position:sticky;top:var(--safe-t);z-index:12;background:var(--bg);margin:0 calc(-1 * var(--m));padding:0 var(--m)}
+.sticktop .segrow{position:static;margin-bottom:0}
+.sticktop .editadd{margin:0;padding:0 0 10px}
+.sticktop .editadd .addrow.boxed{margin:0;box-shadow:0 0 0 1.5px var(--blue-soft);border-color:#b9d1fb}
+.sticktop .editadd .sugg{padding:8px 0 0}

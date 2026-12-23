@@ -408,7 +408,8 @@ function renderListe(){
     <section class="store store-${st.id}" id="sort-${st.id}"><div class="card zcard">
       ${ui.sortEdit ? editBody(st.id, groups) : (groups.length ? groups.map(([sec, is]) => `${sec?`<div class="sec">${esc(sec)}</div>`:''}<div class="tiles">${is.map(listRow).join('')}</div>`).join('') : `<div class="zempty">Noch leer – über den Stift Artikel hinzufügen</div>`)}
     </div></section>`).join('');
-  return `<div class="${render.lastView==='liste'?'':'fade-in'}"><div class="pagehead"><h2>Standardlisten</h2></div>${jump}<div class="sortpage ${ui.sortAnim||''}" ontouchstart="swStart(event)" ontouchend="swEnd(event)">${body}</div></div>`;
+  const editAdd = ui.sortEdit ? `<div class="editadd"><form class="addrow boxed" onsubmit="event.preventDefault();addStd('${cur}',this.elements.n)"><span class="addic">${ICON_PLUS}</span><input name="n" id="edit-add" placeholder="Neuer Artikel für ${esc(findStore(cur).name)}" maxlength="60" autocomplete="off" autocapitalize="sentences" enterkeyhint="send" oninput="suggest(this,'edit','${cur}')"></form><div class="sugg" id="sugg-edit"></div></div>` : '';
+  return `<div class="${render.lastView==='liste'?'':'fade-in'}"><div class="pagehead"><h2>Standardlisten</h2></div><div class="sticktop">${jump}${editAdd}</div><div class="sortpage ${ui.sortAnim||''}" ontouchstart="swStart(event)" ontouchend="swEnd(event)">${body}</div></div>`;
 }
 // Seite wechseln: Umschalter oben oder nach links/rechts wischen
 function showSort(id, dir){
@@ -467,8 +468,6 @@ function editBody(storeId, groups){
   const former = liveItems().filter(i=>i.former && i.standard===false && storeOf(i.section)===storeId).sort((a,b)=>a.name.localeCompare(b.name,'de'));
   const row = i => `<div class="tile editrow"><button class="ticon editable" onclick="openEmojiPick('${i.id}','${storeId}')" aria-label="Icon ändern">${itemEmoji(i)}</button><input class="ename grow" value="${esc(i.name)}" maxlength="60" autocapitalize="sentences" enterkeyhint="done" aria-label="Name" onkeydown="if(event.key==='Enter')this.blur()" onchange="renameItem('${i.id}',this)"><button class="tbtn rm" onclick="removeStd('${i.id}','${storeId}')" aria-label="aus der Liste nehmen">${ICON_MINUS}</button></div>`;
   return `${groups.map(([sec,is])=>`${sec?`<div class="sec">${esc(sec)}</div>`:''}<div class="tiles">${is.map(row).join('')}</div>`).join('')}
-    <div class="editadd"><div class="sugg up" id="sugg-edit"></div>
-      <form class="addrow boxed" onsubmit="event.preventDefault();addStd('${storeId}',this.elements.n)"><span class="addic">${ICON_PLUS}</span><input name="n" id="edit-add" placeholder="Neuer Artikel" maxlength="60" autocomplete="off" autocapitalize="sentences" enterkeyhint="send" oninput="suggest(this,'edit','${storeId}')"></form></div>
     ${former.length ? `<button class="formerhead" onclick="toggleFormer('${storeId}')"><span class="grow">Früher dabei (${former.length})</span><svg class="ic ${ui.formerOpen?'up':''}" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
       ${ui.formerOpen ? `<div class="tiles">${former.map(i=>`<div class="tile editrow former"><span class="ticon">${itemEmoji(i)}</span><span class="grow tname">${esc(i.name)}</span><button class="tbtn back" onclick="restoreStd('${i.id}','${storeId}')" aria-label="zurück in die Liste">${ICON_PLUS}</button></div>`).join('')}</div>` : ''}` : ''}`;
 }

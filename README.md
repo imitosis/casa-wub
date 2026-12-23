@@ -47,7 +47,7 @@ Ausgangspunkt ist die Version vom 22.12. abends (siehe unten). Dabei beachten / 
 - Aktionen = blaue Knöpfe
 - Listenfarben nur in den runden Symbolen und Listen-Chips; Auswahl neutral grau; ＋ immer Blau; Menge nur fett, nicht farbig
 
-**23.12. 16:15:** „Liste bearbeiten“ jetzt direkt in der Ansicht statt Popup: Stift → Kacheln werden Bearbeiten-Zeilen (Icon antippen = wählen, Name direkt ändern, rotes − nimmt raus), darunter „Neuer Artikel“ und „Früher dabei“; blaues Häkchen beendet. Zahnpasta-Emoji korrigiert.
+**23.12. 16:15:** „Liste bearbeiten“ jetzt direkt in der Ansicht statt Popup: Stift → Kacheln werden Bearbeiten-Zeilen (Icon antippen = wählen, Name direkt ändern, rotes − nimmt raus), „Neuer Artikel“ klebt oben unter den Chips (immer sichtbar), „Früher dabei“ unten; blaues Häkchen beendet. Zahnpasta-Emoji korrigiert.
 
 **Morgen auch: kleine Analyse & Recherche (Babsi, 22.12. 22:30):** Am Handy wird oft viel kleinere Schrift genutzt, und Icons sind teils echt klein – trotzdem gut klickbar. Wie machen das gute Apps (Schriftgrößen, Icon-Größen vs. Tippfläche)? Ergebnis in die Typografie des Einkaufszettel-Wireframes einfließen lassen.
 
