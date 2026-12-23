@@ -595,3 +595,8 @@ body.dragging{-webkit-user-select:none;user-select:none;overflow:hidden}
 #sort-new{margin:10px 12px 2px}
 .sortnew{display:flex;align-items:center;gap:10px;width:100%;min-height:50px;padding:0 14px;border-radius:12px;background:var(--blue-soft);color:var(--blue);font-size:15px;font-weight:600;text-align:left}
 .sortnew .ic{width:18px;height:18px;stroke-width:2.4;flex:none}
+/* Oberkante der ersten Karte nicht abschneiden: etwas Luft zu Kopf und Chips */
+#main{padding-top:8px}
+.sortpage{padding-top:6px}
+.sticktop{padding-bottom:0}
+.segrow{margin-bottom:2px}
