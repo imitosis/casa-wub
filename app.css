@@ -639,3 +639,5 @@ body.dragging{-webkit-user-select:none;user-select:none;overflow:hidden}
 .tile.on .tcheck::before{background:var(--paper);border-color:color-mix(in srgb,var(--st) 50%,transparent)}
 .addrow.listening .addic{display:none}
 .addrow.listening input::placeholder{color:var(--danger)}
+/* ＋ bei „Hinzufügen“ grau wie der Platzhaltertext (wie Google Keep) */
+.zcard .addic,.addic{color:var(--muted)!important}
