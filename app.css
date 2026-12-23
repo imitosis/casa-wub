@@ -500,3 +500,8 @@ body.navsettings header{position:relative}
 /* aktiver Listen-Chip zart getönt (wie früher): helle Listenfarbe, Schrift und Kontur in der Listenfarbe */
 .segctl button.on{background:var(--paper);color:var(--st-ink);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--st) 40%,transparent)}
 .segctl button.on .stile{color:var(--st)}
+/* Standardlisten: Kacheln mit Abstand zum Kartenrand (Raster 12px), Kategorie bündig dazu */
+.sortpage .zcard{padding:4px 0 12px}
+.sortpage .zcard .tiles{margin:0 12px;padding:6px 0 4px}
+.sortpage .zcard .sec{margin:0 12px;padding-left:4px}
+.sortpage .zcard .zempty{margin:0 16px}
