@@ -2,6 +2,15 @@
 
 > ## 📍 Breadcrumb – hier weitermachen (Stand 22.12.2026)
 
+**📍 Breadcrumb – Stand 23.12. 16:46 (Session-Ende)**
+Heute: Design stark weiterentwickelt (siehe Einträge 23.12. unten). Aktueller Stand gefällt Babsi grundsätzlich.
+Nächstes Mal:
+1. **Dropbox-Konto checken** mit Werner (beide Handys, jede Homescreen-App mit Babsis Konto; danach bei dropbox.com abmelden). Einstieg umbauen: erst Dropbox, dann nur „Wer bin ich?“.
+2. **Auf dem echten Handy testen:** Ziehen & Ablegen mit dem Finger, Spracheingabe, weiße Statusleiste in der Homescreen-App, schwarzes Feld (Screenshot 16:13) klären.
+3. **Offene Frage:** Soll der Hinweis (@Billa Plus) bei Standard-Artikeln nur für diesen Einkauf gelten?
+4. Danach: Farben/Schrift Feinschliff, WUB-Money-Icon im neuen Stil, Splitwise-Import.
+Nicht vergessen: Aufgabe Claude + Miro.
+
 **Breadcrumb von Babsi (23.12. 11:05) – nächstes Mal in dieser Reihenfolge:**
 1. **Dropbox-Konto checken** – beide Handys, jede Homescreen-App mit demselben Konto (Babsis) verbunden? Danach im Browser bei dropbox.com wieder abmelden. Einstieg umbauen: erst Dropbox, dann nur „Wer bin ich?“.
 2. **Design**
@@ -64,6 +73,8 @@ Ausgangspunkt ist die Version vom 22.12. abends (siehe unten). Dabei beachten / 
 **23.12. 16:45:** Standardlisten-Kachel als Umschalter: Antippen (Kachel oder ＋) → kleiner dunkler Kreis mit ✓ (22px wie auf der Einkaufsliste, kein Blau), nochmal antippen → wieder runter. Links daneben Zähler − n + (− bei 1 ausgegraut).
 
 **23.12. 16:48:** Neue Standardliste: ＋-Chip neben den Listen-Chips → Name direkt eintippen (kein Popup). Eigene Listen erscheinen in Standardlisten UND Einkaufsliste, mit eigener Farbe und Taschen-Symbol.
+
+**23.12. 16:46:** Standardlisten-Häkchen ausgewählt = zarter Kreis in Listenfarbe mit Häkchen (statt schwarz/blau); − bei Menge 1 ausgegraut (bleibt so); Listen-Chips in einer Zeile, seitlich wischbar.
 
 **Morgen auch: kleine Analyse & Recherche (Babsi, 22.12. 22:30):** Am Handy wird oft viel kleinere Schrift genutzt, und Icons sind teils echt klein – trotzdem gut klickbar. Wie machen das gute Apps (Schriftgrößen, Icon-Größen vs. Tippfläche)? Ergebnis in die Typografie des Einkaufszettel-Wireframes einfließen lassen.
 

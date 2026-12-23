@@ -634,3 +634,6 @@ body.dragging{-webkit-user-select:none;user-select:none;overflow:hidden}
 .segrow .segctl{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;margin:0 calc(-1 * var(--m));padding:0 var(--m)}
 .segrow .segctl::-webkit-scrollbar{display:none}
 .segrow .segctl > *{flex:none}
+/* ausgewähltes Häkchen: zart in der Listenfarbe statt schwarz */
+.tile.on .tcheck{color:var(--st-ink)}
+.tile.on .tcheck::before{background:var(--paper);border-color:color-mix(in srgb,var(--st) 50%,transparent)}
