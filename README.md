@@ -93,6 +93,8 @@ Ausgangspunkt ist die Version vom 22.12. abends (siehe unten). Dabei beachten / 
 
 **23.12. 16:58:** Neue Standardliste mit gleichem Namen wie eine bestehende Liste (z. B. „Apotheke“, groß/klein egal) wird mit dieser verknüpft statt doppelt angelegt. Feste Listen (Sonstiges/Apotheke) lassen sich im Bearbeiten-Modus „aus den Standardlisten entfernen“ (bleiben auf der Einkaufsliste); eigene Listen „löschen“.
 
+**25.12. 11:55:** Schrift pro Handy: ••• → „Ihr zwei“ → „Schrift auf diesem Handy: Standard / Verspielt“. Verspielt = Mali (frei, OFL, Datei in fonts/, nur Latein-Zeichen inkl. Umlaute), ähnlich wie Samsung „Choco cooky“ (die selbst nicht einbaubar ist). Gespeichert in conf (lokal, wird nicht synchronisiert) → für Werner einstellen.
+
 **23.12. 22:25:** Navigation (Menü-Pille + •••) leicht grau getönt (`--nav-bg`), aktiver Knopf = weißes Feld (Apple-Umschalter); Hellblau nur noch für Filter-Chips. Radien konzentrisch (30/26). Menü-Label „Listen“ statt „Einkaufsliste“ (Seitentitel bleibt „Einkaufsliste“).
 
 **23.12. 22:20:** Umbenannt: „Standardlisten“ heißen jetzt **Basics** (Titel, Menü, Texte, Wisch-Pille „＋ Basics“). Menü-Pille Variante B wie Gurkerl: Icon + kleiner Text darunter, rechts unten. Icons: Einkaufsliste = Zettel (wie vorher), Basics = Korb. (Im Code heißt der Tab weiter `liste`.)

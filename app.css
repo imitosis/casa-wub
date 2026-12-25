@@ -725,3 +725,11 @@ nav .wrap{background:var(--nav-bg)!important;backdrop-filter:blur(20px) saturate
 nav button{border-radius:26px!important}
 nav button.on{background:#fff!important;color:var(--blue);box-shadow:0 1px 3px rgba(30,30,60,.12),0 0 0 .5px rgba(30,30,60,.05)}
 header .hpill{background:var(--nav-bg)!important;box-shadow:var(--nav-shadow)!important;border:0!important}
+
+/* Verspielte Schrift (pro Handy einstellbar, z. B. bei Werner): Mali, ähnlich wie Samsung „Choco cooky“. Lizenz: fonts/Mali-OFL.txt */
+@font-face{font-family:Mali;src:url(fonts/Mali-Regular.woff) format('woff');font-weight:300 449;font-display:swap}
+@font-face{font-family:Mali;src:url(fonts/Mali-Medium.woff) format('woff');font-weight:450 549;font-display:swap}
+@font-face{font-family:Mali;src:url(fonts/Mali-SemiBold.woff) format('woff');font-weight:550 649;font-display:swap}
+@font-face{font-family:Mali;src:url(fonts/Mali-Bold.woff) format('woff');font-weight:650 900;font-display:swap}
+body.font-play, body.font-play button, body.font-play input, body.font-play textarea, body.font-play select,
+body.font-play h1, body.font-play h2, body.font-play h3, body.font-play .fulltitle{font-family:Mali,system-ui,-apple-system,Roboto,sans-serif!important}

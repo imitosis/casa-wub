@@ -163,6 +163,7 @@ function render(){
   $('#navwrap').innerHTML = tabs.map(t=>`<button data-tab="${t}" class="${ui.tab===t?'on':''}" onclick="go('${t}')"><span class="i">${t==='settings'?avatar:NAV[t].icon}</span><span class="lb">${t==='settings'?'Ich':NAV[t].label}</span></button>`).join('');
   document.querySelector('nav').style.display = tabs.length ? '' : 'none';
   document.body.classList.toggle('nonav', !tabs.length);
+  document.body.classList.toggle('font-play', conf.font==='play');  // nur dieses Handy (conf bleibt lokal)
   document.body.classList.toggle('navsettings', tabs.includes('settings'));
   document.body.classList.toggle('shopping', !!ui.full && ui.tab==='zettel');
   updateNavBadge();
@@ -1239,7 +1240,9 @@ function renderSettings(){
     ${['a','b'].map(k=>`<input id="pn-${k}" class="field" style="margin-bottom:8px" value="${esc(P(k).name)}" maxlength="24">`).join('')}
     <button class="btn sm" onclick="savePeople()">Namen speichern</button>
     <label class="lbl">Wer benutzt dieses Handy?</label>
-    <div class="seg">${['a','b'].map(k=>`<button class="${conf.me===k?'on':''}" onclick="conf.me='${k}';saveConf();render()">${esc(nm(k))}</button>`).join('')}</div></div>`;
+    <div class="seg">${['a','b'].map(k=>`<button class="${conf.me===k?'on':''}" onclick="conf.me='${k}';saveConf();render()">${esc(nm(k))}</button>`).join('')}</div>
+    <label class="lbl">Schrift auf diesem Handy</label>
+    <div class="seg">${[['','Standard'],['play','Verspielt']].map(([v,l])=>`<button class="${(conf.font||'')===v?'on':''}" ${v?'style="font-family:Mali,system-ui"':''} onclick="conf.font='${v}';saveConf();render()">${l}</button>`).join('')}</div></div>`;
 
   const base = location.href.replace(/[^/]*([?#].*)?$/, '');
   const iconCard = `<div class="card"><h3>Schnell eintragen vom Homescreen</h3>
