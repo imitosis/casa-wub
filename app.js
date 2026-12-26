@@ -390,7 +390,7 @@ const ITEM_EMOJI = [
   ['kartoffel erdäpfel','🥔'],['kürbis','🎃'],['tomate paradeiser','🍅'],['zwiebel','🧅'],['knoblauch','🧄'],['paprika','🫑'],['zitrone','🍋'],['salat spinat','🥬'],
   ['pilz champignon','🍄'],['traube','🍇'],['birne','🍐'],['orange mandarine','🍊'],['mais','🌽'],['ingwer','🫚'],['melone','🍉'],
   ['toast','🍞'],['brot','🍞'],['semmel gebäck croissant weckerl','🥐'],['brezel','🥨'],
-  ['milch hafermilch','🥛'],['joghurt','🥛'],['käse mozzarella','🧀'],['butter','🧈'],['ei','🥚'],['schinken speck','🥓'],['wurst','🌭'],['huhn hendl pute','🍗'],
+  ['milch hafermilch','🥛'],['joghurt','🥛'],['käse mozzarella','🧀'],['butter','🧈'],['ei eier','🥚'],['schinken speck','🥓'],['wurst','🌭'],['huhn hendl pute','🍗'],
   ['fleisch faschiert rind schwein','🥩'],['fisch lachs dorsch thunfisch','🐟'],['tofu','🫘'],
   ['nudel spaghetti pasta','🍝'],['reis','🍚'],['mehl','🌾'],['zucker','🍬'],['öl','🫒'],['kaffee','☕'],['tee','🍵'],['müsli haferflocken','🥣'],['honig','🍯'],
   ['marmelade nutella aufstrich','🍯'],['salz gewürz','🧂'],['konserve passata sauce','🥫'],['bohne linse kichererbs','🫘'],['backpulver','🧁'],
@@ -636,6 +636,7 @@ const ICON_INFO = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path
 function zRow(i){
   return `<div class="row-z" id="row-${i.id}" data-id="${i.id}" data-sec="${esc(i.section||'')}">
     <div class="zline">
+      <span class="zicon" aria-hidden="true">${itemEmoji(i)}</span>
       <div class="zmain" onclick="editRow('${i.id}')">${i.qty>1?`<b class="qty">${i.qty}×</b>`:''}<span class="zname">${esc(i.name)}</span>${i.tag?`<span class="ztag">${esc(i.tag)}</span>`:''}</div>
       <button class="ck" onclick="toggleGot('${i.id}')" aria-label="${esc(i.name)} abhaken"><span class="circle"></span></button>
     </div></div>`;

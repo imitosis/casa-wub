@@ -733,3 +733,6 @@ header .hpill{background:var(--nav-bg)!important;box-shadow:var(--nav-shadow)!im
 @font-face{font-family:Mali;src:url(fonts/Mali-Bold.woff) format('woff');font-weight:650 900;font-display:swap}
 body.font-play, body.font-play button, body.font-play input, body.font-play textarea, body.font-play select,
 body.font-play h1, body.font-play h2, body.font-play h3, body.font-play .fulltitle{font-family:Mali,system-ui,-apple-system,Roboto,sans-serif!important}
+
+/* Einkaufsliste: Emoji-Icon vor dem Artikel (wie in den Basics) */
+.row-z .zicon{flex:0 0 auto;width:26px;margin-right:10px;font-size:19px;line-height:1;display:flex;align-items:center;justify-content:center}
