@@ -386,24 +386,43 @@ const groupsHtml = (groups, row) => groups.map(([sec, is]) => `${sec?`<div class
    Oben eine Sprungleiste zu den Geschäften. Lange drücken = bearbeiten (Name, Kategorie, Menge). */
 // Icons für schnelles Finden (Emoji, ohne KI: Stichwort → Symbol, sonst Symbol der Kategorie)
 const ITEM_EMOJI = [
-  ['zahn','🪥'],['apfel äpfel','🍎'],['banane','🍌'],['avocado','🥑'],['beere heidelbeer himbeer','🫐'],['erdbeer','🍓'],['brokkoli','🥦'],['gurke','🥒'],['karotte','🥕'],
-  ['kartoffel erdäpfel','🥔'],['kürbis','🎃'],['tomate paradeiser','🍅'],['zwiebel','🧅'],['knoblauch','🧄'],['paprika','🫑'],['zitrone','🍋'],['salat spinat','🥬'],
-  ['pilz champignon','🍄'],['traube','🍇'],['birne','🍐'],['orange mandarine','🍊'],['mais','🌽'],['ingwer','🫚'],['melone','🍉'],
-  ['toast','🍞'],['brot','🍞'],['semmel gebäck croissant weckerl','🥐'],['brezel','🥨'],
-  ['milch hafermilch','🥛'],['joghurt','🥛'],['käse mozzarella','🧀'],['butter','🧈'],['ei eier','🥚'],['schinken speck','🥓'],['wurst','🌭'],['huhn hendl pute','🍗'],
-  ['fleisch faschiert rind schwein','🥩'],['fisch lachs dorsch thunfisch','🐟'],['tofu','🫘'],
-  ['nudel spaghetti pasta','🍝'],['reis','🍚'],['mehl','🌾'],['zucker','🍬'],['öl','🫒'],['kaffee','☕'],['tee','🍵'],['müsli haferflocken','🥣'],['honig','🍯'],
-  ['marmelade nutella aufstrich','🍯'],['salz gewürz','🧂'],['konserve passata sauce','🥫'],['bohne linse kichererbs','🫘'],['backpulver','🧁'],
-  ['wasser','💧'],['saft','🧃'],['bier','🍺'],['wein','🍷'],['eis','🍦'],['pizza','🍕'],['tiefkühl','❄️'],
-  ['spülmittel reiniger essig putz','🧴'],['waschmittel','🧺'],['müll','🗑️'],['küchenrolle klopapier toilettenpapier','🧻'],['schwamm','🧽'],['handschuh','🧤'],
-  ['zahn','🪥'],['shampoo duschgel creme','🧴'],['seife','🧼'],['windel','👶'],['feuchttücher taschentücher','🧻'],['pflaster','🩹'],['natron','🧂'],
+  // Obst & Gemüse
+  ['apfel äpfel obst quetschi','🍎'],['banane','🍌'],['avocado','🥑'],['beere heidelbeer himbeer brombeer','🫐'],['erdbeer','🍓'],['kirsche','🍒'],['brokkoli','🥦'],
+  ['gurke zucchini','🥒'],['karotte möhre','🥕'],['kartoffel erdäpfel süßkartoffel','🥔'],['kürbis','🎃'],['tomate paradeiser','🍅'],['zwiebel lauch','🧅'],['knoblauch','🧄'],
+  ['paprika pfefferoni chili','🫑'],['zitrone limette','🍋'],['salat spinat salatherz rucola mangold kohl kraut','🥬'],['pilz champignon schwammerl','🍄'],['traube weintraube','🍇'],
+  ['birne','🍐'],['orange mandarine clementine','🍊'],['mais','🌽'],['ingwer','🫚'],['melone','🍉'],['ananas','🍍'],['mango','🥭'],['pfirsich marille aprikose nektarine','🍑'],
+  ['kiwi','🥝'],['kokos','🥥'],['aubergine melanzani','🍆'],['erbse','🫛'],['basilikum petersilie kräuter schnittlauch minze pesto','🌿'],['olive','🫒'],
+  // Brot
+  ['toast','🍞'],['brot','🍞'],['semmel gebäck croissant weckerl kipferl','🥐'],['brezel','🥨'],['baguette','🥖'],['blätterteig','🥐'],['pizzateig pizza','🍕'],['quicheteig','🥧'],['teig','🥧'],
+  ['kuchen torte','🍰'],['keks cookie','🍪'],['waffel','🧇'],
+  // Kühlregal
+  ['milch hafermilch','🥛'],['joghurt skyr topfen','🥛'],['rahm obers sahne schlagobers kochsahne sauerrahm','🥛'],['käse mozzarella camembert babybel gouda feta parmesan','🧀'],
+  ['butter margarine','🧈'],['ei eier','🥚'],['schinken speck','🥓'],['wurst würstel salami','🌭'],['huhn hendl pute hühner brust','🍗'],
+  ['fleisch faschiert rind schwein schnitzel steak','🥩'],['fisch lachs dorsch thunfisch forelle garnele','🐟'],['tofu','🫘'],['nockerl knödel','🥟'],
+  // Vorrat
+  ['nudel spaghetti pasta penne fusilli','🍝'],['reis','🍚'],['mehl grieß','🌾'],['zucker','🍬'],['öl','🫒'],['kaffee','☕'],['tee','🍵'],['müsli haferflocken flocken brei','🥣'],
+  ['honig','🍯'],['marmelade nutella aufstrich konfitüre','🍯'],['salz gewürz pfeffer','🧂'],['konserve passata sauce soße','🥫'],['bohne linse kichererbse','🫘'],['backpulver hefe','🧁'],
+  ['schokolade','🍫'],['chips','🥔'],['nuss nüsse mandel','🥜'],['essig','🍶'],
+  // Getränke
+  ['wasser mineral','💧'],['saft','🧃'],['bier','🍺'],['wein sekt prosecco','🍷'],['limo cola','🥤'],['eis','🍦'],['tiefkühl','❄️'],
+  // Haushalt & Drogerie
+  ['spülmittel reiniger putz essigessenz','🧴'],['waschmittel weichspüler','🧺'],['müll müllsack müllsäcke','🗑️'],['küchenrolle klopapier toilettenpapier','🧻'],['schwamm schwämme swiffer','🧽'],
+  ['handschuh','🧤'],['zahn zahnpasta zahnseide zahnbürste zahnbürstenaufsatz zahnbürstenaufsätze','🪥'],['shampoo duschgel creme deo lotion','🧴'],['seife','🧼'],['windel','👶'],
+  ['feuchttücher taschentücher tücher','🧻'],['pflaster','🩹'],['natron','🧂'],['batterie','🔋'],['kerze','🕯️'],['blume','💐'],
 ];
-const SECTION_EMOJI = {'Obst & Gemüse':'🥬','Brot & Backwaren':'🥖','Kühlregal':'🥛','Fleisch, Fisch & Tofu':'🥩','Vorrat':'🥫','Getränke':'🧃','Tiefkühl':'❄️','Haushalt':'🧽','Drogerie':'🧴','Baby & Fabi':'👶','Sonstiges':'📦'};
+// Icon-Zuordnung: Das Hauptwort steht im Deutschen hinten („Ingwer-Zitrone-Tee“ = Tee, „Eisbergsalat“ = Salat).
+// Darum zählt zuerst das Wortende (längster Treffer gewinnt, „Zahnpasta“ schlägt „Pasta“), erst dann irgendwo im Wort.
+// Ohne Treffer kein Icon statt eines unpassenden Kategorie-Icons.
+const EMOJI_KEYS = ITEM_EMOJI.flatMap(([ws,e]) => ws.split(' ').map(w => [w,e])).sort((a,b) => b[0].length - a[0].length);
+const SECTION_EMOJI = {'Obst & Gemüse':'🥬','Brot & Backwaren':'🥖','Kühlregal':'🥛','Vorrat':'🥫','Getränke':'🧃','Tiefkühl':'❄️','Haushalt':'🧽','Drogerie':'🧴','Sonstiges':'📦'};  // nur noch für die Emoji-Auswahl
+function wordForms(w){ const f = [w]; for(const end of ['nen','en','er','n','s','e']) if(w.length > end.length+2 && w.endsWith(end)) f.push(w.slice(0,-end.length)); return f; }
 function itemEmoji(i){
   if(i.emoji) return i.emoji;
-  const n = i.name.toLowerCase();
-  for(const [w,e] of ITEM_EMOJI) if(w.split(' ').some(x => x.length<3 ? n.split(/[\s,]+/).includes(x) : n.includes(x))) return e;
-  return SECTION_EMOJI[i.section] || '🛒';
+  const words = i.name.toLowerCase().split(/[\s,\-\/()]+/).filter(w => w.length > 1 && !/^\d/.test(w)).reverse();
+  for(const w of words){ const fs = wordForms(w);
+    for(const [k,e] of EMOJI_KEYS) if(fs.some(f => k.length < 3 ? f===k : (f===k || f.endsWith(k)))) return e; }
+  for(const w of words) for(const [k,e] of EMOJI_KEYS) if(k.length >= 4 && w.includes(k)) return e;
+  return '';
 }
 const ICON_TRASH = '<svg class="ic" viewBox="0 0 24 24"><path d="M5 7h14M10 7V5h4v2M7 7l1 12a1.5 1.5 0 0 0 1.5 1.4h5A1.5 1.5 0 0 0 16 19l1-12M10.5 11v5M13.5 11v5"/></svg>';
 const ICON_MINUS = '<svg class="ic" viewBox="0 0 24 24"><path d="M5 12h14"/></svg>';
@@ -500,15 +519,25 @@ function filterSort(q){
   const box = document.getElementById('sort-new'); if(!box) return;
   const raw = document.getElementById('sort-q').value.trim();
   const exact = liveItems().some(i=>i.standard!==false && i.name.toLowerCase()===q && storeOf(i.section)===(ui.sortStore||sortStores()[0]));
-  box.innerHTML = q && !exact ? `<button class="sortnew" onclick="addOneOff()">${ICON_PLUS}<span>„${esc(raw)}“ auf die Einkaufsliste</span></button>` : '';
+  const stName = findStore(ui.sortStore||sortStores()[0]).name;
+  box.innerHTML = q && !exact ? `<button class="sortnew" onclick="addToBasics()">${ICON_PLUS}<span>„${esc(raw)}“ zu den Basics · ${esc(stName)}</span></button><button class="sortnew" onclick="addOneOff()">${ICON_PLUS}<span>„${esc(raw)}“ nur einmal kaufen</span></button>` : '';
 }
 function addOneOff(){
   const inp = document.getElementById('sort-q'), name = (inp.value||'').trim(); if(!name) return;
   const cur = ui.sortStore || sortStores()[0], nm = name.charAt(0).toUpperCase()+name.slice(1);
-  const ex = liveItems().find(i=>i.name.toLowerCase()===nm.toLowerCase());
+  const ex = liveItems().find(i=>i.name.toLowerCase()===nm.toLowerCase() && storeOf(i.section)===cur);  // Die Liste bestimmt der User
   if(ex){ ex.need = true; ex.got = false; ex.qty = ex.qty||1; ex.updatedAt = now(); }
   else { const it = {id:uid(), name:nm, section:sectionFor(cur, nm), standard:false, need:true, qty:1, updatedAt:now()}; data.items[it.id] = it; }
   save(); toast(`${nm} steht auf der Einkaufsliste`); clearSort();
+}
+// Aus der Suche dauerhaft in die Basics der gewählten Liste aufnehmen (nicht automatisch auf die Einkaufsliste)
+function addToBasics(){
+  const inp = document.getElementById('sort-q'), name = (inp.value||'').trim(); if(!name) return;
+  const cur = ui.sortStore || sortStores()[0], nm = name.charAt(0).toUpperCase()+name.slice(1);
+  const ex = liveItems().find(i=>i.name.toLowerCase()===nm.toLowerCase() && storeOf(i.section)===cur);
+  if(ex){ ex.standard = true; ex.former = false; ex.updatedAt = now(); }
+  else { const it = {id:uid(), name:nm, section:sectionFor(cur, nm), standard:true, need:false, qty:1, updatedAt:now()}; data.items[it.id] = it; }
+  save(); inp.value = ''; render(); toast(`${nm} ist jetzt in den Basics · ${findStore(cur).name}`);
 }
 function sortEnter(){
   const q = (document.getElementById('sort-q').value||'').trim().toLowerCase(); if(!q) return;

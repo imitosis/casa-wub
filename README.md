@@ -93,6 +93,8 @@ Ausgangspunkt ist die Version vom 22.12. abends (siehe unten). Dabei beachten / 
 
 **23.12. 16:58:** Neue Standardliste mit gleichem Namen wie eine bestehende Liste (z. B. „Apotheke“, groß/klein egal) wird mit dieser verknüpft statt doppelt angelegt. Feste Listen (Sonstiges/Apotheke) lassen sich im Bearbeiten-Modus „aus den Standardlisten entfernen“ (bleiben auf der Einkaufsliste); eigene Listen „löschen“.
 
+**26.12. 21:45:** (1) Icons treffsicherer: Hauptwort hinten zählt („Ingwer-Zitrone-Tee“ = 🍵, „Eisbergsalat“ = 🥬), längster Treffer gewinnt, Mehrzahl wird erkannt; kein Kategorie-Ersatz-Icon mehr (lieber leer als falsch); Liste deutlich erweitert. Eigenes Icon jederzeit in Basics → Stift → Icon antippen. (2) Basics-Suche: neuer Begriff → „„X“ zu den Basics · Liste“ oder „„X“ nur einmal kaufen“; landet in der gewählten Liste.
+
 **26.12. 19:15:** Einkaufsliste zeigt jetzt das Emoji-Icon vor jedem Artikel (wie in den Basics, gleiche Zuordnung). „Eier“ bekommt 🥚.
 
 **25.12. 11:55:** Schrift pro Handy: ••• → „Ihr zwei“ → „Schrift auf diesem Handy: Standard / Verspielt“. Verspielt = Mali (frei, OFL, Datei in fonts/, nur Latein-Zeichen inkl. Umlaute), ähnlich wie Samsung „Choco cooky“ (die selbst nicht einbaubar ist). Gespeichert in conf (lokal, wird nicht synchronisiert) → für Werner einstellen.
