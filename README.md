@@ -93,6 +93,8 @@ Ausgangspunkt ist die Version vom 22.12. abends (siehe unten). Dabei beachten / 
 
 **23.12. 16:58:** Neue Standardliste mit gleichem Namen wie eine bestehende Liste (z. B. „Apotheke“, groß/klein egal) wird mit dieser verknüpft statt doppelt angelegt. Feste Listen (Sonstiges/Apotheke) lassen sich im Bearbeiten-Modus „aus den Standardlisten entfernen“ (bleiben auf der Einkaufsliste); eigene Listen „löschen“.
 
+**27.12. 09:55:** Dunkelmodus: Rahmen deutlich zurückgenommen (Karten, Kacheln, Suchfeld, Chips, Mengen-Pille, Kreise) – Flächen trennen sich durch Helligkeit statt Linien.
+
 **27.12. 09:50:** Darstellung pro Handy wählbar: ••• → „Darstellung auf diesem Handy: Automatisch / Hell / Dunkel“ (Automatisch folgt dem Handy). Technisch: Dunkel-Regeln hängen an `html.dk`.
 
 **27.12. 09:40: UX-Review umgesetzt (Nielsen)**
