@@ -1062,6 +1062,7 @@ function openListMenu(id){
   openSheet(`<div class="mhead store-${id}" ${storeStyle(st)}><span class="stile">${STORE_ICON[id]||STORE_ICON.bag}</span><h2>${esc(st.name)}</h2></div>
     <div class="mlist">
       <button class="mrow" role="switch" aria-checked="${sd}" onclick="setShowDone('${id}',${!sd},true)"><span class="mic">${ic('<path d="M4 7h11M4 12h11M4 17h7"/><path d="M15 15l2.5 2.5L21 13"/>')}</span><span class="grow">Erledigte unten anzeigen</span><span class="sw ${sd?'on':''}"><i></i></span></button>
+      ${row(ic('<path d="M12 15V4M8 8l4-4 4 4"/><path d="M5 12v6.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V12"/>'), 'Liste teilen', `shareList('${id}')`)}
       ${nGot ? row(ic('<rect x="4.5" y="4.5" width="15" height="15" rx="3"/>'), 'Alle Erledigten wieder offen', `uncheckAll('${id}')`) : ''}
       ${nGot ? row(ic('<path d="M6 6l12 12M18 6L6 18"/>'), 'Erledigte löschen', `deleteChecked('${id}')`) : ''}
       <div class="mdiv"></div>
@@ -1075,6 +1076,20 @@ function openRenameList(id){
   const l = data.meta.lists.find(x=>x.id===id);
   openSheet(`<h2>Liste umbenennen</h2><form onsubmit="event.preventDefault();renameList('${id}',this.elements.n.value)"><input name="n" class="field big" value="${esc(l.name)}" maxlength="30" autocapitalize="sentences" enterkeyhint="done">
     <div class="actions"><button class="btn soft" type="button" onclick="openListMenu('${id}')">Abbrechen</button><button class="btn" type="submit">Speichern</button></div></form>`, true);
+}
+// Liste als Text teilen (Nachricht, WhatsApp, Notizen, Mail …) – über das Teilen-Menü des Handys, sonst in die Zwischenablage
+function listText(id){
+  const st = findStore(id), entry = byStore(liveItems().filter(i=>i.need && !i.got)).find(([s])=>s.id===id);
+  const groups = entry ? entry[1] : [];
+  if(!groups.length) return `${st.name}\n(nichts offen)`;
+  const line = i => `☐ ${i.qty>1?i.qty+'× ':''}${i.name}${i.tag?' ('+i.tag.replace(/^@/,'')+')':''}`;
+  return `${st.name}\n` + groups.map(([sec,is]) => (sec ? `\n${sec}\n` : '') + is.map(line).join('\n')).join('\n');
+}
+async function shareList(id){
+  const text = listText(id), title = findStore(id).name;
+  if(navigator.share){ try{ await navigator.share({title, text}); closeSheet(); return; }catch(e){ if(e && e.name==='AbortError') return; } }
+  try{ await navigator.clipboard.writeText(text); closeSheet(); toast('Liste kopiert – zum Einfügen lange tippen'); }
+  catch(e){ openSheet(`<h2>${esc(title)}</h2><textarea class="field" style="height:240px" readonly onfocus="this.select()">${esc(text)}</textarea><p class="note">Text markieren und kopieren.</p>`, true); }
 }
 function uncheckAll(id){
   const its = liveItems().filter(i=>i.need && i.got && storeOf(i.section)===id);
