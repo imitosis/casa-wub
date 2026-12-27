@@ -897,3 +897,8 @@ html.dk .ck .circle{border-color:#5a5a5e}
 html.dk .tcounter{box-shadow:inset 0 0 0 1px rgba(255,255,255,.10)}
 html.dk .tcheck::before{border-color:#5a5a5e}
 html.dk .tile{border-color:#262628}
+
+/* Dunkelmodus: Hinweis unten (Toast) dunkelgrau mit weißer Schrift, Rückgängig hellblau */
+html.dk .toast{background:#3a3a3c;color:#fff;box-shadow:0 0 0 .5px rgba(255,255,255,.12),0 8px 24px rgba(0,0,0,.5)}
+html.dk .toast.act button{color:#8ab4ff}
+html.dk .toast.act button:last-child:not(.undo){background:var(--blue);color:#fff}

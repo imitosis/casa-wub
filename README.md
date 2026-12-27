@@ -93,6 +93,8 @@ Ausgangspunkt ist die Version vom 22.12. abends (siehe unten). Dabei beachten / 
 
 **23.12. 16:58:** Neue Standardliste mit gleichem Namen wie eine bestehende Liste (z. B. „Apotheke“, groß/klein egal) wird mit dieser verknüpft statt doppelt angelegt. Feste Listen (Sonstiges/Apotheke) lassen sich im Bearbeiten-Modus „aus den Standardlisten entfernen“ (bleiben auf der Einkaufsliste); eigene Listen „löschen“.
 
+**27.12. 21:05:** Dunkelmodus: Toast („… erledigt · Rückgängig“) war weiß auf hell → jetzt dunkelgrau mit weißer Schrift, Rückgängig hellblau.
+
 **27.12. 19:05:** Automatisch sortiert (Laufweg/Kategorie, dann Alphabet) nur noch Supermarkt und Drogerie. Sonstiges, Apotheke und eigene Listen (z. B. Packliste) behalten die Reihenfolge, in der etwas dazukam (Neues unten); per langem Drücken + Ziehen umsortierbar. Technisch: `addedAt` wird in save() gesetzt, sobald ein Artikel auf die Liste kommt.
 
 **27.12. 13:55:** Liste teilen: ••• der Liste → „Liste teilen“ öffnet das Teilen-Menü des Handys (WhatsApp, Nachrichten, Notizen, Mail …) mit den offenen Artikeln als Text (☐, Menge, Hinweis, im Supermarkt nach Kategorien). Ohne Teilen-Menü: in die Zwischenablage, notfalls Text zum Kopieren.
