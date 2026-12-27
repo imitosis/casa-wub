@@ -321,7 +321,9 @@ const LIST_PALETTE = [
   {st:'#c2a32a', bg:'#faf5df', ink:'#6e5a0c'},
 ];
 function customLists(){ return (data.meta.lists||[]).filter(l=>!l.deleted); }
-function allStores(){ return [...BASE_STORES, ...customLists().map(l=>({id:l.id, name:l.name, custom:true, c:l.c||0}))]; }
+// Eigene Listen: Packlisten bekommen immer einen Koffer, sonst die Tasche
+const SUITCASE = '<svg viewBox="0 0 24 24"><rect x="4" y="7.5" width="16" height="12" rx="2.2"/><path d="M9 7.5V5.6A1.6 1.6 0 0 1 10.6 4h2.8A1.6 1.6 0 0 1 15 5.6v1.9M8.5 7.5v12M15.5 7.5v12"/></svg>';
+function allStores(){ return [...BASE_STORES, ...customLists().map(l=>{ if(/pack|koffer|reise|urlaub/i.test(l.name)) STORE_ICON[l.id] = SUITCASE; else if(STORE_ICON[l.id]===SUITCASE) delete STORE_ICON[l.id]; return {id:l.id, name:l.name, custom:true, c:l.c||0}; })]; }
 const findStore = id => allStores().find(s=>s.id===id) || BASE_STORES[2];
 function storeStyle(st){ if(!st.custom) return ''; const p = LIST_PALETTE[st.c % LIST_PALETTE.length]; return `style="--st:${p.st};--paper:${p.bg};--st-ink:${p.ink}"`; }
 // Kategorien je Geschäft, in der Reihenfolge, wie man üblicherweise durchgeht

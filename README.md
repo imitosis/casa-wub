@@ -93,6 +93,8 @@ Ausgangspunkt ist die Version vom 22.12. abends (siehe unten). Dabei beachten / 
 
 **23.12. 16:58:** Neue Standardliste mit gleichem Namen wie eine bestehende Liste (z. B. „Apotheke“, groß/klein egal) wird mit dieser verknüpft statt doppelt angelegt. Feste Listen (Sonstiges/Apotheke) lassen sich im Bearbeiten-Modus „aus den Standardlisten entfernen“ (bleiben auf der Einkaufsliste); eigene Listen „löschen“.
 
+**27.12. 09:05:** Eigene Listen, deren Name „Pack“, „Koffer“, „Reise“ oder „Urlaub“ enthält (z. B. „Packliste“), bekommen automatisch ein Koffer-Icon statt der Tasche – überall (Einkaufsliste, Basics-Chips, Menü).
+
 **27.12. 08:50:** Listen-Menü (•••) neu nach UX-Regeln, Wording wie Google Keep: Zeilen mit Icon + Text statt Knöpfen; Schalter „Markierte Elemente nach unten verschieben“ wirkt sofort; „Markierung aller Elemente aufheben“ und „Markierte Elemente löschen“ nur, wenn etwas markiert ist; bei eigenen Listen nach Trennlinie „Liste umbenennen“ und rot „Liste löschen“ (zweimal tippen).
 
 **27.12. 08:40:** Jede Liste hat im Kopf ein •••-Menü (auch Supermarkt/Drogerie/…): „Abgehakte Artikel: Ausblenden / Unten anzeigen“ (pro Liste, auf diesem Handy gespeichert). „Unten anzeigen“: erledigte Artikel durchgestrichen unter „Erledigt · n“, Kreis antippen = wieder offen; nach 2 h verschwinden sie wie bisher. Eigene Listen: im selben Menü umbenennen/löschen.
