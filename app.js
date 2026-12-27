@@ -996,7 +996,7 @@ function renderZettel(){
 }
 // Pro Liste einstellbar (••• der Liste), auf diesem Handy gespeichert
 const showDoneFor = id => !!(conf.showDone && typeof conf.showDone==='object' && conf.showDone[id]);
-function setShowDone(id, v){ conf.showDone = (conf.showDone && typeof conf.showDone==='object') ? conf.showDone : {}; conf.showDone[id] = v; saveConf(); closeSheet(); render(); }
+function setShowDone(id, v, stay){ conf.showDone = (conf.showDone && typeof conf.showDone==='object') ? conf.showDone : {}; conf.showDone[id] = v; saveConf(); render(); if(stay) openListMenu(id); else closeSheet(); }
 // Einstellung „Abgehakte unten anzeigen“: erledigte Artikel bleiben durchgestrichen unter der Liste, bis sie nach 2 Stunden verschwinden
 function doneHtml(storeId){
   if(!showDoneFor(storeId)) return '';
@@ -1037,13 +1037,33 @@ function createList(name, fromSort){
   if(fromSort) ui.sortStore = id;
   data.meta.updatedAt = now(); save(); closeSheet(); render(); toast(`Liste „${name}“ angelegt`);
 }
+// Menü einer Liste: Aktionen als Liste (Wording wie Google Keep), Schalter wirkt sofort, Zerstörerisches unten in Rot
 function openListMenu(id){
   const st = findStore(id), l = (data.meta.lists||[]).find(x=>x.id===id), sd = showDoneFor(id);
-  openSheet(`<h2>${esc(st.name)}</h2>
-    <label class="lbl">Abgehakte Artikel</label>
-    <div class="seg">${[[false,'Ausblenden'],[true,'Unten anzeigen']].map(([v,t])=>`<button class="${sd===v?'on':''}" onclick="setShowDone('${id}',${v})">${t}</button>`).join('')}</div>
-    ${l ? `<label class="lbl">Name</label><form onsubmit="event.preventDefault();renameList('${id}',this.elements.n.value)"><input name="n" class="field big" value="${esc(l.name)}" maxlength="30" autocapitalize="sentences" enterkeyhint="done">
-    <div class="actions"><button class="btn danger" type="button" onclick="deleteList('${id}',this)">Löschen</button><button class="btn" type="submit">Speichern</button></div></form>` : ''}`, true);
+  const nGot = liveItems().filter(i=>i.need && i.got && storeOf(i.section)===id).length;
+  const ic = p => `<svg viewBox="0 0 24 24">${p}</svg>`;
+  const row = (icon, label, on, extra='') => `<button class="mrow ${extra}" onclick="${on}"><span class="mic">${icon}</span><span class="grow">${label}</span></button>`;
+  openSheet(`<div class="mhead store-${id}" ${storeStyle(st)}><span class="stile">${STORE_ICON[id]||STORE_ICON.bag}</span><h2>${esc(st.name)}</h2></div>
+    <div class="mlist">
+      <button class="mrow" role="switch" aria-checked="${sd}" onclick="setShowDone('${id}',${!sd},true)"><span class="mic">${ic('<path d="M4 7h11M4 12h11M4 17h7"/><path d="M15 15l2.5 2.5L21 13"/>')}</span><span class="grow">Markierte Elemente nach unten verschieben</span><span class="sw ${sd?'on':''}"><i></i></span></button>
+      ${nGot ? row(ic('<rect x="4.5" y="4.5" width="15" height="15" rx="3"/>'), 'Markierung aller Elemente aufheben', `uncheckAll('${id}')`) : ''}
+      ${nGot ? row(ic('<path d="M6 6l12 12M18 6L6 18"/>'), 'Markierte Elemente löschen', `deleteChecked('${id}')`) : ''}
+      ${l ? '<div class="mdiv"></div>' : ''}
+      ${l ? row(ic('<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>'), 'Liste umbenennen', `openRenameList('${id}')`) : ''}
+      ${l ? row(ic('<path d="M5 7h14M10 7V5h4v2M7 7l1 12a1.5 1.5 0 0 0 1.5 1.4h5A1.5 1.5 0 0 0 16 19l1-12"/>'), 'Liste löschen', `deleteList('${id}',this)`, 'danger') : ''}
+    </div>`, true);
+}
+function openRenameList(id){
+  const l = data.meta.lists.find(x=>x.id===id);
+  openSheet(`<h2>Liste umbenennen</h2><form onsubmit="event.preventDefault();renameList('${id}',this.elements.n.value)"><input name="n" class="field big" value="${esc(l.name)}" maxlength="30" autocapitalize="sentences" enterkeyhint="done">
+    <div class="actions"><button class="btn soft" type="button" onclick="openListMenu('${id}')">Abbrechen</button><button class="btn" type="submit">Speichern</button></div></form>`, true);
+}
+function uncheckAll(id){
+  const its = liveItems().filter(i=>i.need && i.got && storeOf(i.section)===id);
+  its.forEach(i=>{ i.got = false; i.updatedAt = now(); }); save(); closeSheet(); render(); toast(`${its.length} wieder offen`);
+}
+function deleteChecked(id){
+  const n = clearGot(id); closeSheet(); render(); if(n) toast(`${n} markierte ${n===1?'Element':'Elemente'} gelöscht`);
 }
 function renameList(id, name){ const l = data.meta.lists.find(x=>x.id===id); name=(name||'').trim(); if(!name) return; l.name = name; data.meta.updatedAt = now(); save(); closeSheet(); render(); }
 function unSortList(id){

@@ -763,3 +763,21 @@ nav,.editdone{transform:translateZ(0);-webkit-transform:translateZ(0)}
 .row-z.gotrow .zmain{cursor:default}
 .row-z.gotrow .ck .circle{background:var(--paper,#eef3ff);border-color:var(--st,#3b82f6);display:flex;align-items:center;justify-content:center}
 .row-z.gotrow .ck .circle svg{width:14px;height:14px;fill:none;stroke:var(--st-ink,var(--st,#3b82f6));stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+
+/* Listen-Menü: Aktionszeilen (Icon + Text), Schalter, Löschen rot unten */
+.mhead{display:flex;align-items:center;gap:12px;margin:0 44px 10px 0}
+.mhead h2{margin:0;font-size:20px;font-weight:700;color:var(--ink)}
+.mhead .stile{width:34px;height:34px;border-radius:50%;background:var(--st);color:#fff;display:grid;place-items:center}
+.mhead .stile svg{width:19px;height:19px}
+.mlist{display:flex;flex-direction:column;margin:0 -8px}
+.mrow{display:flex;align-items:center;gap:16px;min-height:54px;padding:0 8px;border:0;background:none;border-radius:12px;font:inherit;font-size:16px;color:var(--ink);text-align:left;cursor:pointer}
+.mrow:active{background:#f2f3f7}
+.mrow small{color:var(--muted);font-size:14px;font-weight:400}
+.mrow .mic{width:24px;display:grid;place-items:center;color:#6b6e7c}
+.mrow .mic svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.mrow.danger,.mrow.danger .mic{color:#d93a3f}
+.sw{flex:0 0 auto;width:46px;height:28px;border-radius:14px;background:#d9dbe2;position:relative;transition:background .2s}
+.sw i{position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2);transition:transform .2s}
+.sw.on{background:#34c759}.sw.on i{transform:translateX(18px)}
+.mdiv{height:1px;background:#e6e7ec;margin:6px 8px}
+.mrow .grow{line-height:1.3;padding:8px 0}
