@@ -985,14 +985,28 @@ function renderZettel(){
       <div class="card zcard ${shut?'shut':''}">
         <div class="store-h tap" onclick="toggleCollapse('${st.id}')"><span class="stile">${STORE_ICON[st.id]||STORE_ICON.bag}</span>
           <span class="grow htxt"><span>${esc(st.name)}</span>${shut ? `<small>${preview}</small>` : ''}</span>
-          ${st.custom?`<button class="hbtn" onclick="event.stopPropagation();openListMenu('${st.id}')" aria-label="Liste bearbeiten">${ICON_DOTS}</button>`:''}
+          <button class="hbtn" onclick="event.stopPropagation();openListMenu('${st.id}')" aria-label="Menü der Liste">${ICON_DOTS}</button>
           <span class="hbtn">${ICON_CHEVRON}</span></div>
-        ${shut ? '' : `${groupsHtml(groups, zRow)}${addRow(st.id, 'Hinzufügen')}`}
+        ${shut ? '' : `${groupsHtml(groups, zRow)}${addRow(st.id, 'Hinzufügen')}${doneHtml(st.id)}`}
       </div></section>`;
   }).join('');
   const zs = `<div class="sticktop"><div class="sortsearch zsearch"><span class="sicon"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg></span><input id="z-q" placeholder="Suchen oder hinzufügen" maxlength="60" autocomplete="off" autocapitalize="sentences" enterkeyhint="done" oninput="zSearch(this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();zEnter()}"><button class="sclear" onpointerdown="event.preventDefault()" onclick="zClear()" aria-label="Leeren">${ICON_X}</button></div><div class="zresults" id="z-res"></div></div>`;
   return `<div class="${render.lastView==='zettel'?'':'fade-in'}">${head}${zs}${body}
     <button class="btn soft block newlist" onclick="openNewList()">${ICON_PLUS} Neue Liste</button></div>`;
+}
+// Pro Liste einstellbar (••• der Liste), auf diesem Handy gespeichert
+const showDoneFor = id => !!(conf.showDone && typeof conf.showDone==='object' && conf.showDone[id]);
+function setShowDone(id, v){ conf.showDone = (conf.showDone && typeof conf.showDone==='object') ? conf.showDone : {}; conf.showDone[id] = v; saveConf(); closeSheet(); render(); }
+// Einstellung „Abgehakte unten anzeigen“: erledigte Artikel bleiben durchgestrichen unter der Liste, bis sie nach 2 Stunden verschwinden
+function doneHtml(storeId){
+  if(!showDoneFor(storeId)) return '';
+  const done = liveItems().filter(i=>i.need && i.got && storeOf(i.section)===storeId).sort((a,b)=>(b.gotAt||0)-(a.gotAt||0));
+  if(!done.length) return '';
+  return `<div class="donesec">Erledigt · ${done.length}</div><div class="rows">${done.map(i=>`<div class="row-z gotrow" id="row-${i.id}" data-id="${i.id}">
+    <div class="zline"><span class="zicon" aria-hidden="true">${itemIcon(i)}</span>
+      <div class="zmain">${i.qty>1?`<b class="qty">${i.qty}×</b>`:''}<span class="zname">${esc(i.name)}</span></div>
+      <button class="ck on" onclick="undoGot('${i.id}')" aria-label="${esc(i.name)} wieder offen"><span class="circle">${ICON_CHECK}</span></button>
+    </div></div>`).join('')}</div>`;
 }
 /* Eigene Listen anlegen, umbenennen, löschen */
 function openNewList(){
@@ -1024,10 +1038,12 @@ function createList(name, fromSort){
   data.meta.updatedAt = now(); save(); closeSheet(); render(); toast(`Liste „${name}“ angelegt`);
 }
 function openListMenu(id){
-  const l = (data.meta.lists||[]).find(x=>x.id===id); if(!l) return;
-  openSheet(`<h2>Liste bearbeiten</h2>
-    <form onsubmit="event.preventDefault();renameList('${id}',this.elements.n.value)"><input name="n" class="field big" value="${esc(l.name)}" maxlength="30" autocapitalize="sentences" enterkeyhint="done">
-    <div class="actions"><button class="btn danger" type="button" onclick="deleteList('${id}',this)">Löschen</button><button class="btn" type="submit">Speichern</button></div></form>`, true);
+  const st = findStore(id), l = (data.meta.lists||[]).find(x=>x.id===id), sd = showDoneFor(id);
+  openSheet(`<h2>${esc(st.name)}</h2>
+    <label class="lbl">Abgehakte Artikel</label>
+    <div class="seg">${[[false,'Ausblenden'],[true,'Unten anzeigen']].map(([v,t])=>`<button class="${sd===v?'on':''}" onclick="setShowDone('${id}',${v})">${t}</button>`).join('')}</div>
+    ${l ? `<label class="lbl">Name</label><form onsubmit="event.preventDefault();renameList('${id}',this.elements.n.value)"><input name="n" class="field big" value="${esc(l.name)}" maxlength="30" autocapitalize="sentences" enterkeyhint="done">
+    <div class="actions"><button class="btn danger" type="button" onclick="deleteList('${id}',this)">Löschen</button><button class="btn" type="submit">Speichern</button></div></form>` : ''}`, true);
 }
 function renameList(id, name){ const l = data.meta.lists.find(x=>x.id===id); name=(name||'').trim(); if(!name) return; l.name = name; data.meta.updatedAt = now(); save(); closeSheet(); render(); }
 function unSortList(id){
@@ -1289,7 +1305,7 @@ function toggleGot(id){
   if(navigator.vibrate) navigator.vibrate(12);
   const row = document.getElementById('row-'+id);
   const st = storeOf(i.section), left = liveItems().filter(x=>x.need && !x.got && storeOf(x.section)===st).length;
-  if(row){ row.classList.add('done'); setTimeout(()=>{ render(); }, 380); } else render();
+  if(row && !showDoneFor(st)){ row.classList.add('done'); setTimeout(()=>{ render(); }, 380); } else render();
   const t = $('#toast'), stName = findStore(st).name;
   t.innerHTML = `<span>${left ? esc(i.name)+' erledigt' : esc(stName)+' erledigt'}</span><button class="undo" onclick="undoGot('${id}')">Rückgängig</button>${left?'':`<button onclick="openExpense(null,'${esc(stName)}')">Ausgabe</button>`}`;
   t.classList.add('show','act'); clearTimeout(toastT); toastT = setTimeout(()=>t.classList.remove('show','act'), left ? 5000 : 8000);

@@ -755,3 +755,11 @@ nav,.editdone{transform:translateZ(0);-webkit-transform:translateZ(0)}
 .fbic{display:inline-flex;align-items:center;justify-content:center;line-height:0}
 .fbic svg{width:18px;height:18px;fill:none;stroke:#b4b7c3;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .fbic svg *{stroke:#b4b7c3}
+
+/* Erledigte Artikel unten (Einstellung) */
+.donesec{padding:14px 16px 6px;font-size:13px;font-weight:600;color:var(--muted)}
+.row-z.gotrow .zname,.row-z.gotrow .qty{color:#a3a6b2;text-decoration:line-through;text-decoration-color:#c5c7d0}
+.row-z.gotrow .zicon{opacity:.45}
+.row-z.gotrow .zmain{cursor:default}
+.row-z.gotrow .ck .circle{background:var(--paper,#eef3ff);border-color:var(--st,#3b82f6);display:flex;align-items:center;justify-content:center}
+.row-z.gotrow .ck .circle svg{width:14px;height:14px;fill:none;stroke:var(--st-ink,var(--st,#3b82f6));stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
