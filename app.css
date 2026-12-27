@@ -739,3 +739,10 @@ body.font-play h1, body.font-play h2, body.font-play h3, body.font-play .fulltit
 
 /* Basics-Suche: zwei Optionen für neue Begriffe */
 #sort-new{display:flex;flex-direction:column;gap:8px}
+
+/* Basics: langer Druck auf Kachel öffnet Bearbeiten; schwebender „Fertig“-Knopf (Aktion = blau), unten links */
+.sortpage .tile{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.editdone{position:fixed;left:var(--m);bottom:calc(16px + var(--safe-b));z-index:40;display:flex;align-items:center;gap:8px;height:52px;padding:0 22px 0 18px;border:0;border-radius:26px;background:var(--blue,#2f6fe4);color:#fff;font:inherit;font-size:16px;font-weight:600;box-shadow:0 6px 20px rgba(30,30,60,.18);cursor:pointer}
+.editdone svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.editrow.flash{animation:flashrow 1.2s ease}
+@keyframes flashrow{0%,40%{background:#e6efff}100%{background:transparent}}

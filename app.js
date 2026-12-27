@@ -447,7 +447,7 @@ function renderListe(){
     </div></section>`).join('');
   const search = ui.sortEdit ? '' : `<div class="sortsearch"><span class="sicon"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg></span><input id="sort-q" placeholder="Suchen oder hinzufügen" maxlength="60" autocomplete="off" autocapitalize="sentences" enterkeyhint="done" oninput="filterSort(this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();sortEnter()}"><button class="sclear" onpointerdown="event.preventDefault()" onclick="clearSort()" aria-label="Leeren">${ICON_X}</button></div>`;
   const editAdd = ui.sortEdit ? `<div class="editadd"><form class="addrow boxed" onsubmit="event.preventDefault();addStd('${cur}',this.elements.n)"><span class="addic">${ICON_PLUS}</span><input name="n" id="edit-add" placeholder="Neuer Artikel für ${esc(findStore(cur).name)}" maxlength="60" autocomplete="off" autocapitalize="sentences" enterkeyhint="send" oninput="suggest(this,'edit','${cur}')"></form><div class="sugg" id="sugg-edit"></div></div>` : '';
-  return `<div class="${render.lastView==='liste'?'':'fade-in'}"><div class="pagehead"><h2>Basics</h2></div><div class="sticktop">${jump}${search}${editAdd}</div><div class="sortpage ${ui.sortAnim||''}" ontouchstart="swStart(event)" ontouchend="swEnd(event)">${body}</div></div>`;
+  return `<div class="${render.lastView==='liste'?'':'fade-in'}"><div class="pagehead"><h2>Basics</h2></div><div class="sticktop">${jump}${search}${editAdd}</div><div class="sortpage ${ui.sortAnim||''}" ontouchstart="swStart(event)" ontouchend="swEnd(event)">${body}</div>${ui.sortEdit?`<button class="editdone" onclick="toggleSortEdit()">${ICON_CHECK}<span>Fertig</span></button>`:''}</div>`;
 }
 // Seite wechseln: Umschalter oben oder nach links/rechts wischen
 function showSort(id, dir){
@@ -489,6 +489,7 @@ function listRow(i){
   </div>`;
 }
 function toggleTile(id){
+  if(tileLpFired) return;  // war ein langer Druck (Bearbeiten), kein Antippen
   const i = data.items[id];
   if(i.need){ i.need = false; i.got = false; i.qty = 1; } else { i.need = true; i.got = false; i.qty = 1; }
   i.updatedAt = now(); save(); if(navigator.vibrate) navigator.vibrate(10); refreshRow(id);
@@ -545,11 +546,38 @@ function sortEnter(){
   if(hit){ incItem(hit.id); clearSort(); } else addOneOff();
 }
 function clearSort(){ const inp = document.getElementById('sort-q'); if(inp){ inp.value = ''; filterSort(''); } }
-function toggleSortEdit(){ ui.sortEdit = !ui.sortEdit; render(); }
+// Bearbeiten ein/aus, ohne dass die Seite springt: der Artikel in Bildschirmmitte bleibt, wo er ist
+function toggleSortEdit(anchorId){
+  const mid = innerHeight/2;
+  const els = [...document.querySelectorAll('.sortpage .tile')].filter(e=>e.offsetParent);
+  let a = anchorId ? els.find(e=>(e.dataset.id||e.id.replace('row-',''))===anchorId) : null;
+  if(!a) a = els.sort((x,y)=>Math.abs(x.getBoundingClientRect().top-mid)-Math.abs(y.getBoundingClientRect().top-mid))[0];
+  const id = a ? (a.dataset.id||a.id.replace('row-','')) : null, top = a ? a.getBoundingClientRect().top : 0;
+  ui.sortEdit = !ui.sortEdit; render();
+  if(!id) return;
+  const b = ui.sortEdit ? document.querySelector(`.editrow[data-id="${id}"]`) : document.getElementById('row-'+id);
+  if(b){ window.scrollBy(0, b.getBoundingClientRect().top - top); if(anchorId && ui.sortEdit){ b.classList.add('flash'); setTimeout(()=>b.classList.remove('flash'), 1200); } }
+}
+// Lange auf eine Kachel drücken = Bearbeiten an genau dieser Stelle (kein Hochscrollen zum Stift)
+let tileLp = null, tileLpFired = false;
+function tileLpDown(t, x, y){
+  if(ui.tab!=='liste' || ui.sortEdit) return;
+  const tile = t.closest && t.closest('.tile:not(.editrow)'); if(!tile || t.closest('.tcounter')) return;
+  tileLp = {x, y, t: setTimeout(()=>{ tileLp = null; tileLpFired = true; setTimeout(()=>tileLpFired=false, 700); if(navigator.vibrate) navigator.vibrate(15); toggleSortEdit(tile.id.replace('row-','')); }, 480)};
+}
+function tileLpMove(x, y){ if(tileLp && (Math.abs(x-tileLp.x) > 8 || Math.abs(y-tileLp.y) > 8)){ clearTimeout(tileLp.t); tileLp = null; } }
+function tileLpUp(){ if(tileLp){ clearTimeout(tileLp.t); tileLp = null; } }
+document.addEventListener('touchstart', e=>{ const t = e.touches[0]; tileLpDown(e.target, t.clientX, t.clientY); }, {passive:true});
+document.addEventListener('touchmove', e=>{ const t = e.touches[0]; tileLpMove(t.clientX, t.clientY); }, {passive:true});
+document.addEventListener('touchend', tileLpUp); document.addEventListener('touchcancel', tileLpUp);
+document.addEventListener('mousedown', e=>tileLpDown(e.target, e.clientX, e.clientY));
+document.addEventListener('mousemove', e=>tileLpMove(e.clientX, e.clientY));
+document.addEventListener('mouseup', tileLpUp);
+document.addEventListener('contextmenu', e=>{ if(ui.tab==='liste' && e.target.closest && e.target.closest('.tile')) e.preventDefault(); });
 function refreshEdit(storeId){ if(ui.tab==='liste' && ui.sortEdit) render(); else openEditList(storeId, true); }
 function editBody(storeId, groups){
   const former = liveItems().filter(i=>i.former && i.standard===false && storeOf(i.section)===storeId).sort((a,b)=>a.name.localeCompare(b.name,'de'));
-  const row = i => `<div class="tile editrow"><button class="ticon editable" onclick="openEmojiPick('${i.id}','${storeId}')" aria-label="Icon ändern">${itemEmoji(i)}</button><input class="ename grow" value="${esc(i.name)}" maxlength="60" autocapitalize="sentences" enterkeyhint="done" aria-label="Name" onkeydown="if(event.key==='Enter')this.blur()" onchange="renameItem('${i.id}',this)"><button class="tbtn rm" onclick="removeStd('${i.id}','${storeId}')" aria-label="aus der Liste nehmen">${ICON_MINUS}</button></div>`;
+  const row = i => `<div class="tile editrow" data-id="${i.id}"><button class="ticon editable" onclick="openEmojiPick('${i.id}','${storeId}')" aria-label="Icon ändern">${itemEmoji(i)}</button><input class="ename grow" value="${esc(i.name)}" maxlength="60" autocapitalize="sentences" enterkeyhint="done" aria-label="Name" onkeydown="if(event.key==='Enter')this.blur()" onchange="renameItem('${i.id}',this)"><button class="tbtn rm" onclick="removeStd('${i.id}','${storeId}')" aria-label="aus der Liste nehmen">${ICON_MINUS}</button></div>`;
   return `${groups.map(([sec,is])=>`${sec?`<div class="sec">${esc(sec)}</div>`:''}<div class="tiles">${is.map(row).join('')}</div>`).join('')}
     ${former.length ? `<button class="formerhead" onclick="toggleFormer('${storeId}')"><span class="grow">Früher dabei (${former.length})</span><svg class="ic ${ui.formerOpen?'up':''}" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
       ${ui.formerOpen ? `<div class="tiles">${former.map(i=>`<div class="tile editrow former"><span class="ticon">${itemEmoji(i)}</span><span class="grow tname">${esc(i.name)}</span><button class="tbtn back" onclick="restoreStd('${i.id}','${storeId}')" aria-label="zurück in die Liste">${ICON_PLUS}</button></div>`).join('')}</div>` : ''}` : ''}
