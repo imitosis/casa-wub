@@ -902,3 +902,10 @@ html.dk .tile{border-color:#262628}
 html.dk .toast{background:#3a3a3c;color:#fff;box-shadow:0 0 0 .5px rgba(255,255,255,.12),0 8px 24px rgba(0,0,0,.5)}
 html.dk .toast.act button{color:#8ab4ff}
 html.dk .toast.act button:last-child:not(.undo){background:var(--blue);color:#fff}
+
+/* Basics-Bearbeiten: Kategorie wählen (kleine Pille, darunter liegt das native Auswahlmenü) */
+.ecat{position:relative;flex:0 0 auto;display:inline-flex;align-items:center;gap:2px;max-width:118px;height:30px;padding:0 6px 0 10px;margin-right:4px;border-radius:15px;background:#f2f2f6;color:var(--muted);font-size:12.5px;font-weight:500;overflow:hidden}
+.ecat span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ecat svg{flex:0 0 auto;width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ecat select{position:absolute;inset:0;opacity:0;font-size:16px;width:100%;height:100%}
+html.dk .ecat{background:#2c2c2e}

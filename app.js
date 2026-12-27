@@ -558,9 +558,9 @@ function renderListe(){
       <div id="sort-new"></div>
       ${ui.sortEdit ? editBody(st.id, groups) : (groups.length ? groups.map(([sec, is]) => `${sec?`<div class="sec">${esc(sec)}</div>`:''}<div class="tiles">${is.map(listRow).join('')}</div>`).join('') : `<div class="zempty">Noch leer – über den Stift Artikel hinzufügen</div>`)}
     </div></section>`).join('');
-  const search = ui.sortEdit ? '' : `<div class="sortsearch"><span class="sicon"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg></span><input id="sort-q" placeholder="Suchen oder hinzufügen" maxlength="60" autocomplete="off" autocapitalize="sentences" enterkeyhint="done" oninput="filterSort(this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();sortEnter()}"><button class="sclear" onpointerdown="event.preventDefault()" onclick="clearSort()" aria-label="Leeren">${ICON_X}</button></div>`;
+  const search = `<div class="sortsearch"><span class="sicon"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg></span><input id="sort-q" placeholder="Suchen oder hinzufügen" maxlength="60" autocomplete="off" autocapitalize="sentences" enterkeyhint="done" oninput="filterSort(this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();sortEnter()}"><button class="sclear" onpointerdown="event.preventDefault()" onclick="clearSort()" aria-label="Leeren">${ICON_X}</button></div>`;
   const editAdd = ui.sortEdit ? `<div class="editadd"><form class="addrow boxed" onsubmit="event.preventDefault();addStd('${cur}',this.elements.n)"><span class="addic">${ICON_PLUS}</span><input name="n" id="edit-add" placeholder="Neuer Artikel für ${esc(findStore(cur).name)}" maxlength="60" autocomplete="off" autocapitalize="sentences" enterkeyhint="send" oninput="suggest(this,'edit','${cur}')"></form><div class="sugg" id="sugg-edit"></div></div>` : '';
-  return `<div class="${render.lastView==='liste'?'':'fade-in'}"><div class="pagehead"><h2>Basics</h2></div><div class="sticktop">${jump}${search}${editAdd}</div><div class="sortpage ${ui.sortAnim||''}" ontouchstart="swStart(event)" ontouchend="swEnd(event)">${body}</div>${ui.sortEdit?`<button class="editdone" onclick="toggleSortEdit()">${ICON_CHECK}<span>Fertig</span></button>`:''}</div>`;
+  return `<div class="${render.lastView==='liste'?'':'fade-in'}"><div class="pagehead"><h2>Basics</h2></div><div class="sticktop">${jump}${search}</div><div class="sortpage ${ui.sortAnim||''}" ontouchstart="swStart(event)" ontouchend="swEnd(event)">${body}</div>${ui.sortEdit?`<button class="editdone" onclick="toggleSortEdit()">${ICON_CHECK}<span>Fertig</span></button>`:''}</div>`;
 }
 // Seite wechseln: Umschalter oben oder nach links/rechts wischen
 function showSort(id, dir){
@@ -628,7 +628,7 @@ function filterSort(q){
   q = (q||'').trim().toLowerCase();
   const page = document.querySelector('.sortpage'); if(!page) return;
   document.querySelector('.sortsearch')?.classList.toggle('has', !!q);
-  page.querySelectorAll('.tile').forEach(t=>{ const n = (t.querySelector('.tname')?.textContent||'').toLowerCase(); t.style.display = !q || n.includes(q) ? '' : 'none'; });
+  page.querySelectorAll('.tile').forEach(t=>{ const n = (t.querySelector('.tname')?.textContent || t.querySelector('.ename')?.value || '').toLowerCase();  /* auch im Bearbeiten-Modus */ t.style.display = !q || n.includes(q) ? '' : 'none'; });
   page.querySelectorAll('.tiles').forEach(ts=>{ const any = [...ts.children].some(c=>c.style.display!=='none'); ts.style.display = any ? '' : 'none'; const sec = ts.previousElementSibling; if(sec && sec.classList.contains('sec')) sec.style.display = any ? '' : 'none'; });
   const box = document.getElementById('sort-new'); if(!box) return;
   const raw = document.getElementById('sort-q').value.trim();
@@ -689,7 +689,7 @@ document.addEventListener('contextmenu', e=>{ if(ui.tab==='liste' && e.target.cl
 function refreshEdit(storeId){ if(ui.tab==='liste' && ui.sortEdit) render(); else openEditList(storeId, true); }
 function editBody(storeId, groups){
   const former = liveItems().filter(i=>i.former && i.standard===false && storeOf(i.section)===storeId).sort((a,b)=>a.name.localeCompare(b.name,'de'));
-  const row = i => `<div class="tile editrow" data-id="${i.id}"><button class="ticon editable" onclick="openEmojiPick('${i.id}','${storeId}')" aria-label="Icon ändern">${itemIcon(i)}</button><input class="ename grow" value="${esc(i.name)}" maxlength="60" autocapitalize="sentences" enterkeyhint="done" aria-label="Name" onkeydown="if(event.key==='Enter')this.blur()" onchange="renameItem('${i.id}',this)"><button class="tbtn rm" onclick="removeStd('${i.id}','${storeId}')" aria-label="aus der Liste nehmen">${ICON_MINUS}</button></div>`;
+  const row = i => `<div class="tile editrow" data-id="${i.id}"><button class="ticon editable" onclick="openEmojiPick('${i.id}','${storeId}')" aria-label="Icon ändern">${itemIcon(i)}</button><input class="ename grow" value="${esc(i.name)}" maxlength="60" autocapitalize="sentences" enterkeyhint="done" aria-label="Name" onkeydown="if(event.key==='Enter')this.blur()" onchange="renameItem('${i.id}',this)">${catSelect(i)}<button class="tbtn rm" onclick="removeStd('${i.id}','${storeId}')" aria-label="aus der Liste nehmen">${ICON_MINUS}</button></div>`;
   return `${groups.map(([sec,is])=>`${sec?`<div class="sec">${esc(sec)}</div>`:''}<div class="tiles">${is.map(row).join('')}</div>`).join('')}
     ${former.length ? `<button class="formerhead" onclick="toggleFormer('${storeId}')"><span class="grow">Früher dabei (${former.length})</span><svg class="ic ${ui.formerOpen?'up':''}" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
       ${ui.formerOpen ? `<div class="tiles">${former.map(i=>`<div class="tile editrow former"><span class="ticon">${itemIcon(i)}</span><span class="grow tname">${esc(i.name)}</span><button class="tbtn back" onclick="restoreStd('${i.id}','${storeId}')" aria-label="zurück in die Liste">${ICON_PLUS}</button></div>`).join('')}</div>` : ''}` : ''}
@@ -725,6 +725,21 @@ function openEmojiPick(id, storeId){
 function setEmoji(id, storeId, e){
   const i = data.items[id]; if(e) i.emoji = e; else delete i.emoji; i.updatedAt = now();
   save(); closeSheet(); refreshEdit(storeId);
+}
+// Kategorie bzw. Liste eines Basics-Artikels ändern (natives Auswahlmenü: Supermarkt-Kategorien + andere Listen)
+function catSelect(i){
+  const superSecs = sections().filter(s=>storeOf(s)==='super');
+  const others = allStores().filter(st=>st.id!=='super');
+  const secOf = st => st.custom ? 'list:'+st.id : (st.id==='dm' ? 'Drogerie' : st.id==='apo' ? 'Apotheke' : 'Sonstiges');
+  const opt = (v,l) => `<option value="${esc(v)}" ${i.section===v?'selected':''}>${esc(l)}</option>`;
+  const label = storeOf(i.section)==='super' ? i.section : findStore(storeOf(i.section)).name;
+  return `<label class="ecat" onclick="event.stopPropagation()"><span>${esc(label)}</span><svg viewBox="0 0 24 24"><path d="M7 10l5 5 5-5"/></svg>
+    <select onchange="setCategory('${i.id}',this.value)" aria-label="Kategorie"><optgroup label="Supermarkt">${superSecs.map(s=>opt(s,s)).join('')}</optgroup><optgroup label="Andere Listen">${others.map(st=>opt(secOf(st), st.name)).join('')}</optgroup></select></label>`;
+}
+function setCategory(id, sec){
+  const i = data.items[id]; if(!i || i.section===sec) return;
+  const from = storeOf(i.section); i.section = sec; delete i.order; i.updatedAt = now(); save(); render();
+  const to = storeOf(sec); toast(to===from ? `${i.name} → ${sec}` : `${i.name} → ${findStore(to).name}`);
 }
 function renameItem(id, inp){
   const i = data.items[id], v = inp.value.trim();
