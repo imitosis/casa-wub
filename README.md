@@ -93,6 +93,8 @@ Ausgangspunkt ist die Version vom 22.12. abends (siehe unten). Dabei beachten / 
 
 **23.12. 16:58:** Neue Standardliste mit gleichem Namen wie eine bestehende Liste (z. B. „Apotheke“, groß/klein egal) wird mit dieser verknüpft statt doppelt angelegt. Feste Listen (Sonstiges/Apotheke) lassen sich im Bearbeiten-Modus „aus den Standardlisten entfernen“ (bleiben auf der Einkaufsliste); eigene Listen „löschen“.
 
+**27.12. 08:20:** Icons: eigenes Wörterbuch auf ~500 Begriffe erweitert (österreichische Wörter wie Kren, Liptauer, Germ, Vogerlsalat) + offizielle deutsche Unicode-Emoji-Stichwörter (CLDR) als zweite Stufe – alles fest in der App, keine KI. Fallback (blasses Listen-Icon) als Entwurf gezeigt, noch nicht gebaut. Menü: iPhone-Nachfedern der Seite abgeschaltet (overscroll-behavior), damit das schwebende Menü beim Scrollen nicht mitwandert.
+
 **27.12. 08:10:** Basics: lange auf eine Kachel drücken = Bearbeiten genau an dieser Stelle (Seite springt nicht, Artikel blinkt kurz hellblau). Im Bearbeiten-Modus schwebt unten links ein blauer „Fertig“-Knopf. Auch Stift oben behält jetzt die Scroll-Position.
 
 **26.12. 21:45:** (1) Icons treffsicherer: Hauptwort hinten zählt („Ingwer-Zitrone-Tee“ = 🍵, „Eisbergsalat“ = 🥬), längster Treffer gewinnt, Mehrzahl wird erkannt; kein Kategorie-Ersatz-Icon mehr (lieber leer als falsch); Liste deutlich erweitert. Eigenes Icon jederzeit in Basics → Stift → Icon antippen. (2) Basics-Suche: neuer Begriff → „„X“ zu den Basics · Liste“ oder „„X“ nur einmal kaufen“; landet in der gewählten Liste.

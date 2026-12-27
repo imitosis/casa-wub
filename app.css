@@ -746,3 +746,7 @@ body.font-play h1, body.font-play h2, body.font-play h3, body.font-play .fulltit
 .editdone svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 .editrow.flash{animation:flashrow 1.2s ease}
 @keyframes flashrow{0%,40%{background:#e6efff}100%{background:transparent}}
+
+/* iPhone: kein Gummiband-Nachfedern der ganzen Seite, sonst wandert das schwebende Menü beim Scrollen mit */
+html,body{overscroll-behavior-y:none}
+nav,.editdone{transform:translateZ(0);-webkit-transform:translateZ(0)}

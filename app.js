@@ -386,42 +386,128 @@ const groupsHtml = (groups, row) => groups.map(([sec, is]) => `${sec?`<div class
    Oben eine Sprungleiste zu den Geschäften. Lange drücken = bearbeiten (Name, Kategorie, Menge). */
 // Icons für schnelles Finden (Emoji, ohne KI: Stichwort → Symbol, sonst Symbol der Kategorie)
 const ITEM_EMOJI = [
-  // Obst & Gemüse
-  ['apfel äpfel obst quetschi','🍎'],['banane','🍌'],['avocado','🥑'],['beere heidelbeer himbeer brombeer','🫐'],['erdbeer','🍓'],['kirsche','🍒'],['brokkoli','🥦'],
-  ['gurke zucchini','🥒'],['karotte möhre','🥕'],['kartoffel erdäpfel süßkartoffel','🥔'],['kürbis','🎃'],['tomate paradeiser','🍅'],['zwiebel lauch','🧅'],['knoblauch','🧄'],
-  ['paprika pfefferoni chili','🫑'],['zitrone limette','🍋'],['salat spinat salatherz rucola mangold kohl kraut','🥬'],['pilz champignon schwammerl','🍄'],['traube weintraube','🍇'],
-  ['birne','🍐'],['orange mandarine clementine','🍊'],['mais','🌽'],['ingwer','🫚'],['melone','🍉'],['ananas','🍍'],['mango','🥭'],['pfirsich marille aprikose nektarine','🍑'],
-  ['kiwi','🥝'],['kokos','🥥'],['aubergine melanzani','🍆'],['erbse','🫛'],['basilikum petersilie kräuter schnittlauch minze pesto','🌿'],['olive','🫒'],
-  // Brot
-  ['toast','🍞'],['brot','🍞'],['semmel gebäck croissant weckerl kipferl','🥐'],['brezel','🥨'],['baguette','🥖'],['blätterteig','🥐'],['pizzateig pizza','🍕'],['quicheteig','🥧'],['teig','🥧'],
-  ['kuchen torte','🍰'],['keks cookie','🍪'],['waffel','🧇'],
-  // Kühlregal
-  ['milch hafermilch','🥛'],['joghurt skyr topfen','🥛'],['rahm obers sahne schlagobers kochsahne sauerrahm','🥛'],['käse mozzarella camembert babybel gouda feta parmesan','🧀'],
-  ['butter margarine','🧈'],['ei eier','🥚'],['schinken speck','🥓'],['wurst würstel salami','🌭'],['huhn hendl pute hühner brust','🍗'],
-  ['fleisch faschiert rind schwein schnitzel steak','🥩'],['fisch lachs dorsch thunfisch forelle garnele','🐟'],['tofu','🫘'],['nockerl knödel','🥟'],
-  // Vorrat
-  ['nudel spaghetti pasta penne fusilli','🍝'],['reis','🍚'],['mehl grieß','🌾'],['zucker','🍬'],['öl','🫒'],['kaffee','☕'],['tee','🍵'],['müsli haferflocken flocken brei','🥣'],
-  ['honig','🍯'],['marmelade nutella aufstrich konfitüre','🍯'],['salz gewürz pfeffer','🧂'],['konserve passata sauce soße','🥫'],['bohne linse kichererbse','🫘'],['backpulver hefe','🧁'],
-  ['schokolade','🍫'],['chips','🥔'],['nuss nüsse mandel','🥜'],['essig','🍶'],
-  // Getränke
-  ['wasser mineral','💧'],['saft','🧃'],['bier','🍺'],['wein sekt prosecco','🍷'],['limo cola','🥤'],['eis','🍦'],['tiefkühl','❄️'],
-  // Haushalt & Drogerie
-  ['spülmittel reiniger putz essigessenz','🧴'],['waschmittel weichspüler','🧺'],['müll müllsack müllsäcke','🗑️'],['küchenrolle klopapier toilettenpapier','🧻'],['schwamm schwämme swiffer','🧽'],
-  ['handschuh','🧤'],['zahn zahnpasta zahnseide zahnbürste zahnbürstenaufsatz zahnbürstenaufsätze','🪥'],['shampoo duschgel creme deo lotion','🧴'],['seife','🧼'],['windel','👶'],
-  ['feuchttücher taschentücher tücher','🧻'],['pflaster','🩹'],['natron','🧂'],['batterie','🔋'],['kerze','🕯️'],['blume','💐'],
+  ['zahnpasta zahnseide zahnbürste zahnbürstenaufsatz zahnbürstenaufsätze zahncreme zahn mundspülung interdentalbürste','🪥'],
+  ['apfel äpfel obst quetschi quetschie apfelmus','🍎'],
+  ['banane','🍌'],
+  ['avocado','🥑'],
+  ['beere heidelbeer heidelbeere himbeer himbeere brombeer brombeere johannisbeere ribisel cranberry','🫐'],
+  ['erdbeer erdbeere','🍓'],
+  ['kirsche weichsel','🍒'],
+  ['brokkoli broccoli karfiol blumenkohl romanesco','🥦'],
+  ['gurke zucchini gurkerl essiggurke cornichon','🥒'],
+  ['karotte möhre wurzel pastinake','🥕'],
+  ['kartoffel erdäpfel erdapfel süßkartoffel pommes rösti kartoffelpüree','🥔'],
+  ['kürbis hokkaido butternuss','🎃'],
+  ['tomate paradeiser cherrytomate rispentomate','🍅'],
+  ['zwiebel lauch porree jungzwiebel frühlingszwiebel schalotte','🧅'],
+  ['knoblauch','🧄'],
+  ['paprika pfefferoni chili spitzpaprika peperoni','🫑'],
+  ['zitrone limette zitronensaft','🍋'],
+  ['salat spinat salatherz rucola mangold kohl kraut chinakohl pak eisbergsalat vogerlsalat feldsalat kohlrabi sellerie fenchel spargel radieschen rettich endivie chicorée lollo kopfsalat','🥬'],
+  ['pilz champignon schwammerl eierschwammerl steinpilz austernpilz','🍄'],
+  ['traube weintraube rosine','🍇'],
+  ['birne','🍐'],
+  ['orange mandarine clementine grapefruit','🍊'],
+  ['mais','🌽'],
+  ['ingwer kurkuma kren meerrettich','🫚'],
+  ['melone wassermelone honigmelone','🍉'],
+  ['ananas','🍍'],
+  ['mango papaya maracuja','🥭'],
+  ['pfirsich marille aprikose nektarine zwetschke pflaume','🍑'],
+  ['kiwi','🥝'],
+  ['kokos kokosmilch kokosnuss','🥥'],
+  ['aubergine melanzani','🍆'],
+  ['erbse zuckerschote edamame','🫛'],
+  ['bärlauch basilikum petersilie kräuter schnittlauch minze pesto dill koriander rosmarin thymian oregano salbei kresse','🌿'],
+  ['olive','🫒'],
+  ['bohne linse kichererbse tofu räuchertofu tempeh hummus kidneybohne','🫘'],
+  ['toast brot vollkornbrot schwarzbrot roggenbrot knäckebrot zwieback toastbrot sandwich','🍞'],
+  ['semmel gebäck croissant weckerl kipferl blätterteig plunder kornspitz','🥐'],
+  ['brezel breze laugenstange salzstangen','🥨'],
+  ['baguette ciabatta stangenbrot','🥖'],
+  ['wrap tortilla fladenbrot pita naan','🫓'],
+  ['bagel','🥯'],
+  ['pizzateig pizza','🍕'],
+  ['quicheteig teig mürbteig strudelteig quiche','🥧'],
+  ['kuchen torte biskuit','🍰'],
+  ['keks cookie kekse biskotte','🍪'],
+  ['waffel reiswaffel manner','🧇'],
+  ['palatschinke pfannkuchen pancake','🥞'],
+  ['milch hafermilch sojamilch mandelmilch joghurt skyr topfen quark kefir buttermilch rahm obers sahne schlagobers kochsahne sauerrahm schmand crème','🥛'],
+  ['liptauer käse mozzarella camembert babybel gouda feta parmesan emmentaler bergkäse brie hüttenkäse ricotta mascarpone halloumi frischkäse ziegenkäse schafkäse','🧀'],
+  ['butter margarine ghee','🧈'],
+  ['ei eier','🥚'],
+  ['schinken speck prosciutto','🥓'],
+  ['wurst würstel salami frankfurter extrawurst leberkäse käsekrainer chorizo aufschnitt','🌭'],
+  ['huhn hendl pute hühner brust geflügel chicken hähnchen','🍗'],
+  ['fleisch faschiert faschiertes rind schwein schnitzel steak gulasch hackfleisch lamm kalb','🥩'],
+  ['fisch lachs dorsch thunfisch forelle saibling hering sardine fischstäbchen','🐟'],
+  ['garnele shrimp scampi','🦐'],
+  ['nockerl knödel ravioli tortellini gnocchi maultasche','🥟'],
+  ['nudel spaghetti pasta penne fusilli lasagne tagliatelle makkaroni spätzle fleckerl','🍝'],
+  ['reis risotto basmati jasmin couscous bulgur quinoa','🍚'],
+  ['mehl grieß stärke maizena dinkel','🌾'],
+  ['zucker staubzucker kristallzucker bonbon kaugummi','🍬'],
+  ['öl olivenöl rapsöl sonnenblumenöl','🫗'],
+  ['kaffee espresso cappuccino kaffeebohnen kaffeekapsel','☕'],
+  ['tee kräutertee früchtetee grüntee eistee matcha','🍵'],
+  ['müsli haferflocken flocken brei cornflakes granola porridge cerealien abendbrei','🥣'],
+  ['honig marmelade nutella aufstrich konfitüre ahornsirup sirup','🍯'],
+  ['salz gewürz pfeffer natron paprikapulver zimt muskat curry vanille','🧂'],
+  ['konserve passata sauce soße ketchup senf mayonnaise mayo tomatenmark suppe brühe suppenwürfel','🥫'],
+  ['backpulver hefe germ vanillezucker','🧁'],
+  ['schokolade kakao nougat praline','🍫'],
+  ['chips','🥔'],
+  ['nuss nüsse mandel erdnuss walnuss haselnuss cashew pistazie erdnussbutter','🥜'],
+  ['essig balsamico','🫙'],
+  ['eis speiseeis','🍦'],
+  ['tiefkühl tk','❄️'],
+  ['wasser mineral mineralwasser sprudel','💧'],
+  ['saft orangensaft apfelsaft multivitamin smoothie','🧃'],
+  ['bier radler','🍺'],
+  ['wein rotwein weißwein rosé sekt prosecco','🍷'],
+  ['limo limonade cola spezi almdudler energydrink','🥤'],
+  ['spülmittel reiniger putz essigessenz putzmittel glasreiniger entkalker spülmaschinentabs tabs klarspüler shampoo duschgel creme deo lotion sonnencreme bodylotion handcreme spülung haarspülung','🧴'],
+  ['waschmittel weichspüler fleckenentferner','🧺'],
+  ['müll müllsack müllsäcke mülltüte','🗑️'],
+  ['alufolie backpapier frischhaltefolie gefrierbeutel wattestäbchen küchenrolle klopapier toilettenpapier feuchttücher taschentücher tücher servietten wattepads','🧻'],
+  ['schwamm schwämme swiffer lappen spültuch mikrofasertuch','🧽'],
+  ['handschuh handschuhe','🧤'],
+  ['seife flüssigseife handseife','🧼'],
+  ['windel windeln babynahrung','👶'],
+  ['pflaster verband','🩹'],
+  ['tablette tabletten vitamine ibuprofen paracetamol nasenspray hustensaft medikament','💊'],
+  ['batterie batterien akku','🔋'],
+  ['kerze teelicht','🕯️'],
+  ['blume blumen','💐'],
+  ['socken strumpfhose','🧦'],
+  ['rasierer rasierklinge rasierschaum','🪒'],
+  ['katzenfutter katzenstreu','🐱'],
+  ['hundefutter','🐶'],
+  ['besen','🧹'],
+  ['glühbirne leuchtmittel','💡'],
+  ['geschenk','🎁'],
+  ['popcorn','🍿'],
+  ['maroni kastanie','🌰'],
+  ['eiswürfel','🧊'],
+  ['pudding grießkoch','🍮'],
 ];
+// Zusätzlich: offizielle deutsche Emoji-Stichwörter von Unicode (CLDR, Lebensmittel & Haushalt), greifen nur, wenn die eigene Liste nichts findet
+const CLDR_EMOJI = [["blumenstrauß", "💐"], ["tulpe", "🌷"], ["trauben", "🍇"], ["cantaloupe", "🍈"], ["apfelsine", "🍊"], ["zitrusfrucht", "🍋"], ["zitrusfrucht", "🍋‍🟩"], ["kirschen", "🍒"], ["blaubeere blaubeeren heidelbeeren", "🫐"], ["olivenzweig", "🫒"], ["mohrrübe", "🥕"], ["maiskolben", "🌽"], ["gemüsepaprika", "🫑"], ["blattgemüse grünkohl salatblatt", "🥬"], ["gemüsekohl", "🥦"], ["bohnen hülsenfrucht kidney-bohne", "🫘"], ["erbsen erbsenschote hülsenfrucht hülsenfrüchte schote", "🫛"], ["bete rübe wurzelgemüse", "🫜"], ["brotlaib weißbrot", "🍞"], ["arepa lavasch", "🫓"], ["brezen brezn", "🥨"], ["brötchen", "🥯"], ["crepe eierpfannkuchen", "🥞"], ["kotelett lammkotelett schweinekotelett", "🥩"], ["bacon frühstücksspeck speckstreifen", "🥓"], ["hotdog würstchen", "🌭"], ["haferbrei reisbrei", "🥣"], ["blattgemüse", "🥗"], ["salzstreuer", "🧂"], ["dumpling empanada gyōza jiaozi pierogi potsticker teigtasche", "🥟"], ["donut doughnut", "🍩"], ["cupcake muffin", "🧁"], ["pastete", "🥧"], ["schokoladentafel", "🍫"], ["teekanne teekrug", "🫖"], ["oolong teetasse", "🍵"], ["fruchtsaft obstsaft saftpackung trinkpäckchen", "🧃"], ["kuscheltier plüschteddy plüschtier spielzeug stoffbär stofftier teddy teddybär", "🧸"], ["strumpf strümpfe", "🧦"], ["abfalleimer papierkorb", "🗑"], ["arznei kapsel pille", "💊"], ["heftpflaster", "🩹"], ["rasieren rasiermesser", "🪒"], ["feuchtigkeitscreme feuchtigkeitsmilch haarwaschmittel körpercreme nachtcreme", "🧴"], ["sicherheitsnadel", "🧷"], ["hexenbesen", "🧹"], ["korb tragekorb wäsche wäschekorb", "🧺"], ["papierrolle papiertücher toilette wc-papier", "🧻"], ["eimer kübel wassereimer", "🪣"], ["seifenschale seifenstück", "🧼"]];
 // Icon-Zuordnung: Das Hauptwort steht im Deutschen hinten („Ingwer-Zitrone-Tee“ = Tee, „Eisbergsalat“ = Salat).
 // Darum zählt zuerst das Wortende (längster Treffer gewinnt, „Zahnpasta“ schlägt „Pasta“), erst dann irgendwo im Wort.
 // Ohne Treffer kein Icon statt eines unpassenden Kategorie-Icons.
-const EMOJI_KEYS = ITEM_EMOJI.flatMap(([ws,e]) => ws.split(' ').map(w => [w,e])).sort((a,b) => b[0].length - a[0].length);
+const toKeys = list => list.flatMap(([ws,e]) => ws.split(' ').map(w => [w,e])).sort((a,b) => b[0].length - a[0].length);
+const EMOJI_KEYS = toKeys(ITEM_EMOJI), CLDR_KEYS = toKeys(CLDR_EMOJI);
 const SECTION_EMOJI = {'Obst & Gemüse':'🥬','Brot & Backwaren':'🥖','Kühlregal':'🥛','Vorrat':'🥫','Getränke':'🧃','Tiefkühl':'❄️','Haushalt':'🧽','Drogerie':'🧴','Sonstiges':'📦'};  // nur noch für die Emoji-Auswahl
 function wordForms(w){ const f = [w]; for(const end of ['nen','en','er','n','s','e']) if(w.length > end.length+2 && w.endsWith(end)) f.push(w.slice(0,-end.length)); return f; }
 function itemEmoji(i){
   if(i.emoji) return i.emoji;
   const words = i.name.toLowerCase().split(/[\s,\-\/()]+/).filter(w => w.length > 1 && !/^\d/.test(w)).reverse();
-  for(const w of words){ const fs = wordForms(w);
-    for(const [k,e] of EMOJI_KEYS) if(fs.some(f => k.length < 3 ? f===k : (f===k || f.endsWith(k)))) return e; }
-  for(const w of words) for(const [k,e] of EMOJI_KEYS) if(k.length >= 4 && w.includes(k)) return e;
+  const bySuffix = keys => { for(const w of words){ const fs = wordForms(w);
+    for(const [k,e] of keys) if(fs.some(f => k.length < 3 ? f===k : (f===k || f.endsWith(k)))) return e; } return ''; };
+  const e = bySuffix(EMOJI_KEYS) || bySuffix(CLDR_KEYS); if(e) return e;
+  for(const w of words) for(const [k,e2] of EMOJI_KEYS) if(k.length >= 4 && w.includes(k)) return e2;
   return '';
 }
 const ICON_TRASH = '<svg class="ic" viewBox="0 0 24 24"><path d="M5 7h14M10 7V5h4v2M7 7l1 12a1.5 1.5 0 0 0 1.5 1.4h5A1.5 1.5 0 0 0 16 19l1-12M10.5 11v5M13.5 11v5"/></svg>';
