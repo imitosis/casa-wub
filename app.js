@@ -151,7 +151,11 @@ function applyTheme(){
   document.querySelectorAll('meta[name=theme-color]').forEach(m=>{ m.removeAttribute('media'); m.content = dk ? '#000000' : '#ffffff'; });
 }
 applyTheme(); if(darkMQ && darkMQ.addEventListener) darkMQ.addEventListener('change', applyTheme);
-function save(){ localStorage.setItem(LS_DATA, JSON.stringify(data)); scheduleSync(); }
+function save(){
+  // Merken, wann ein Artikel auf die Liste kam (für Listen ohne automatische Sortierung: neue kommen unten dazu)
+  for(const i of Object.values(data.items||{})){ if(i.need && !i.addedAt) i.addedAt = now(); else if(!i.need && i.addedAt) delete i.addedAt; }
+  localStorage.setItem(LS_DATA, JSON.stringify(data)); scheduleSync();
+}
 
 const P = k => data.meta.people[k];
 const other = k => k==='a' ? 'b' : 'a';
@@ -390,7 +394,11 @@ function byStore(items){
   const secOf = i => secs.includes(i.section) ? i.section : 'Sonstiges';
   return allStores().map(st => {
     const mine = secs.filter(s=>storeOf(s)===st.id);
-    const byOrder = (a,b)=>((a.order??1e9)-(b.order??1e9)) || a.name.localeCompare(b.name,'de');
+    // Automatisch sortiert (Laufweg, dann Name) nur Supermarkt und Drogerie; alle anderen Listen bleiben in der Reihenfolge, in der etwas dazukam (oder wie per Ziehen geordnet)
+    const auto = st.id==='super' || st.id==='dm';
+    const created = i => { const t = parseInt(String(i.id).slice(7), 36); return isFinite(t) && t > 1e12 ? t : 0; };
+    const byOrder = auto ? (a,b)=>((a.order??1e9)-(b.order??1e9)) || a.name.localeCompare(b.name,'de')
+                         : (a,b)=>((a.order??1e15)-(b.order??1e15)) || ((a.addedAt||created(a)) - (b.addedAt||created(b)));
     let groups = mine.map(s => [s, items.filter(i => secOf(i)===s).sort(byOrder)]).filter(([,is]) => is.length);
     if(st.id!=='super' && groups.length) groups = [[null, groups.flatMap(([,is])=>is).sort(byOrder)]];
     return [st, groups];
