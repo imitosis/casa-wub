@@ -501,6 +501,8 @@ const toKeys = list => list.flatMap(([ws,e]) => ws.split(' ').map(w => [w,e])).s
 const EMOJI_KEYS = toKeys(ITEM_EMOJI), CLDR_KEYS = toKeys(CLDR_EMOJI);
 const SECTION_EMOJI = {'Obst & Gemüse':'🥬','Brot & Backwaren':'🥖','Kühlregal':'🥛','Vorrat':'🥫','Getränke':'🧃','Tiefkühl':'❄️','Haushalt':'🧽','Drogerie':'🧴','Sonstiges':'📦'};  // nur noch für die Emoji-Auswahl
 function wordForms(w){ const f = [w]; for(const end of ['nen','en','er','n','s','e']) if(w.length > end.length+2 && w.endsWith(end)) f.push(w.slice(0,-end.length)); return f; }
+// Ohne passendes Emoji: das Icon der Liste in Blassgrau (ruhig, nie falsch)
+function itemIcon(i){ return itemEmoji(i) || `<span class="fbic">${STORE_ICON[storeOf(i.section)]||STORE_ICON.bag}</span>`; }
 function itemEmoji(i){
   if(i.emoji) return i.emoji;
   const words = i.name.toLowerCase().split(/[\s,\-\/()]+/).filter(w => w.length > 1 && !/^\d/.test(w)).reverse();
@@ -568,7 +570,7 @@ window.addEventListener('scroll', ()=>requestAnimationFrame(markJump), {passive:
 function listRow(i){
   const q = i.qty||1;
   return `<div class="tile ${i.need?'on':''}" id="row-${i.id}" onclick="toggleTile('${i.id}')">
-    <span class="ticon">${itemEmoji(i)}</span>
+    <span class="ticon">${itemIcon(i)}</span>
     <span class="tname">${esc(i.name)}</span>
     ${i.need ? `<span class="tcounter" onclick="event.stopPropagation()"><button class="tbtn" ${q<=1?'disabled':''} onclick="decItem('${i.id}')" aria-label="eins weniger">${ICON_MINUS}</button><b class="tcount">${q}</b><button class="tbtn" onclick="incItem('${i.id}')" aria-label="eins mehr">${ICON_PLUS}</button></span>` : ''}
     <span class="tcheck" aria-label="${i.need?'von der Einkaufsliste nehmen':'auf die Einkaufsliste'}">${i.need?ICON_CHECK:ICON_PLUS}</span>
@@ -663,10 +665,10 @@ document.addEventListener('contextmenu', e=>{ if(ui.tab==='liste' && e.target.cl
 function refreshEdit(storeId){ if(ui.tab==='liste' && ui.sortEdit) render(); else openEditList(storeId, true); }
 function editBody(storeId, groups){
   const former = liveItems().filter(i=>i.former && i.standard===false && storeOf(i.section)===storeId).sort((a,b)=>a.name.localeCompare(b.name,'de'));
-  const row = i => `<div class="tile editrow" data-id="${i.id}"><button class="ticon editable" onclick="openEmojiPick('${i.id}','${storeId}')" aria-label="Icon ändern">${itemEmoji(i)}</button><input class="ename grow" value="${esc(i.name)}" maxlength="60" autocapitalize="sentences" enterkeyhint="done" aria-label="Name" onkeydown="if(event.key==='Enter')this.blur()" onchange="renameItem('${i.id}',this)"><button class="tbtn rm" onclick="removeStd('${i.id}','${storeId}')" aria-label="aus der Liste nehmen">${ICON_MINUS}</button></div>`;
+  const row = i => `<div class="tile editrow" data-id="${i.id}"><button class="ticon editable" onclick="openEmojiPick('${i.id}','${storeId}')" aria-label="Icon ändern">${itemIcon(i)}</button><input class="ename grow" value="${esc(i.name)}" maxlength="60" autocapitalize="sentences" enterkeyhint="done" aria-label="Name" onkeydown="if(event.key==='Enter')this.blur()" onchange="renameItem('${i.id}',this)"><button class="tbtn rm" onclick="removeStd('${i.id}','${storeId}')" aria-label="aus der Liste nehmen">${ICON_MINUS}</button></div>`;
   return `${groups.map(([sec,is])=>`${sec?`<div class="sec">${esc(sec)}</div>`:''}<div class="tiles">${is.map(row).join('')}</div>`).join('')}
     ${former.length ? `<button class="formerhead" onclick="toggleFormer('${storeId}')"><span class="grow">Früher dabei (${former.length})</span><svg class="ic ${ui.formerOpen?'up':''}" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
-      ${ui.formerOpen ? `<div class="tiles">${former.map(i=>`<div class="tile editrow former"><span class="ticon">${itemEmoji(i)}</span><span class="grow tname">${esc(i.name)}</span><button class="tbtn back" onclick="restoreStd('${i.id}','${storeId}')" aria-label="zurück in die Liste">${ICON_PLUS}</button></div>`).join('')}</div>` : ''}` : ''}
+      ${ui.formerOpen ? `<div class="tiles">${former.map(i=>`<div class="tile editrow former"><span class="ticon">${itemIcon(i)}</span><span class="grow tname">${esc(i.name)}</span><button class="tbtn back" onclick="restoreStd('${i.id}','${storeId}')" aria-label="zurück in die Liste">${ICON_PLUS}</button></div>`).join('')}</div>` : ''}` : ''}
     ${(data.meta.sortExtra||[]).includes(storeId) && !findStore(storeId).custom ? `<div class="listdanger"><button class="btn danger" onclick="unSortList('${storeId}')">Aus den Basics entfernen</button></div>` : ''}
     ${findStore(storeId).custom ? `<div class="listdanger"><button class="btn danger" data-orig="Liste „${esc(findStore(storeId).name)}“ löschen" onclick="deleteListInline('${storeId}',this)">Liste „${esc(findStore(storeId).name)}“ löschen</button></div>` : ''}`;
 }
@@ -677,10 +679,10 @@ function openEditList(storeId, keep){
   const groups = entry ? entry[1] : [];
   const former = liveItems().filter(i=>i.former && i.standard===false && storeOf(i.section)===storeId).sort((a,b)=>a.name.localeCompare(b.name,'de'));
   openSheet(`<h2>${esc(st.name)} – Liste bearbeiten</h2>
-    <div class="editlist">${groups.map(([sec,is])=>`${sec?`<div class="esec">${esc(sec)}</div>`:''}${is.map(i=>`<div class="erow"><button class="ticon sm editable" onclick="openEmojiPick('${i.id}','${storeId}')" aria-label="Icon ändern">${itemEmoji(i)}</button><input class="ename grow" value="${esc(i.name)}" maxlength="60" autocapitalize="sentences" enterkeyhint="done" aria-label="Name" onkeydown="if(event.key==='Enter')this.blur()" onchange="renameItem('${i.id}',this)">
+    <div class="editlist">${groups.map(([sec,is])=>`${sec?`<div class="esec">${esc(sec)}</div>`:''}${is.map(i=>`<div class="erow"><button class="ticon sm editable" onclick="openEmojiPick('${i.id}','${storeId}')" aria-label="Icon ändern">${itemIcon(i)}</button><input class="ename grow" value="${esc(i.name)}" maxlength="60" autocapitalize="sentences" enterkeyhint="done" aria-label="Name" onkeydown="if(event.key==='Enter')this.blur()" onchange="renameItem('${i.id}',this)">
       <button class="tbtn del" onclick="removeStd('${i.id}','${storeId}')" aria-label="aus der Liste nehmen">${ICON_MINUS}</button></div>`).join('')}`).join('') || '<p class="hint">Noch keine Artikel.</p>'}
       ${former.length ? `<button class="formerhead" onclick="toggleFormer('${storeId}')"><span class="grow">Früher dabei (${former.length})</span><svg class="ic ${ui.formerOpen?'up':''}" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
-        ${ui.formerOpen ? former.map(i=>`<div class="erow former"><span class="ticon sm">${itemEmoji(i)}</span><span class="grow">${esc(i.name)}</span><button class="tbtn back" onclick="restoreStd('${i.id}','${storeId}')" aria-label="zurück in die Liste">${ICON_PLUS}</button></div>`).join('') : ''}` : ''}
+        ${ui.formerOpen ? former.map(i=>`<div class="erow former"><span class="ticon sm">${itemIcon(i)}</span><span class="grow">${esc(i.name)}</span><button class="tbtn back" onclick="restoreStd('${i.id}','${storeId}')" aria-label="zurück in die Liste">${ICON_PLUS}</button></div>`).join('') : ''}` : ''}
     </div>
     <div class="sugg up" id="sugg-edit"></div>
     <form class="addrow boxed" onsubmit="event.preventDefault();addStd('${storeId}',this.elements.n)"><span class="addic">${ICON_PLUS}</span><input name="n" id="edit-add" placeholder="Neuer Artikel" maxlength="60" autocomplete="off" autocapitalize="sentences" enterkeyhint="send" oninput="suggest(this,'edit','${storeId}')"><button type="submit" class="addgo" aria-label="Hinzufügen">Hinzufügen</button></form>`, !keep);
@@ -779,7 +781,7 @@ const ICON_INFO = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path
 function zRow(i){
   return `<div class="row-z" id="row-${i.id}" data-id="${i.id}" data-sec="${esc(i.section||'')}">
     <div class="zline">
-      <span class="zicon" aria-hidden="true">${itemEmoji(i)}</span>
+      <span class="zicon" aria-hidden="true">${itemIcon(i)}</span>
       <div class="zmain" onclick="editRow('${i.id}')">${i.qty>1?`<b class="qty">${i.qty}×</b>`:''}<span class="zname">${esc(i.name)}</span>${i.tag?`<span class="ztag">${esc(i.tag)}</span>`:''}</div>
       <button class="ck" onclick="toggleGot('${i.id}')" aria-label="${esc(i.name)} abhaken"><span class="circle"></span></button>
     </div></div>`;
@@ -1181,7 +1183,7 @@ function suggest(inp, mode, storeId){
   const pool = liveItems().filter(i => mode==='edit' ? (i.former && i.standard===false) : ((i.standard!==false || i.former) && !i.need && storeOf(i.section)===storeId));
   const hits = pool.filter(i=>i.name.toLowerCase().includes(q))
     .sort((a,b)=>(b.name.toLowerCase().startsWith(q)) - (a.name.toLowerCase().startsWith(q)) || a.name.localeCompare(b.name,'de')).slice(0,5);
-  box.innerHTML = hits.map(i=>`<button type="button" onpointerdown="event.preventDefault()" onclick="pickSuggestion('${i.id}','${mode}','${storeId}')"><span>${itemEmoji(i)}</span>${esc(i.name)}</button>`).join('');
+  box.innerHTML = hits.map(i=>`<button type="button" onpointerdown="event.preventDefault()" onclick="pickSuggestion('${i.id}','${mode}','${storeId}')"><span>${itemIcon(i)}</span>${esc(i.name)}</button>`).join('');
 }
 function pickSuggestion(id, mode, storeId){
   const i = data.items[id];
@@ -1231,7 +1233,7 @@ function zSearch(v){
     .sort((a,b)=>(b.name.toLowerCase().startsWith(q)) - (a.name.toLowerCase().startsWith(q)) || a.name.localeCompare(b.name,'de')).slice(0,6);
   const exact = hits.some(i=>i.name.toLowerCase()===q);
   const guessStore = findStore(storeOf(guessSection(pq.name)));
-  box.innerHTML = hits.map(i=>{ const st = findStore(storeOf(i.section)); return `<button class="zres ${i.need?'on':''}" onpointerdown="event.preventDefault()" onclick="zPick('${i.id}')"><span class="ticon sm">${itemEmoji(i)}</span><span class="grow">${esc(i.name)}</span><span class="zst store-${st.id}" ${storeStyle(st)}>${esc(st.name)}</span>${i.need?'<span class="zon">✓ drauf</span>':''}</button>`; }).join('')
+  box.innerHTML = hits.map(i=>{ const st = findStore(storeOf(i.section)); return `<button class="zres ${i.need?'on':''}" onpointerdown="event.preventDefault()" onclick="zPick('${i.id}')"><span class="ticon sm">${itemIcon(i)}</span><span class="grow">${esc(i.name)}</span><span class="zst store-${st.id}" ${storeStyle(st)}>${esc(st.name)}</span>${i.need?'<span class="zon">✓ drauf</span>':''}</button>`; }).join('')
     + (exact ? '' : `<button class="zres new" onpointerdown="event.preventDefault()" onclick="zAddNew()">${ICON_PLUS}<span class="grow">„${esc(pq.name)}“ hinzufügen</span><span class="zst store-${guessStore.id}" ${storeStyle(guessStore)}>${esc(guessStore.name)}</span></button>`);
 }
 function zPick(id){

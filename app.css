@@ -750,3 +750,8 @@ body.font-play h1, body.font-play h2, body.font-play h3, body.font-play .fulltit
 /* iPhone: kein Gummiband-Nachfedern der ganzen Seite, sonst wandert das schwebende Menü beim Scrollen mit */
 html,body{overscroll-behavior-y:none}
 nav,.editdone{transform:translateZ(0);-webkit-transform:translateZ(0)}
+
+/* Ersatz-Icon ohne Emoji: Listen-Icon blassgrau */
+.fbic{display:inline-flex;align-items:center;justify-content:center;line-height:0}
+.fbic svg{width:18px;height:18px;fill:none;stroke:#b4b7c3;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.fbic svg *{stroke:#b4b7c3}
