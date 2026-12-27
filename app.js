@@ -323,8 +323,14 @@ const LIST_PALETTE = [
 function customLists(){ return (data.meta.lists||[]).filter(l=>!l.deleted); }
 // Eigene Listen: Packlisten bekommen immer einen Koffer, sonst die Tasche
 const SUITCASE = '<svg viewBox="0 0 24 24"><rect x="4" y="7.5" width="16" height="12" rx="2.2"/><path d="M9 7.5V5.6A1.6 1.6 0 0 1 10.6 4h2.8A1.6 1.6 0 0 1 15 5.6v1.9M8.5 7.5v12M15.5 7.5v12"/></svg>';
-function allStores(){ return [...BASE_STORES, ...customLists().map(l=>{ if(/pack|koffer|reise|urlaub/i.test(l.name)) STORE_ICON[l.id] = SUITCASE; else if(STORE_ICON[l.id]===SUITCASE) delete STORE_ICON[l.id]; return {id:l.id, name:l.name, custom:true, c:l.c||0}; })]; }
-const findStore = id => allStores().find(s=>s.id===id) || BASE_STORES[2];
+function allStoresRaw(){ return [...BASE_STORES, ...customLists().map(l=>{ if(/pack|koffer|reise|urlaub/i.test(l.name)) STORE_ICON[l.id] = SUITCASE; else if(STORE_ICON[l.id]===SUITCASE) delete STORE_ICON[l.id]; return {id:l.id, name:l.name, custom:true, c:l.c||0}; })]; }
+// Reihenfolge der Listen (gemeinsam, im Menü der Liste änderbar)
+function allStores(){ const o = data.meta.storeOrder || [], all = allStoresRaw(); const pos = s => { const k = o.indexOf(s.id); return k < 0 ? 1000 + all.indexOf(s) : k; }; return all.slice().sort((a,b)=>pos(a)-pos(b)); }
+function moveList(id, d){
+  const ids = allStores().map(s=>s.id), k = ids.indexOf(id), j = k + d; if(k < 0 || j < 0 || j >= ids.length) return;
+  [ids[k], ids[j]] = [ids[j], ids[k]]; data.meta.storeOrder = ids; data.meta.updatedAt = now(); save(); render(); openListMenu(id);
+}
+const findStore = id => allStoresRaw().find(s=>s.id===id) || BASE_STORES[2];
 function storeStyle(st){ if(!st.custom) return ''; const p = LIST_PALETTE[st.c % LIST_PALETTE.length]; return `style="--st:${p.st};--paper:${p.bg};--st-ink:${p.ink}"`; }
 // Kategorien je Geschäft, in der Reihenfolge, wie man üblicherweise durchgeht
 const STORE_OF_SECTION = {
@@ -610,8 +616,7 @@ function filterSort(q){
   const box = document.getElementById('sort-new'); if(!box) return;
   const raw = document.getElementById('sort-q').value.trim();
   const exact = liveItems().some(i=>i.standard!==false && i.name.toLowerCase()===q && storeOf(i.section)===(ui.sortStore||sortStores()[0]));
-  const stName = findStore(ui.sortStore||sortStores()[0]).name;
-  box.innerHTML = q && !exact ? `<button class="sortnew" onclick="addToBasics()">${ICON_PLUS}<span>„${esc(raw)}“ zu den Basics · ${esc(stName)}</span></button><button class="sortnew" onclick="addOneOff()">${ICON_PLUS}<span>„${esc(raw)}“ nur einmal kaufen</span></button>` : '';
+  box.innerHTML = q && !exact ? newOptions(raw, findStore(ui.sortStore||sortStores()[0]), 'basics') : '';
 }
 function addOneOff(){
   const inp = document.getElementById('sort-q'), name = (inp.value||'').trim(); if(!name) return;
@@ -633,7 +638,7 @@ function addToBasics(){
 function sortEnter(){
   const q = (document.getElementById('sort-q').value||'').trim().toLowerCase(); if(!q) return;
   const hit = liveItems().find(i=>i.standard!==false && i.name.toLowerCase()===q && storeOf(i.section)===(ui.sortStore||sortStores()[0]));
-  if(hit){ incItem(hit.id); clearSort(); } else addOneOff();
+  if(hit){ incItem(hit.id); clearSort(); } else addToBasics();  // in den Basics: Enter = zu den Basics
 }
 function clearSort(){ const inp = document.getElementById('sort-q'); if(inp){ inp.value = ''; filterSort(''); } }
 // Bearbeiten ein/aus, ohne dass die Seite springt: der Artikel in Bildschirmmitte bleibt, wo er ist
@@ -1047,9 +1052,11 @@ function openListMenu(id){
   const row = (icon, label, on, extra='') => `<button class="mrow ${extra}" onclick="${on}"><span class="mic">${icon}</span><span class="grow">${label}</span></button>`;
   openSheet(`<div class="mhead store-${id}" ${storeStyle(st)}><span class="stile">${STORE_ICON[id]||STORE_ICON.bag}</span><h2>${esc(st.name)}</h2></div>
     <div class="mlist">
-      <button class="mrow" role="switch" aria-checked="${sd}" onclick="setShowDone('${id}',${!sd},true)"><span class="mic">${ic('<path d="M4 7h11M4 12h11M4 17h7"/><path d="M15 15l2.5 2.5L21 13"/>')}</span><span class="grow">Markierte Elemente nach unten verschieben</span><span class="sw ${sd?'on':''}"><i></i></span></button>
-      ${nGot ? row(ic('<rect x="4.5" y="4.5" width="15" height="15" rx="3"/>'), 'Markierung aller Elemente aufheben', `uncheckAll('${id}')`) : ''}
-      ${nGot ? row(ic('<path d="M6 6l12 12M18 6L6 18"/>'), 'Markierte Elemente löschen', `deleteChecked('${id}')`) : ''}
+      <button class="mrow" role="switch" aria-checked="${sd}" onclick="setShowDone('${id}',${!sd},true)"><span class="mic">${ic('<path d="M4 7h11M4 12h11M4 17h7"/><path d="M15 15l2.5 2.5L21 13"/>')}</span><span class="grow">Erledigte unten anzeigen</span><span class="sw ${sd?'on':''}"><i></i></span></button>
+      ${nGot ? row(ic('<rect x="4.5" y="4.5" width="15" height="15" rx="3"/>'), 'Alle Erledigten wieder offen', `uncheckAll('${id}')`) : ''}
+      ${nGot ? row(ic('<path d="M6 6l12 12M18 6L6 18"/>'), 'Erledigte löschen', `deleteChecked('${id}')`) : ''}
+      <div class="mdiv"></div>
+      ${(()=>{ const ids = allStores().map(s=>s.id), k = ids.indexOf(id); return (k>0 ? row(ic('<path d="M12 19V5M6 11l6-6 6 6"/>'), 'Liste nach oben', `moveList('${id}',-1)`) : '') + (k<ids.length-1 ? row(ic('<path d="M12 5v14M6 13l6 6 6-6"/>'), 'Liste nach unten', `moveList('${id}',1)`) : ''); })()}
       ${l ? '<div class="mdiv"></div>' : ''}
       ${l ? row(ic('<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>'), 'Liste umbenennen', `openRenameList('${id}')`) : ''}
       ${l ? row(ic('<path d="M5 7h14M10 7V5h4v2M7 7l1 12a1.5 1.5 0 0 0 1.5 1.4h5A1.5 1.5 0 0 0 16 19l1-12"/>'), 'Liste löschen', `deleteList('${id}',this)`, 'danger') : ''}
@@ -1065,7 +1072,18 @@ function uncheckAll(id){
   its.forEach(i=>{ i.got = false; i.updatedAt = now(); }); save(); closeSheet(); render(); toast(`${its.length} wieder offen`);
 }
 function deleteChecked(id){
-  const n = clearGot(id); closeSheet(); render(); if(n) toast(`${n} markierte ${n===1?'Element':'Elemente'} gelöscht`);
+  const before = liveItems().filter(i=>i.need && i.got && storeOf(i.section)===id).map(i=>({id:i.id, deleted:!!i.deleted, need:i.need, got:i.got, qty:i.qty||1, gotAt:i.gotAt}));
+  const n = clearGot(id); closeSheet(); render(); if(!n) return;
+  lastCleared = before;
+  const t = $('#toast');
+  t.innerHTML = `<span>${n} ${n===1?'Erledigter':'Erledigte'} gelöscht</span><button class="undo" onclick="undoCleared()">Rückgängig</button>`;
+  t.classList.add('show','act'); clearTimeout(toastT); toastT = setTimeout(()=>t.classList.remove('show','act'), 6000);
+}
+let lastCleared = null;
+function undoCleared(){
+  if(!lastCleared) return;
+  lastCleared.forEach(p=>{ const i = data.items[p.id]; if(!i) return; Object.assign(i, p); if(!p.deleted) delete i.deleted; i.updatedAt = now(); });
+  lastCleared = null; save(); render(); $('#toast').classList.remove('show','act');
 }
 function renameList(id, name){ const l = data.meta.lists.find(x=>x.id===id); name=(name||'').trim(); if(!name) return; l.name = name; data.meta.updatedAt = now(); save(); closeSheet(); render(); }
 function unSortList(id){
@@ -1209,7 +1227,7 @@ function addParsed(text){
 }
 // Hinzufügen direkt auf dem Zettel (wie „Listeneintrag“ bei Google Keep)
 function addRow(storeId, ph){
-  return `<form class="addrow" onclick="event.stopPropagation()" onsubmit="event.preventDefault();addInline('${storeId}',this.elements.n)"><span class="addic">${ICON_PLUS}</span><input name="n" id="add-${storeId}" placeholder="${ph}" maxlength="60" autocomplete="off" autocapitalize="sentences" enterkeyhint="send" oninput="suggest(this,'list','${storeId}')" onkeydown="addKey(event,'${storeId}',this)" onblur="addOnBlur('${storeId}',this)"><button type="button" class="addmic" onpointerdown="event.preventDefault()" onclick="micInto('${storeId}')" aria-label="Sprechen">${ICON_MIC}</button></form><div class="sugg" id="sugg-${storeId}" onclick="event.stopPropagation()"></div>`;
+  return `<form class="addrow" onclick="event.stopPropagation()" onsubmit="event.preventDefault();addInline('${storeId}',this.elements.n)"><span class="addic">${ICON_PLUS}</span><input name="n" id="add-${storeId}" placeholder="${ph}" maxlength="60" autocomplete="off" autocapitalize="sentences" enterkeyhint="send" oninput="suggest(this,'list','${storeId}')" onkeydown="addKey(event,'${storeId}',this)" onfocus="this.placeholder='z. B. 2 Milch'" onblur="this.placeholder='${ph}';addOnBlur('${storeId}',this)"><button type="button" class="addmic" onpointerdown="event.preventDefault()" onclick="micInto('${storeId}')" aria-label="Sprechen">${ICON_MIC}</button></form><div class="sugg" id="sugg-${storeId}" onclick="event.stopPropagation()"></div>`;
 }
 /* Vorschläge beim Tippen (ohne KI: Wortanfang zuerst, dann enthält)
    Einkaufszettel: aus den Standards (und „Früher dabei“), was noch nicht drauf ist.
@@ -1255,7 +1273,11 @@ function addInline(storeId, inp, noFocus){
     else ex.standard = true;
     ex.updatedAt = now();
   }
-  else { const it = {id:uid(), name, section:sectionFor(storeId, name), standard:!toList, need:toList, qty:toList?pq.qty:1, updatedAt:now()}; data.items[it.id] = it; }
+  else {
+    const it = {id:uid(), name, section:sectionFor(storeId, name), standard:!toList, need:toList, qty:toList?pq.qty:1, updatedAt:now()}; data.items[it.id] = it;
+    const other = liveItems().find(i=>i.id!==it.id && i.name.toLowerCase()===name.toLowerCase() && storeOf(i.section)!==storeId && (i.standard!==false || i.need));
+    if(other) note = `Hinweis: ${other.name} gibt's auch in „${findStore(storeOf(other.section)).name}“`;
+  }
   save(); render();
   const again = document.getElementById('add-'+storeId); if(again && !noFocus) again.focus();
   if(note) toast(note);  // sonst wirkt es, als wäre nichts passiert (Artikel liegt in einer anderen/zugeklappten Liste)
@@ -1270,28 +1292,40 @@ function zSearch(v){
   const hits = liveItems().filter(i=>(i.standard!==false || i.former) && i.name.toLowerCase().includes(q))
     .sort((a,b)=>(b.name.toLowerCase().startsWith(q)) - (a.name.toLowerCase().startsWith(q)) || a.name.localeCompare(b.name,'de')).slice(0,6);
   const exact = hits.some(i=>i.name.toLowerCase()===q);
-  const guessStore = findStore(storeOf(guessSection(pq.name)));
+  const guessStore = findStore(ui.zStore || storeOf(guessSection(pq.name)));
   box.innerHTML = hits.map(i=>{ const st = findStore(storeOf(i.section)); return `<button class="zres ${i.need?'on':''}" onpointerdown="event.preventDefault()" onclick="zPick('${i.id}')"><span class="ticon sm">${itemIcon(i)}</span><span class="grow">${esc(i.name)}</span><span class="zst store-${st.id}" ${storeStyle(st)}>${esc(st.name)}</span>${i.need?'<span class="zon">✓ drauf</span>':''}</button>`; }).join('')
-    + (exact ? '' : `<button class="zres new" onpointerdown="event.preventDefault()" onclick="zAddNew()">${ICON_PLUS}<span class="grow">„${esc(pq.name)}“ hinzufügen</span><span class="zst store-${guessStore.id}" ${storeStyle(guessStore)}>${esc(guessStore.name)}</span></button>`);
+    + (exact ? '' : newOptions(pq.name, guessStore, 'zettel'));
+}
+// Neuer Begriff in einer der beiden Suchen: dieselben zwei Möglichkeiten überall; die Liste bestimmt der User
+function newOptions(name, st, page){
+  const tag = page==='zettel' ? '' : `<span class="zst store-${st.id}" ${storeStyle(st)}>${esc(st.name)}</span>`;
+  const once = `<button class="zres new" onpointerdown="event.preventDefault()" onclick="${page==='zettel'?'zAddNew(false)':'addOneOff()'}">${ICON_PLUS}<span class="grow">„${esc(name)}“ einmal kaufen</span>${tag}</button>`;
+  const keep = `<button class="zres new" onpointerdown="event.preventDefault()" onclick="${page==='zettel'?'zAddNew(true)':'addToBasics()'}">${ICON_PLUS}<span class="grow">„${esc(name)}“ ${page==='zettel'?'kaufen und zu den Basics':'zu den Basics'}</span>${tag}</button>`;
+  const chips = page==='zettel' ? `<div class="zin"><span>In</span>${allStores().map(s=>`<button class="zst store-${s.id} ${s.id===st.id?'on':''}" ${storeStyle(s)} onpointerdown="event.preventDefault()" onclick="ui.zStore='${s.id}';zSearch(document.getElementById('z-q').value)">${esc(s.name)}</button>`).join('')}</div>` : '';
+  return chips + (page==='zettel' ? once + keep : keep + once);
 }
 function zPick(id){
   const i = data.items[id], pq = parseQty(document.getElementById('z-q').value);
   i.need = true; i.got = false; i.qty = pq.qty; i.updatedAt = now(); save();
   toast(`${i.name} → ${findStore(storeOf(i.section)).name}`); zAfter();
 }
-function zAddNew(){
+function zAddNew(keep){
   const pq = parseQty(document.getElementById('z-q').value); if(!pq.name) return;
   const name = pq.name.charAt(0).toUpperCase() + pq.name.slice(1);
-  const it = {id:uid(), name, section:guessSection(name), standard:false, need:true, qty:pq.qty, updatedAt:now()}; data.items[it.id] = it; save();
-  toast(`${name} → ${findStore(storeOf(it.section)).name}`); zAfter();
+  const stId = ui.zStore || storeOf(guessSection(name)), stName = findStore(stId).name;
+  const ex = liveItems().find(i=>i.name.toLowerCase()===name.toLowerCase() && storeOf(i.section)===stId);
+  if(ex){ ex.need = true; ex.got = false; ex.qty = pq.qty; if(keep){ ex.standard = true; ex.former = false; } ex.updatedAt = now(); }
+  else { const it = {id:uid(), name, section:sectionFor(stId, name), standard:!!keep, need:true, qty:pq.qty, updatedAt:now()}; data.items[it.id] = it; }
+  save(); ui.zStore = null;
+  toast(keep ? `${name} → ${stName} · auch in den Basics` : `${name} → ${stName}`); zAfter();
 }
 function zEnter(){
   const pq = parseQty(document.getElementById('z-q').value), q = pq.name.toLowerCase(); if(!q) return;
   const hit = liveItems().find(i=>(i.standard!==false || i.former) && i.name.toLowerCase()===q);
-  hit ? zPick(hit.id) : zAddNew();
+  hit ? zPick(hit.id) : zAddNew(false);
 }
 function zAfter(){ render(); const n = document.getElementById('z-q'); if(n){ n.focus(); } }
-function zClear(){ const n = document.getElementById('z-q'); if(n){ n.value=''; zSearch(''); } }
+function zClear(){ ui.zStore = null; const n = document.getElementById('z-q'); if(n){ n.value=''; zSearch(''); } }
 function renderFull(){
   const st = findStore(ui.full);
   const entry = byStore(liveItems().filter(i=>i.need)).find(([s])=>s.id===ui.full);
@@ -1597,8 +1631,15 @@ function renderSyncPill(){
   const p = $('#syncPill');
   const map = {off:['nur lokal',''], syncing:['synchronisiere…',''], ok:['synchron','ok'], err:['Sync-Fehler','err']};
   const [t,c] = map[isConfigured()?syncState:'off'];
-  p.innerHTML = t; p.className = 'pill '+c;
+  if(p){ p.innerHTML = t; p.className = 'pill '+c; }
+  // Ruhiger Status am •••: kein Punkt = alles abgeglichen; oranger Punkt = nicht verbunden oder Problem (Details in den Einstellungen)
+  const g = document.querySelector('.gear'); if(g){ const warn = !isConfigured() || syncState==='err'; g.classList.toggle('warn', warn); g.setAttribute('aria-label', warn ? 'Einstellungen – Abgleich prüfen' : 'Einstellungen'); }
+  if(syncState==='err' && lastSyncState!=='err') toast(syncMsg.replace('⚠️ ',''));
+  if(syncState==='ok' && lastSyncState==='err') toast('Wieder verbunden – alles abgeglichen');
+  if(syncState!=='syncing') lastSyncState = syncState;
 }
+let lastSyncState = 'ok';
+window.addEventListener('online', ()=>sync());
 function onSyncPill(){ if(isConfigured() && syncState!=='err') sync(); else go('settings'); }
 function scheduleSync(){ if(!isConfigured()) return; clearTimeout(syncTimer); syncTimer = setTimeout(sync, 1200); }
 
@@ -1619,10 +1660,11 @@ async function sync(){
       catch(e){ if(e.conflict && attempt<2) continue; throw e; }
     }
     if(conf.lastBackup !== today() && backend().backup){ try{ await backend().backup(data); conf.lastBackup = today(); saveConf(); }catch(e){} }
-    syncState = 'ok'; syncMsg = 'Zuletzt synchronisiert: '+new Date().toLocaleTimeString('de-AT',{hour:'2-digit',minute:'2-digit'});
+    syncState = 'ok'; syncMsg = 'Zuletzt abgeglichen: '+new Date().toLocaleTimeString('de-AT',{hour:'2-digit',minute:'2-digit'});
   }catch(e){
     syncState = 'err'; syncMsg = '⚠️ '+(e.message||'Abgleich fehlgeschlagen');
-    if(e instanceof TypeError) syncMsg = '⚠️ Keine Verbindung – Änderungen sind lokal gespeichert';
+    if(e instanceof TypeError || !navigator.onLine) syncMsg = '⚠️ Kein Internet – alles ist am Handy gespeichert und wird später abgeglichen';
+    else if(e.status===401 || /401|expired|invalid_access/i.test(e.message||'')) syncMsg = '⚠️ Dropbox-Verbindung abgelaufen – bitte in den Einstellungen neu verbinden';
   }finally{
     syncing = false; renderSyncPill();
     if(ui.tab==='settings' && !$('#sheet').classList.contains('open') && document.activeElement?.tagName!=='INPUT') render();

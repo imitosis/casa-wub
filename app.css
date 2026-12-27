@@ -781,3 +781,104 @@ nav,.editdone{transform:translateZ(0);-webkit-transform:translateZ(0)}
 .sw.on{background:#34c759}.sw.on i{transform:translateX(18px)}
 .mdiv{height:1px;background:#e6e7ec;margin:6px 8px}
 .mrow .grow{line-height:1.3;padding:8px 0}
+
+/* Abgleich-Status: oranger Punkt am ••• nur bei Problem */
+.gear{position:relative}
+.gear.warn::after{content:'';position:absolute;top:6px;right:6px;width:9px;height:9px;border-radius:50%;background:#f59e0b;box-shadow:0 0 0 2px #fff}
+
+/* Liste wählen beim Hinzufügen über die Suche */
+.zin{display:flex;align-items:center;gap:6px;overflow-x:auto;padding:8px 12px 6px;scrollbar-width:none}
+.zin::-webkit-scrollbar{display:none}
+.zin>span{font-size:13px;color:var(--muted);flex:0 0 auto;margin-right:2px}
+.zin .zst{flex:0 0 auto;border:1px solid transparent;cursor:pointer;opacity:.75}
+.zin .zst.on{opacity:1;border-color:var(--st);font-weight:650}
+#sort-new .zres{width:100%}
+
+/* Lesbarkeit: graue Texte dunkler (Kontrast ≥ 4.5:1 auf Weiß), Platzhalter etwas heller */
+:root{--muted:#6c6c72}
+input::placeholder,textarea::placeholder{color:#8a8a90;opacity:1}
+.field::placeholder{color:#8a8a90}
+
+/* ===== Dunkelmodus (folgt der Einstellung am Handy) =====
+   Flächen wie bei Apple: Seite schwarz, Karten #1c1c1e, erhöht #2c2c2e; Listenfarben bleiben, Tönungen gedämpft. */
+@media (prefers-color-scheme: dark){
+  :root{--bg:#000;--card:#1c1c1e;--ink:#f2f2f7;--ink-2:#c7c7cc;--muted:#98989f;--line:#38383a;--chip:#2c2c2e;--check:#5a5a5e;
+    --blue:#4a8ff7;--blue-soft:#1b2a45;--pill-bg:rgba(44,44,46,.9);--nav-bg:rgba(44,44,46,.88);
+    --super-bg:color-mix(in srgb,var(--super) 22%,#1c1c1e);--super-ink:#9cc0ff;
+    --dm-bg:color-mix(in srgb,var(--dm) 22%,#1c1c1e);--dm-ink:#ffb1d0;
+    --sonst-bg:color-mix(in srgb,var(--sonst) 22%,#1c1c1e);--sonst-ink:#cdb8ff;
+    --shadow:0 0 0 1px rgba(255,255,255,.06);--shadow-float:0 0 0 1px rgba(255,255,255,.08),0 6px 20px rgba(0,0,0,.5);
+    --pill-shadow:0 0 0 .5px rgba(255,255,255,.12),0 6px 20px rgba(0,0,0,.5);--nav-shadow:0 0 0 .5px rgba(255,255,255,.12),0 6px 20px rgba(0,0,0,.5);
+    color-scheme:dark}
+  html,body{background:#000}
+header{background:linear-gradient(var(--bg) 70%,rgba(44,44,46,0.0))}
+  nav .wrap{background:rgba(28,28,30,0.9)}
+  .fabwrap{background:rgba(28,28,30,0.9)}
+  .btn.soft:active{background:#3a3a3c}
+  .sheet{background:rgba(44,44,46,0.66)}
+  .openbtn{background:rgba(28,28,30,0.75)}
+  .tile.on .ticon{background:rgba(28,28,30,0.85)}
+  .tile.on .tbtn.add{background:rgba(28,28,30,0.85)}
+  .fullfoot{background:linear-gradient(rgba(44,44,46,0.0),var(--bg) 30%)}
+  .ename:focus{background:rgba(28,28,30,0.9)}
+  .store-h .cnt{background:rgba(28,28,30,0.8)}
+  .zcard .sec{border-bottom:1px solid #38383a}
+  .row-z{border-bottom:.5px solid #38383a}
+  .sheet{background:rgba(44,44,46,0.72)}
+  nav .wrap{background:rgba(28,28,30,0.92)}
+  header{background:#1c1c1e}
+  .store-h.tap,.zcard .store-h{background:#1c1c1e !important}
+  .tile{background:#1c1c1e}
+  nav .wrap{background:rgba(28,28,30,0.94)}
+  .sheet{background:rgba(28,28,30,0.78)}
+  nav .wrap{background:rgba(28,28,30,0.9)}
+  .tile.on{background:#2c2c2e;border-color:#38383a}
+  .tile.on .ticon{background:#1c1c1e}
+  .tile.on .tbtn.add{background:#1c1c1e}
+  .segctl button{background:#1c1c1e}
+  .pillbtn{background:#1c1c1e}
+  .tile.editrow:active{background:#1c1c1e}
+  .tbtn.rm{background:#2c2c2e}
+  .sticktop .editadd .addrow.boxed{border-color:#38383a}
+  .movechips button{background:#1c1c1e}
+  .row-z:focus-within{background:#1c1c1e}
+  .zchips button{background:#1c1c1e}
+  .zopts .stepper.sm{background:#1c1c1e}
+  .ztagin{background:#1c1c1e}
+  .zdel{background:#2c2c2e}
+  html{background:#1c1c1e}
+  body::before{background:#1c1c1e}
+  .row-z.editing{background:#1c1c1e}
+  .zqty{background:#1c1c1e}
+  .ghost{background:#1c1c1e}
+  .sortsearch{background:#1c1c1e}
+  .store-h.tap,.zcard .store-h{background:color-mix(in srgb,var(--st) 7%,#1c1c1e) !important;border-bottom:1px solid color-mix(in srgb,var(--st) 14%,#38383a) !important}
+  .tcounter{background:#1c1c1e}
+  .addchip{background:#1c1c1e}
+  .newlistin{background:#1c1c1e}
+  .hpill{background:#1c1c1e}
+  .zresults{background:#1c1c1e}
+  .row-z .zline{background:#1c1c1e}
+  .row-z .zswipe{background:#1c1c1e}
+  nav button.on{background:#1c1c1e !important}
+  .row-z.gotrow .ck .circle{background:var(--paper,#2c2c2e)}
+  .mrow:active{background:#2c2c2e}
+  .mrow .mic{color:#c7c7cc}
+  .mrow.danger,.mrow.danger .mic{color:#c7c7cc}
+  .sw{background:#3a3a3c}
+  .sw i{background:#1c1c1e}
+  .mdiv{background:#2c2c2e}
+  .store-apo{--paper:color-mix(in srgb,#1e9e6a 22%,#1c1c1e);--st-ink:#8fe0bd}
+  [style*="--paper"]{--paper:color-mix(in srgb,var(--st) 22%,#1c1c1e)!important;--st-ink:color-mix(in srgb,var(--st) 55%,#fff)!important}
+  .zcard .store-h,.store-h.tap{background:color-mix(in srgb,var(--st) 14%,#1c1c1e)!important}
+  nav button.on{background:#3a3a3c!important;color:#fff}
+  .gear.warn::after{box-shadow:0 0 0 2px #1c1c1e}
+  body::before{background:#000!important}
+  .row-z .zswipe{background:#1c1c1e}
+  .mrow:active{background:#2c2c2e}
+  .mdiv{background:#38383a}
+  .sw{background:#48484a}
+  .field,input,textarea,select{color:var(--ink)}
+  header{background:#000!important}
+  .editrow.flash{animation:none;background:#1b2a45}
+}
