@@ -93,6 +93,8 @@ Ausgangspunkt ist die Version vom 22.12. abends (siehe unten). Dabei beachten / 
 
 **23.12. 16:58:** Neue Standardliste mit gleichem Namen wie eine bestehende Liste (z. B. „Apotheke“, groß/klein egal) wird mit dieser verknüpft statt doppelt angelegt. Feste Listen (Sonstiges/Apotheke) lassen sich im Bearbeiten-Modus „aus den Standardlisten entfernen“ (bleiben auf der Einkaufsliste); eigene Listen „löschen“.
 
+**27.12. 09:50:** Darstellung pro Handy wählbar: ••• → „Darstellung auf diesem Handy: Automatisch / Hell / Dunkel“ (Automatisch folgt dem Handy). Technisch: Dunkel-Regeln hängen an `html.dk`.
+
 **27.12. 09:40: UX-Review umgesetzt (Nielsen)**
 - Abgleich sichtbar: oranger Punkt am ••• nur bei Problem (nicht verbunden, kein Internet, Dropbox abgelaufen) + einmaliger Hinweis; „Wieder verbunden“, sobald es klappt; Neuversuch automatisch, wenn Internet zurück ist. Details in Einstellungen („Zuletzt abgeglichen …“).
 - Beide Suchfelder gleich: neuer Begriff → „einmal kaufen“ / „zu den Basics“ (Einkaufsliste: „kaufen und zu den Basics“). Einkaufsliste: Liste per Chips „In: Supermarkt · Drogerie …“ wählbar (vorausgewählt = Vermutung). Enter = einmal kaufen (Einkaufsliste) bzw. zu den Basics (Basics).

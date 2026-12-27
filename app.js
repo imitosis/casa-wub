@@ -142,6 +142,15 @@ function loadData(){
 let data = loadData();
 let conf = (()=>{ try{ return JSON.parse(localStorage.getItem(LS_CONF))||{}; }catch(e){ return {}; } })();
 const saveConf = () => localStorage.setItem(LS_CONF, JSON.stringify(conf));
+// Darstellung pro Handy: 'auto' (folgt dem Handy), 'light', 'dark'
+const darkMQ = window.matchMedia ? matchMedia('(prefers-color-scheme: dark)') : null;
+function applyTheme(){
+  const t = conf.theme || 'auto', dk = t==='dark' || (t==='auto' && darkMQ && darkMQ.matches);
+  document.documentElement.classList.toggle('dk', !!dk);
+  document.documentElement.style.colorScheme = dk ? 'dark' : 'light';
+  document.querySelectorAll('meta[name=theme-color]').forEach(m=>{ m.removeAttribute('media'); m.content = dk ? '#000000' : '#ffffff'; });
+}
+applyTheme(); if(darkMQ && darkMQ.addEventListener) darkMQ.addEventListener('change', applyTheme);
 function save(){ localStorage.setItem(LS_DATA, JSON.stringify(data)); scheduleSync(); }
 
 const P = k => data.meta.people[k];
@@ -1459,6 +1468,8 @@ function renderSettings(){
     <button class="btn sm" onclick="savePeople()">Namen speichern</button>
     <label class="lbl">Wer benutzt dieses Handy?</label>
     <div class="seg">${['a','b'].map(k=>`<button class="${conf.me===k?'on':''}" onclick="conf.me='${k}';saveConf();render()">${esc(nm(k))}</button>`).join('')}</div>
+    <label class="lbl">Darstellung auf diesem Handy</label>
+    <div class="seg">${[['auto','Automatisch'],['light','Hell'],['dark','Dunkel']].map(([v,l])=>`<button class="${(conf.theme||'auto')===v?'on':''}" onclick="conf.theme='${v}';saveConf();applyTheme();render()">${l}</button>`).join('')}</div>
     <label class="lbl">Schrift auf diesem Handy</label>
     <div class="seg">${[['','Standard'],['play','Verspielt']].map(([v,l])=>`<button class="${(conf.font||'')===v?'on':''}" ${v?'style="font-family:Mali,system-ui"':''} onclick="conf.font='${v}';saveConf();render()">${l}</button>`).join('')}</div></div>`;
 

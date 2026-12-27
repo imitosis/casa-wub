@@ -801,8 +801,8 @@ input::placeholder,textarea::placeholder{color:#8a8a90;opacity:1}
 
 /* ===== Dunkelmodus (folgt der Einstellung am Handy) =====
    Flächen wie bei Apple: Seite schwarz, Karten #1c1c1e, erhöht #2c2c2e; Listenfarben bleiben, Tönungen gedämpft. */
-@media (prefers-color-scheme: dark){
-  :root{--bg:#000;--card:#1c1c1e;--ink:#f2f2f7;--ink-2:#c7c7cc;--muted:#98989f;--line:#38383a;--chip:#2c2c2e;--check:#5a5a5e;
+/* Dunkelmodus: aktiv, wenn <html class="dk"> – per Einstellung (Automatisch/Hell/Dunkel), „Automatisch“ folgt dem Handy */
+html.dk{--bg:#000;--card:#1c1c1e;--ink:#f2f2f7;--ink-2:#c7c7cc;--muted:#98989f;--line:#38383a;--chip:#2c2c2e;--check:#5a5a5e;
     --blue:#4a8ff7;--blue-soft:#1b2a45;--pill-bg:rgba(44,44,46,.9);--nav-bg:rgba(44,44,46,.88);
     --super-bg:color-mix(in srgb,var(--super) 22%,#1c1c1e);--super-ink:#9cc0ff;
     --dm-bg:color-mix(in srgb,var(--dm) 22%,#1c1c1e);--dm-ink:#ffb1d0;
@@ -810,75 +810,75 @@ input::placeholder,textarea::placeholder{color:#8a8a90;opacity:1}
     --shadow:0 0 0 1px rgba(255,255,255,.06);--shadow-float:0 0 0 1px rgba(255,255,255,.08),0 6px 20px rgba(0,0,0,.5);
     --pill-shadow:0 0 0 .5px rgba(255,255,255,.12),0 6px 20px rgba(0,0,0,.5);--nav-shadow:0 0 0 .5px rgba(255,255,255,.12),0 6px 20px rgba(0,0,0,.5);
     color-scheme:dark}
-  html,body{background:#000}
-header{background:linear-gradient(var(--bg) 70%,rgba(44,44,46,0.0))}
-  nav .wrap{background:rgba(28,28,30,0.9)}
-  .fabwrap{background:rgba(28,28,30,0.9)}
-  .btn.soft:active{background:#3a3a3c}
-  .sheet{background:rgba(44,44,46,0.66)}
-  .openbtn{background:rgba(28,28,30,0.75)}
-  .tile.on .ticon{background:rgba(28,28,30,0.85)}
-  .tile.on .tbtn.add{background:rgba(28,28,30,0.85)}
-  .fullfoot{background:linear-gradient(rgba(44,44,46,0.0),var(--bg) 30%)}
-  .ename:focus{background:rgba(28,28,30,0.9)}
-  .store-h .cnt{background:rgba(28,28,30,0.8)}
-  .zcard .sec{border-bottom:1px solid #38383a}
-  .row-z{border-bottom:.5px solid #38383a}
-  .sheet{background:rgba(44,44,46,0.72)}
-  nav .wrap{background:rgba(28,28,30,0.92)}
-  header{background:#1c1c1e}
-  .store-h.tap,.zcard .store-h{background:#1c1c1e !important}
-  .tile{background:#1c1c1e}
-  nav .wrap{background:rgba(28,28,30,0.94)}
-  .sheet{background:rgba(28,28,30,0.78)}
-  nav .wrap{background:rgba(28,28,30,0.9)}
-  .tile.on{background:#2c2c2e;border-color:#38383a}
-  .tile.on .ticon{background:#1c1c1e}
-  .tile.on .tbtn.add{background:#1c1c1e}
-  .segctl button{background:#1c1c1e}
-  .pillbtn{background:#1c1c1e}
-  .tile.editrow:active{background:#1c1c1e}
-  .tbtn.rm{background:#2c2c2e}
-  .sticktop .editadd .addrow.boxed{border-color:#38383a}
-  .movechips button{background:#1c1c1e}
-  .row-z:focus-within{background:#1c1c1e}
-  .zchips button{background:#1c1c1e}
-  .zopts .stepper.sm{background:#1c1c1e}
-  .ztagin{background:#1c1c1e}
-  .zdel{background:#2c2c2e}
-  html{background:#1c1c1e}
-  body::before{background:#1c1c1e}
-  .row-z.editing{background:#1c1c1e}
-  .zqty{background:#1c1c1e}
-  .ghost{background:#1c1c1e}
-  .sortsearch{background:#1c1c1e}
-  .store-h.tap,.zcard .store-h{background:color-mix(in srgb,var(--st) 7%,#1c1c1e) !important;border-bottom:1px solid color-mix(in srgb,var(--st) 14%,#38383a) !important}
-  .tcounter{background:#1c1c1e}
-  .addchip{background:#1c1c1e}
-  .newlistin{background:#1c1c1e}
-  .hpill{background:#1c1c1e}
-  .zresults{background:#1c1c1e}
-  .row-z .zline{background:#1c1c1e}
-  .row-z .zswipe{background:#1c1c1e}
-  nav button.on{background:#1c1c1e !important}
-  .row-z.gotrow .ck .circle{background:var(--paper,#2c2c2e)}
-  .mrow:active{background:#2c2c2e}
-  .mrow .mic{color:#c7c7cc}
-  .mrow.danger,.mrow.danger .mic{color:#c7c7cc}
-  .sw{background:#3a3a3c}
-  .sw i{background:#1c1c1e}
-  .mdiv{background:#2c2c2e}
-  .store-apo{--paper:color-mix(in srgb,#1e9e6a 22%,#1c1c1e);--st-ink:#8fe0bd}
-  [style*="--paper"]{--paper:color-mix(in srgb,var(--st) 22%,#1c1c1e)!important;--st-ink:color-mix(in srgb,var(--st) 55%,#fff)!important}
-  .zcard .store-h,.store-h.tap{background:color-mix(in srgb,var(--st) 14%,#1c1c1e)!important}
-  nav button.on{background:#3a3a3c!important;color:#fff}
-  .gear.warn::after{box-shadow:0 0 0 2px #1c1c1e}
-  body::before{background:#000!important}
-  .row-z .zswipe{background:#1c1c1e}
-  .mrow:active{background:#2c2c2e}
-  .mdiv{background:#38383a}
-  .sw{background:#48484a}
-  .field,input,textarea,select{color:var(--ink)}
-  header{background:#000!important}
-  .editrow.flash{animation:none;background:#1b2a45}
-}
+html.dk,html.dk body{background:#000}
+html.dk header{background:linear-gradient(var(--bg) 70%,rgba(44,44,46,0.0))}
+html.dk nav .wrap{background:rgba(28,28,30,0.9)}
+html.dk .fabwrap{background:rgba(28,28,30,0.9)}
+html.dk .btn.soft:active{background:#3a3a3c}
+html.dk .sheet{background:rgba(44,44,46,0.66)}
+html.dk .openbtn{background:rgba(28,28,30,0.75)}
+html.dk .tile.on .ticon{background:rgba(28,28,30,0.85)}
+html.dk .tile.on .tbtn.add{background:rgba(28,28,30,0.85)}
+html.dk .fullfoot{background:linear-gradient(rgba(44,44,46,0.0),var(--bg) 30%)}
+html.dk .ename:focus{background:rgba(28,28,30,0.9)}
+html.dk .store-h .cnt{background:rgba(28,28,30,0.8)}
+html.dk .zcard .sec{border-bottom:1px solid #38383a}
+html.dk .row-z{border-bottom:.5px solid #38383a}
+html.dk .sheet{background:rgba(44,44,46,0.72)}
+html.dk nav .wrap{background:rgba(28,28,30,0.92)}
+html.dk header{background:#1c1c1e}
+html.dk .store-h.tap,html.dk .zcard .store-h{background:#1c1c1e !important}
+html.dk .tile{background:#1c1c1e}
+html.dk nav .wrap{background:rgba(28,28,30,0.94)}
+html.dk .sheet{background:rgba(28,28,30,0.78)}
+html.dk nav .wrap{background:rgba(28,28,30,0.9)}
+html.dk .tile.on{background:#2c2c2e;border-color:#38383a}
+html.dk .tile.on .ticon{background:#1c1c1e}
+html.dk .tile.on .tbtn.add{background:#1c1c1e}
+html.dk .segctl button{background:#1c1c1e}
+html.dk .pillbtn{background:#1c1c1e}
+html.dk .tile.editrow:active{background:#1c1c1e}
+html.dk .tbtn.rm{background:#2c2c2e}
+html.dk .sticktop .editadd .addrow.boxed{border-color:#38383a}
+html.dk .movechips button{background:#1c1c1e}
+html.dk .row-z:focus-within{background:#1c1c1e}
+html.dk .zchips button{background:#1c1c1e}
+html.dk .zopts .stepper.sm{background:#1c1c1e}
+html.dk .ztagin{background:#1c1c1e}
+html.dk .zdel{background:#2c2c2e}
+html.dk{background:#1c1c1e}
+html.dk body::before{background:#1c1c1e}
+html.dk .row-z.editing{background:#1c1c1e}
+html.dk .zqty{background:#1c1c1e}
+html.dk .ghost{background:#1c1c1e}
+html.dk .sortsearch{background:#1c1c1e}
+html.dk .store-h.tap,html.dk .zcard .store-h{background:color-mix(in srgb,var(--st) 7%,#1c1c1e) !important;border-bottom:1px solid color-mix(in srgb,var(--st) 14%,#38383a) !important}
+html.dk .tcounter{background:#1c1c1e}
+html.dk .addchip{background:#1c1c1e}
+html.dk .newlistin{background:#1c1c1e}
+html.dk .hpill{background:#1c1c1e}
+html.dk .zresults{background:#1c1c1e}
+html.dk .row-z .zline{background:#1c1c1e}
+html.dk .row-z .zswipe{background:#1c1c1e}
+html.dk nav button.on{background:#1c1c1e !important}
+html.dk .row-z.gotrow .ck .circle{background:var(--paper,#2c2c2e)}
+html.dk .mrow:active{background:#2c2c2e}
+html.dk .mrow .mic{color:#c7c7cc}
+html.dk .mrow.danger,html.dk .mrow.danger .mic{color:#c7c7cc}
+html.dk .sw{background:#3a3a3c}
+html.dk .sw i{background:#1c1c1e}
+html.dk .mdiv{background:#2c2c2e}
+html.dk .store-apo{--paper:color-mix(in srgb,#1e9e6a 22%,#1c1c1e);--st-ink:#8fe0bd}
+html.dk [style*="--paper"]{--paper:color-mix(in srgb,var(--st) 22%,#1c1c1e)!important;--st-ink:color-mix(in srgb,var(--st) 55%,#fff)!important}
+html.dk .zcard .store-h,html.dk .store-h.tap{background:color-mix(in srgb,var(--st) 14%,#1c1c1e)!important}
+html.dk nav button.on{background:#3a3a3c!important;color:#fff}
+html.dk .gear.warn::after{box-shadow:0 0 0 2px #1c1c1e}
+html.dk body::before{background:#000!important}
+html.dk .row-z .zswipe{background:#1c1c1e}
+html.dk .mrow:active{background:#2c2c2e}
+html.dk .mdiv{background:#38383a}
+html.dk .sw{background:#48484a}
+html.dk .field,html.dk input,html.dk textarea,html.dk select{color:var(--ink)}
+html.dk header{background:#000!important}
+html.dk .editrow.flash{animation:none;background:#1b2a45}
+
