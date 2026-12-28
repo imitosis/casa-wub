@@ -593,23 +593,23 @@ window.addEventListener('scroll', ()=>requestAnimationFrame(markJump), {passive:
 /* Kachel in den Standardlisten: Antippen setzt sie auf die Einkaufsliste (✓), nochmal antippen nimmt sie wieder runter.
    Ist sie drauf, erscheint links vom Häkchen der Zähler − n +. */
 function listRow(i){
-  const q = i.qty||1;
-  return `<div class="tile ${i.need?'on':''}" id="row-${i.id}" onclick="toggleTile('${i.id}')">
+  const q = i.qty||1, on = i.need && !i.got;  // abgehakt = nicht mehr „drauf“ (Kachel setzt sich zurück)
+  return `<div class="tile ${on?'on':''}" id="row-${i.id}" onclick="toggleTile('${i.id}')">
     <span class="ticon">${itemIcon(i)}</span>
     <span class="tname">${esc(i.name)}</span>
-    ${i.need ? `<span class="tcounter" onclick="event.stopPropagation()"><button class="tbtn" ${q<=1?'disabled':''} onclick="decItem('${i.id}')" aria-label="eins weniger">${ICON_MINUS}</button><b class="tcount">${q}</b><button class="tbtn" onclick="incItem('${i.id}')" aria-label="eins mehr">${ICON_PLUS}</button></span>` : ''}
-    <span class="tcheck" aria-label="${i.need?'von der Einkaufsliste nehmen':'auf die Einkaufsliste'}">${i.need?ICON_CHECK:ICON_PLUS}</span>
+    ${on ? `<span class="tcounter" onclick="event.stopPropagation()"><button class="tbtn" ${q<=1?'disabled':''} onclick="decItem('${i.id}')" aria-label="eins weniger">${ICON_MINUS}</button><b class="tcount">${q}</b><button class="tbtn" onclick="incItem('${i.id}')" aria-label="eins mehr">${ICON_PLUS}</button></span>` : ''}
+    <span class="tcheck" aria-label="${on?'von der Einkaufsliste nehmen':'auf die Einkaufsliste'}">${on?ICON_CHECK:ICON_PLUS}</span>
   </div>`;
 }
 function toggleTile(id){
   if(tileLpFired) return;  // war ein langer Druck (Bearbeiten), kein Antippen
   const i = data.items[id];
-  if(i.need){ i.need = false; i.got = false; i.qty = 1; } else { i.need = true; i.got = false; i.qty = 1; }
+  if(i.need && !i.got){ i.need = false; i.got = false; i.qty = 1; } else { i.need = true; i.got = false; i.qty = 1; }
   i.updatedAt = now(); save(); if(navigator.vibrate) navigator.vibrate(10); refreshRow(id);
 }
 function incItem(id){
   const i = data.items[id];
-  if(!i.need){ i.need = true; i.got = false; i.qty = 1; } else i.qty = Math.min(20, (i.qty||1) + 1);
+  if(!i.need || i.got){ i.need = true; i.got = false; i.qty = 1; } else i.qty = Math.min(20, (i.qty||1) + 1);
   i.updatedAt = now(); save(); if(navigator.vibrate) navigator.vibrate(10); refreshRow(id);
 }
 function decItem(id){

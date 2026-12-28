@@ -93,6 +93,8 @@ Ausgangspunkt ist die Version vom 22.12. abends (siehe unten). Dabei beachten / 
 
 **23.12. 16:58:** Neue Standardliste mit gleichem Namen wie eine bestehende Liste (z. B. „Apotheke“, groß/klein egal) wird mit dieser verknüpft statt doppelt angelegt. Feste Listen (Sonstiges/Apotheke) lassen sich im Bearbeiten-Modus „aus den Standardlisten entfernen“ (bleiben auf der Einkaufsliste); eigene Listen „löschen“.
 
+**28.12. 11:25:** Bugfix: Basics-Kachel setzt sich sofort zurück, sobald der Artikel auf der Einkaufsliste abgehakt ist (vorher erst nach 2 h). Erneutes Antippen setzt ihn wieder auf die Liste.
+
 **27.12. 21:55:** Basics-Bearbeiten: (1) Suchfeld bleibt auch im Bearbeiten-Modus (filtert die Zeilen, neuer Begriff → zu den Basics/einmal kaufen; ersetzt das Feld „Neuer Artikel für …“). (2) Jede Zeile hat eine Kategorie-Pille → natives Auswahlmenü mit Supermarkt-Kategorien und anderen Listen; Artikel wandert sofort dorthin (Hinweis unten). Basics-Regal-Entwurf verworfen: bleibt eine einfache Liste.
 
 **27.12. 21:05:** Dunkelmodus: Toast („… erledigt · Rückgängig“) war weiß auf hell → jetzt dunkelgrau mit weißer Schrift, Rückgängig hellblau.
