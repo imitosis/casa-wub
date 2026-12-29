@@ -690,8 +690,10 @@ header .wrap{min-height:52px}
 .row-z .zswpill{display:flex;align-items:center;justify-content:center;width:84px;height:34px;border-radius:17px;background:#e5484d;font-size:15px;font-weight:600}
 
 /* Mikrofon erst zeigen, wenn man in die Hinzufügen-Zeile getippt hat (oder während es zuhört) */
+/* Mikro erst nach Antippen der Zeile sichtbar. Beim Verlassen kurz verzögert ausblenden, damit der Tipp aufs Mikro am iPhone nicht ins Leere geht
+   (dort verliert das Feld den Fokus schon beim Antippen des Knopfs) */
 .addrow .addmic{display:none}
-.addrow:focus-within .addmic,.addrow.listening .addmic{display:flex}
+.addrow.micshow .addmic,.addrow:focus-within .addmic,.addrow.listening .addmic{display:flex}
 
 /* Zugeklappte Liste: kleiner Punkt in Listenfarbe = es steht etwas drauf */
 .store-h .htxt > .hasdot{width:8px;height:8px;font-size:0}

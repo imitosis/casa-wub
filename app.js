@@ -1274,7 +1274,7 @@ function addParsed(text){
 }
 // Hinzufügen direkt auf dem Zettel (wie „Listeneintrag“ bei Google Keep)
 function addRow(storeId, ph){
-  return `<form class="addrow" onclick="event.stopPropagation()" onsubmit="event.preventDefault();addInline('${storeId}',this.elements.n)"><span class="addic">${ICON_PLUS}</span><input name="n" id="add-${storeId}" placeholder="${ph}" maxlength="60" autocomplete="off" autocapitalize="sentences" enterkeyhint="send" oninput="suggest(this,'list','${storeId}')" onkeydown="addKey(event,'${storeId}',this)" onfocus="this.placeholder='z. B. 2 Milch'" onblur="this.placeholder='${ph}';addOnBlur('${storeId}',this)"><button type="button" class="addmic" onpointerdown="event.preventDefault()" onclick="micInto('${storeId}')" aria-label="Sprechen">${ICON_MIC}</button></form><div class="sugg" id="sugg-${storeId}" onclick="event.stopPropagation()"></div>`;
+  return `<form class="addrow" onclick="event.stopPropagation()" onsubmit="event.preventDefault();addInline('${storeId}',this.elements.n)"><span class="addic">${ICON_PLUS}</span><input name="n" id="add-${storeId}" placeholder="${ph}" maxlength="60" autocomplete="off" autocapitalize="sentences" enterkeyhint="send" oninput="suggest(this,'list','${storeId}')" onkeydown="addKey(event,'${storeId}',this)" onfocus="this.placeholder='z. B. 2 Milch';micShow(this,true)" onblur="this.placeholder='${ph}';micShow(this,false);addOnBlur('${storeId}',this)"><button type="button" class="addmic" onpointerdown="event.preventDefault()" ontouchend="event.preventDefault();micInto('${storeId}')" onclick="micInto('${storeId}')" aria-label="Sprechen">${ICON_MIC}</button></form><div class="sugg" id="sugg-${storeId}" onclick="event.stopPropagation()"></div>`;
 }
 /* Vorschläge beim Tippen (ohne KI: Wortanfang zuerst, dann enthält)
    Einkaufszettel: aus den Standards (und „Früher dabei“), was noch nicht drauf ist.
@@ -1308,6 +1308,8 @@ function addKey(e, storeId, inp){
   e.preventDefault();
   if(e.isComposing || e.keyCode===229) setTimeout(()=>addInline(storeId, inp), 60); else addInline(storeId, inp);
 }
+// Mikro zeigen, solange die Zeile aktiv ist; beim Verlassen kurz nachlaufen lassen, damit der Tipp aufs Mikro am iPhone ankommt
+function micShow(inp, on){ const f = inp.closest('.addrow'); if(!f) return; clearTimeout(f._mt); if(on) f.classList.add('micshow'); else f._mt = setTimeout(()=>f.classList.remove('micshow'), 700); }
 function addOnBlur(storeId, inp){ setTimeout(()=>{ if(!micStore && inp.isConnected && inp.value.trim()) addInline(storeId, inp, true); }, 0); }
 function addInline(storeId, inp, noFocus){
   const pq = parseQty(inp.value); const name = pq.name; if(!name) return; inp.value = '';
