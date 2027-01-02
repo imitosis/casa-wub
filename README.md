@@ -93,6 +93,8 @@ Ausgangspunkt ist die Version vom 22.12. abends (siehe unten). Dabei beachten / 
 
 **23.12. 16:58:** Neue Standardliste mit gleichem Namen wie eine bestehende Liste (z. B. „Apotheke“, groß/klein egal) wird mit dieser verknüpft statt doppelt angelegt. Feste Listen (Sonstiges/Apotheke) lassen sich im Bearbeiten-Modus „aus den Standardlisten entfernen“ (bleiben auf der Einkaufsliste); eigene Listen „löschen“.
 
+**02.01. 08:55:** Einkaufsliste: Icon antippen öffnet die Emoji-Auswahl (wie in den Basics); gilt dann überall für diesen Artikel.
+
 **29.12. 21:05:** Bugfix Spracheingabe: Seit das Mikro erst nach Antippen der Zeile erscheint, verschwand es am iPhone schon beim Antippen (Feld verliert Fokus) → Tipp ging ins Leere. Jetzt bleibt das Mikro nach dem Verlassen 0,7 s sichtbar und reagiert direkt auf die Berührung (touchend).
 
 **28.12. 11:25:** Bugfix: Basics-Kachel setzt sich sofort zurück, sobald der Artikel auf der Einkaufsliste abgehakt ist (vorher erst nach 2 h). Erneutes Antippen setzt ihn wieder auf die Liste.

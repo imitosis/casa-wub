@@ -724,7 +724,7 @@ function openEmojiPick(id, storeId){
 }
 function setEmoji(id, storeId, e){
   const i = data.items[id]; if(e) i.emoji = e; else delete i.emoji; i.updatedAt = now();
-  save(); closeSheet(); refreshEdit(storeId);
+  save(); closeSheet(); if(ui.tab==='zettel') render(); else refreshEdit(storeId);
 }
 // Kategorie bzw. Liste eines Basics-Artikels ändern (natives Auswahlmenü: Supermarkt-Kategorien + andere Listen)
 function catSelect(i){
@@ -820,7 +820,7 @@ const ICON_INFO = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path
 function zRow(i){
   return `<div class="row-z" id="row-${i.id}" data-id="${i.id}" data-sec="${esc(i.section||'')}">
     <div class="zline">
-      <span class="zicon" aria-hidden="true">${itemIcon(i)}</span>
+      <button class="zicon" onclick="event.stopPropagation();openEmojiPick('${i.id}','${storeOf(i.section)}')" aria-label="Icon für ${esc(i.name)} ändern">${itemIcon(i)}</button>
       <div class="zmain" onclick="editRow('${i.id}')">${i.qty>1?`<b class="qty">${i.qty}×</b>`:''}<span class="zname">${esc(i.name)}</span>${i.tag?`<span class="ztag">${esc(i.tag)}</span>`:''}</div>
       <button class="ck" onclick="toggleGot('${i.id}')" aria-label="${esc(i.name)} abhaken"><span class="circle"></span></button>
     </div></div>`;
